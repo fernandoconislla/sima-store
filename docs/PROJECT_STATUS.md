@@ -1,0 +1,41 @@
+# Estado de SIMA Store — V1.3
+
+Fecha de consolidación: 3 de diciembre de 2026.
+
+## Implementado y comprobado
+
+- Backend **Python 3.13 + FastAPI** (8 operaciones REST, no Node.js).
+- Autenticación JWT, contraseñas con hash scrypt, SQLite persistente.
+- Cinco videojuegos ficticios, con portadas SVG originales.
+- Usuarios demo Alice (101) y Bob (102); **2 pedidos para cada uno** y claves de activación ficticias.
+- Checkout ficticio, historial de compras y biblioteca independiente por usuario.
+- Swagger `/api/docs` y OpenAPI `/api/openapi.json` derivados de los modelos FastAPI.
+- Snapshot `docs/openapi.json` y prueba que verifica su sincronización.
+- Guía de marca accesible en `/brand/`, logotipo de mando y mockup Android vectorial.
+- Pruebas automatizadas HTTP y validación de archivos de marca: **7 pruebas** en la consolidación original.
+
+## No implementado todavía
+
+- APK / pantallas Android Java + XML. Se dispone de identidad, tokens y mockup para implementar el cliente.
+- Pasarela de pagos real (la compra es ficticia, deliberadamente).
+- Proveedor externo de licencias, Swagger del proveedor y vulnerabilidad M1.
+- Vulnerabilidades intencionales OWASP Mobile Top 10 en el backend principal.
+- Incorporación del experimento M2 al producto SIMA Store.
+- Verificación de la construcción Docker en Kali / instalación en Genymotion.
+
+## Principios acordados
+
+1. Una tienda de venta de **claves digitales**; no un lanzador de videojuegos.
+2. Implementar y probar primero la aplicación funcional; añadir vulnerabilidades después.
+3. Un contenedor Docker con Python/FastAPI y SQLite, `restart: "no"`.
+4. Cambios de API: actualizar FastAPI/Pydantic, Swagger/OpenAPI, pruebas y README en el mismo cambio.
+5. El repositorio principal y el laboratorio experimental M2 son **independientes**.
+
+## Experimento M2 separado
+
+- [Repositorio experimental `SIMA-store-exp`](https://github.com/fernandoconislla/SIMA-store-exp).
+- Bibliotecas comparadas: jsoup **1.14.3** y **1.15.3**.
+- Verificada en CI la diferencia de comportamiento del saneamiento para CVE-2022-36033.
+- La prueba de explotación completa en Android/WebView sigue pendiente.
+
+No presentar la mera presencia de una dependencia vulnerable como ejecución demostrada en Android.

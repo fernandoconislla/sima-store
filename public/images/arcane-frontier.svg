@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" viewBox="0 0 360 480">
+<rect width="360" height="480" fill="#10131B"/>
+<rect x="12" y="12" width="336" height="456" rx="16" fill="none" stroke="#2672E8" stroke-width="2"/>
+<path d="M40 340l140-260 140 260z" fill="#886AFF"/><path d="M98 340l82-155 82 155z" fill="#10131B"/><circle cx="180" cy="190" r="38" fill="#FFFFFF"/>
+<rect x="22" y="360" width="316" height="93" rx="8" fill="#10131B"/>
+<text x="180" y="397" font-family="Arial, sans-serif" font-size="37" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ARCANE</text>
+<text x="180" y="433" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#886AFF" text-anchor="middle">FRONTIER</text>
+</svg>

@@ -1,0 +1,148 @@
+# SIMA Store — Proyecto principal (MVP V1.3)
+**Estado del repositorio:** backend funcional y guía de diseño; el cliente Android todavía no se ha implementado. Este proyecto es independiente de [SIMA-store-exp](https://github.com/fernandoconislla/SIMA-store-exp), que contiene el experimento M2.
+
+### Navegación del repositorio
+
+- [Estado y pendientes](docs/PROJECT_STATUS.md)
+- [Guía de desarrollo, Docker y Swagger](docs/DEVELOPMENT.md)
+- [Cliente Android: especificación y referencias](android/README.md)
+- [Guía de identidad visual](docs/BRAND_GUIDE.md)
+- [Datos de demostración](docs/DEMO_DATA.md)
+- [OpenAPI 3.0.3](docs/openapi.json)
+- [Proyecto experimental M2](https://github.com/fernandoconislla/SIMA-store-exp)
+
+
+
+Backend REST funcional para la aplicación **SIMA Store Android (Java + XML)**. Es una tienda ficticia de **claves digitales de videojuegos**; no ejecuta ni instala juegos. Esta primera etapa **no incluye vulnerabilidades intencionales**. Los escenarios OWASP Mobile Top 10 se agregarán después, sobre funcionalidades ya verificadas.
+
+## Identidad visual (Android)
+
+La marca aprobada se encuentra dentro del proyecto, no en el experimento independiente M2.
+
+- **Guía visual navegable:** `http://localhost:8100/brand/`
+- **Lámina SVG:** `http://localhost:8100/brand/board.svg`
+- **Mockup Android:** `http://localhost:8100/brand/home-android.svg`
+- **Colores y reglas:** [docs/BRAND_GUIDE.md](docs/BRAND_GUIDE.md)
+- **Tokens en JSON:** `public/brand/tokens.json`.
+- **XML listo para Android:** `design/android/res/values/colors.xml`.
+
+Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca/CTA), **blanco `#FFFFFF`** (texto) y **violeta `#886AFF`** (acentos). Isotipo: **mando de videojuegos original**. La página de marca se sirve como contenido estático y **no añade endpoints comerciales ni cambia Swagger**.
+
+## Stack y arquitectura
+
+- **Python 3.13 + FastAPI**, Pydantic y Uvicorn.
+- **SQLite** mediante `sqlite3` de la biblioteca estándar; sin servidor adicional.
+- Autenticación mediante **JWT HS256**, expiración de 24 h. Hashes de contraseña **scrypt**.
+- **Swagger UI autogenerado** desde los tipos Pydantic y las mismas rutas de FastAPI.
+- **Un contenedor Docker**, base persistente en volumen; `restart: "no"`.
+- Puerto `8100`. Portadas originales de videojuegos ficticios en archivos SVG.
+
+### Ejecutar en Kali Linux
+
+```bash
+cp .env.example .env
+openssl rand -hex 32
+```
+
+Copia la clave generada y **reemplaza** `JWT_SECRET` en `.env`. Después:
+
+```bash
+sudo docker compose up --build
+```
+
+- **API:** `http://localhost:8100`
+- **Swagger UI:** `http://localhost:8100/api/docs`
+- **OpenAPI JSON:** `http://localhost:8100/api/openapi.json`
+- **Detener:** `sudo docker compose down`
+- **No reinicio automático:** `restart: "no"`.
+
+> Si aún tienes el backend Node.js ejecutándose en el puerto `8100`, detén ese contenedor antes de levantar el backend Python. No es necesario arrancar dos backends.
+
+**Genymotion:** Android debe utilizar como base de la API la IP de Kali accesible desde el emulador, por ejemplo `http://<IP_DE_KALI>:8100`; `localhost` dentro del emulador no apunta a Kali.
+
+### Ejecución sin Docker (desarrollo)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+export JWT_SECRET="$(openssl rand -hex 32)"
+export SQLITE_PATH="./data/sima.sqlite"
+export SEED_DEMO_DATA=true
+uvicorn app.main:app --host 0.0.0.0 --port 8100
+```
+
+## Contrato inicial: 8 endpoints
+
+| Método | Ruta | JWT | Función |
+|---|---|---|---|
+| `POST` | `/api/auth/register` | No | Crear cuenta de cliente |
+| `POST` | `/api/auth/login` | No | Iniciar sesión y devolver JWT |
+| `GET` | `/api/me` | Sí | Consultar perfil propio |
+| `GET` | `/api/games` | No | Listar juegos; búsqueda opcional `?q=neon` |
+| `GET` | `/api/games/{id}` | No | Consultar detalle |
+| `POST` | `/api/orders` | Sí | Compra ficticia, con IDs de videojuegos |
+| `GET` | `/api/orders` | Sí | Historial propio |
+| `GET` | `/api/library` | Sí | Biblioteca propia y licencias ficticias |
+
+Además de esas operaciones, FastAPI expone `/api/docs` y `/api/openapi.json`, y la app sirve los archivos estáticos `/images/*.svg`.
+
+La compra solo recibe identificadores, por ejemplo:
+
+```http
+POST /api/orders
+Authorization: Bearer <JWT>
+Content-Type: application/json
+
+{"game_ids":[1001,1002]}
+```
+
+El backend obtiene los precios desde SQLite y realiza una transacción atómica. Si uno de los juegos es inexistente o ya fue comprado por ese usuario, no se realiza la compra. El carrito permanecerá localmente en Android.
+
+**Compatibilidad del contrato anterior:** conservamos rutas, nombres JSON, respuestas y códigos principales de error (`400`, `401`, `404`, `409`). Los modelos no permiten propiedades inesperadas. No agregamos género, ordenamiento, paginación ni nuevas funciones comerciales.
+
+## Datos iniciales
+
+- **5 juegos:** IDs `1001`–`1005`, con portadas SVG y precios en PEN.
+- **Alice:** ID `101`, correo `alice@sima-store.test`.
+- **Bob:** ID `102`, correo `bob@sima-store.test`.
+- **Contraseña demo de ambos:** `SimaDemo2026!`.
+- **4 pedidos:** `5001` y `5002` de Alice; `5003` y `5004` de Bob.
+- **Bibliotecas:** tres videojuegos/licencias ficticias por usuario.
+
+Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los pedidos.
+
+La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
+
+**Borrado de datos:** `sudo docker compose down -v` elimina el volumen y todas las compras existentes de **este proyecto Compose**. Ejecutar únicamente si se desea reiniciar el laboratorio.
+
+## Swagger siempre actualizado
+
+El **contrato fuente** son las rutas en `app/main.py` y los modelos en `app/models.py`. FastAPI genera automáticamente la interfaz Swagger y el JSON OpenAPI en cada ejecución.
+
+En cambios futuros **se modifican juntos**:
+
+1. Código Python de los endpoints.
+2. Modelos de solicitud y respuesta, y códigos de error en OpenAPI.
+3. Pruebas del contrato y la funcionalidad.
+4. `docs/openapi.json`, exportado desde FastAPI (no redactado a mano).
+5. README y datos demo si el cambio los afecta.
+
+Comandos para pruebas y documentación:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+python -m app.export_openapi
+python -m app.export_openapi --check
+```
+
+El workflow de GitHub Actions ejecuta las pruebas y el **modo `--check`**, que falla si el OpenAPI confirmado no corresponde al código Python. La prueba también verifica que existen exactamente los ocho endpoints previstos.
+
+## Migración desde la versión Node.js/TypeScript
+
+Este ZIP **reemplaza** al backend Node.js; no requiere npm ni compilar TypeScript. El cliente Android no necesita cambiar sus rutas o JSON.
+
+La estructura SQLite y el formato `scrypt$<sal>$<hash>` se han conservado para facilitar una futura migración, pero la reutilización de **una base SQLite existente** de la versión Node no ha sido validada extremo a extremo. Para un entorno limpio, inicia con una base de datos nueva. Antes de trasladar datos reales del laboratorio, haz una copia del archivo SQLite y verifica su compatibilidad.
+
+**Estado de validación:** las pruebas HTTP automáticas con FastAPI TestClient sí se han ejecutado localmente. La construcción real de la imagen Docker sigue pendiente de ejecutar en un host con Docker.

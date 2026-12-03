@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    image: sima-store-python:latest
+    ports:
+      - "8100:8100"
+    environment:
+      PORT: "8100"
+      SQLITE_PATH: /data/sima.sqlite
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET en .env}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      - sima_data:/data
+    restart: "no"
+volumes:
+  sima_data:

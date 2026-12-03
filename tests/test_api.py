@@ -1,0 +1,116 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import re
+import sqlite3
+
+from fastapi.testclient import TestClient
+import pytest
+
+from app.main import create_app
+from app.security import check_password, hash_password
+
+SECRET = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+EXPECTED_PATHS = {
+    "POST /api/auth/register", "POST /api/auth/login", "GET /api/me",
+    "GET /api/games", "GET /api/games/{id}", "POST /api/orders",
+    "GET /api/orders", "GET /api/library",
+}
+
+
+@pytest.fixture
+def client():
+    with TemporaryDirectory() as temp:
+        app = create_app(db_path=str(Path(temp) / "sima.sqlite"),jwt_secret=SECRET,seed_demo_data=False)
+        with TestClient(app) as c:
+            yield c
+
+
+def login(client, email="alice@sima-store.test", password="SimaDemo2026!"):
+    response = client.post("/api/auth/login",json={"email":email,"password":password})
+    assert response.status_code == 200, response.text
+    return {"Authorization": "Bearer " + response.json()["token"]}
+
+
+def test_openapi_exactly_eight_business_routes(client):
+    doc = client.get("/api/openapi.json")
+    assert doc.status_code == 200
+    info = doc.json()
+    assert info["openapi"] == "3.0.3"
+    found = {f"{method.upper()} {path}" for path,methods in info["paths"].items()
+             for method in methods if method in ("get","post","put","delete","patch")}
+    assert found == EXPECTED_PATHS
+    assert info["paths"]["/api/orders"]["post"]["security"]
+    assert any(p["name"] == "q" for p in info["paths"]["/api/games"]["get"]["parameters"])
+    assert client.get("/api/docs").status_code == 200
+
+
+def test_registration_auth_catalog_and_checkout(client):
+    assert client.get("/api/library").status_code == 401
+    r = client.post("/api/auth/register",json={"name":"Ana","email":"ana@example.com","password":"LongPassword!123"})
+    assert r.status_code == 201, r.text
+    assert r.json() == {"id":1,"name":"Ana","email":"ana@example.com"}
+    assert client.post("/api/auth/register",json={"name":"Admin","email":"admin@example.com","password":"Password123!","role":"admin"}).status_code == 400
+    assert client.post("/api/auth/register",json={"name":"Ana","email":"ANA@example.com","password":"Password123!"}).status_code == 409
+    auth = login(client,"ana@example.com","LongPassword!123")
+    assert client.get("/api/me",headers=auth).json()["name"] == "Ana"
+    assert len(client.get("/api/games").json()) == 5
+    assert [x["id"] for x in client.get("/api/games?q=neon").json()] == [1001]
+    assert client.get("/api/games?q=%25").json() == []
+    assert client.get("/api/games/99999").status_code == 404
+    assert client.get("/api/games/1001").json()["platform"] == "PC"
+    assert client.get("/images/neon-protocol.svg").status_code == 200
+    assert client.post("/api/orders",json={"game_ids":[1001],"total":0.01},headers=auth).status_code == 400
+    order = client.post("/api/orders",json={"game_ids":[1001,1002]},headers=auth)
+    assert order.status_code == 201,order.text
+    assert order.json()["total"] == 129.8
+    assert [i["game_id"] for i in order.json()["items"]] == [1001,1002]
+    history=client.get("/api/orders",headers=auth).json()
+    assert len(history) == 1 and "license_key" not in str(history)
+    library=client.get("/api/library",headers=auth).json()
+    assert len(library) == 2
+    assert re.fullmatch(r"SIMA-[A-F0-9]{8}-[A-F0-9]{8}-[A-F0-9]{8}",library[0]["license_key"])
+    assert client.post("/api/orders",json={"game_ids":[1001]},headers=auth).status_code == 409
+    assert client.post("/api/orders",json={"game_ids":[1001,1002]},headers={"Authorization":"Bearer invalid"}).status_code == 401
+    assert client.post("/api/auth/register",json={"name":"Bob","email":"bob@example.com","password":"Password!123456"}).status_code == 201
+    other=login(client,"bob@example.com","Password!123456")
+    assert client.get("/api/orders",headers=other).json() == []
+    assert client.get("/api/library",headers=other).json() == []
+
+
+def test_checkout_atomicity(client):
+    client.post("/api/auth/register",json={"name":"Eva","email":"eva@example.com","password":"Password!123456"})
+    auth=login(client,"eva@example.com","Password!123456")
+    result=client.post("/api/orders",json={"game_ids":[1001,999999]},headers=auth)
+    assert result.status_code == 404
+    assert client.get("/api/orders",headers=auth).json()==[]
+    assert client.get("/api/library",headers=auth).json()==[]
+
+
+def test_seeds_and_idempotent_restart():
+    with TemporaryDirectory() as temp:
+        filename = str(Path(temp) / "sima.sqlite")
+        for i in range(2):
+            with TestClient(create_app(db_path=filename,jwt_secret=SECRET,seed_demo_data=True)) as c:
+                assert [g["id"] for g in c.get("/api/games").json()] == [1001,1002,1003,1004,1005]
+                for email,uid,order_ids,totals,game_ids in [
+                    ("alice@sima-store.test",101,[5002,5001],[109.8,79.9],[1002,1003,1001]),
+                    ("bob@sima-store.test",102,[5004,5003],[89.8,89.9],[1003,1005,1004]),
+                ]:
+                    auth=login(c,email)
+                    assert c.get("/api/me",headers=auth).json()["id"]==uid
+                    orders=c.get("/api/orders",headers=auth).json()
+                    assert [o["id"] for o in orders]==order_ids
+                    assert [o["total"] for o in orders]==totals
+                    library=c.get("/api/library",headers=auth).json()
+                    assert [g["game_id"] for g in library]==game_ids
+                    assert len({g["license_key"] for g in library})==3
+            with sqlite3.connect(filename) as db:
+                assert db.execute("select count(*) from users").fetchone()[0]==2
+                assert db.execute("select count(*) from orders").fetchone()[0]==4
+                assert db.execute("select count(*) from order_items").fetchone()[0]==6
+
+
+def test_scrypt_roundtrip_compatible_format():
+    digest=hash_password("hello-world")
+    assert check_password("hello-world",digest)
+    assert not check_password("wrong",digest)
