@@ -40,6 +40,7 @@ def test_brand_static_route_and_no_extra_business_endpoints(tmp_path):
         assert mockup.status_code == 200
         assert "Search games..." in mockup.text
         assert "$79.90" in mockup.text and "S/ " not in mockup.text
+        assert "GRAND THEFT AUTO VI" in mockup.text
         assert client.get("/brand/board.svg").status_code == 200
         assert client.get("/brand/logo-dark.svg").status_code == 200
         assert client.get("/brand/tokens.json").json()["brandColors"]["blue"] == "#2672E8"

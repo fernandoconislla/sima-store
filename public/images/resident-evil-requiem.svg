@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="1000" viewBox="0 0 710 1000" role="img" aria-label="Resident Evil Requiem original demo cover">
+<title>Resident Evil Requiem | SIMA Store demo artwork</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#130D20"/><stop offset="1" stop-color="#623045"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10131B" stop-opacity="0"/><stop offset=".35" stop-color="#10131B" stop-opacity=".88"/><stop offset="1" stop-color="#10131B"/></linearGradient>
+</defs>
+<rect width="710" height="1000" fill="url(#bg)"/>
+<ellipse cx="350" cy="419" rx="206" ry="282" fill="#A63D58" opacity=".48"/><path d="M204 766V332L349 167 502 332V766Z" fill="#0F1120" stroke="#E6AEB4" stroke-width="5"/><path d="M254 765V354L352 239 450 354V765Z" fill="#542336"/><path d="M301 766V421Q350 345 401 421V766Z" fill="#101422"/><path d="M0 766Q120 678 275 766T710 767V962H0Z" fill="#0D101B"/><path d="M349 293V656" stroke="#F7C6C6" stroke-width="9" opacity=".65"/>
+<rect x="0" y="576" width="710" height="424" fill="url(#shade)"/>
+<text x="48" y="78" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3">SIMA STORE / PS5</text>
+<rect x="48" y="651" width="83" height="6" rx="3" fill="#F3B7BA"/>
+<text x="48" y="707" fill="#F3B7BA" font-family="Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="2">SURVIVAL HORROR</text>
+<text x="48" y="784" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="68" font-weight="900">RESIDENT EVIL</text>
+<text x="48" y="859" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="75" font-weight="900">REQUIEM</text>
+<path d="M48 901H660" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="2"/>
+<text x="48" y="944" fill="#FFFFFF" opacity=".8" font-family="Arial,sans-serif" font-size="16" font-weight="700">DEMO COVER - NOT OFFICIAL ARTWORK</text>
+</svg>
