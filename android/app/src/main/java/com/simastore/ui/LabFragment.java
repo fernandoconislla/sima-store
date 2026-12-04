@@ -25,6 +25,7 @@ public class LabFragment extends Fragment {
     private TextView connectionStatus;
     private boolean resetInProgress;
     private MaterialButton offlineButton;
+    private MaterialButton configureButton;
     private MaterialButton resetButton;
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
@@ -36,8 +37,8 @@ public class LabFragment extends Fragment {
         super.onViewCreated(view, state);
         serverAddress = view.findViewById(R.id.tvLabServerAddress);
         connectionStatus = view.findViewById(R.id.tvLabConnectionStatus);
-        view.<MaterialButton>findViewById(R.id.btnLabConfigureServer)
-                .setOnClickListener(v -> openServerConfiguration());
+        configureButton = view.findViewById(R.id.btnLabConfigureServer);
+        configureButton.setOnClickListener(v -> openServerConfiguration());
         offlineButton = view.findViewById(R.id.btnLabOfflineMode);
         offlineButton.setOnClickListener(v -> toggleOfflineMode());
         resetButton = view.findViewById(R.id.btnResetLabData);
@@ -60,6 +61,7 @@ public class LabFragment extends Fragment {
         boolean offline = new CatalogConnectionState(requireContext()).isManuallyOffline();
         offlineButton.setText(offline ? R.string.lab_reconnect : R.string.lab_go_offline);
         resetButton.setEnabled(!offline && !resetInProgress);
+        configureButton.setEnabled(!offline && !resetInProgress);
     }
 
     private void toggleOfflineMode() {
@@ -148,6 +150,7 @@ public class LabFragment extends Fragment {
         serverAddress = null;
         connectionStatus = null;
         offlineButton = null;
+        configureButton = null;
         resetButton = null;
         super.onDestroyView();
     }
