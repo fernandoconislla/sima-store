@@ -93,7 +93,8 @@ public final class ServerConfigDialog {
         dialog.show();
     }
 
-    private static boolean verifyCatalog(String baseUrl) {
+    // Package-visible for emulator acceptance tests without public API changes.
+    static boolean verifyCatalog(String baseUrl) {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(baseUrl + "/api/games").openConnection();
