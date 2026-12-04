@@ -114,3 +114,19 @@ def test_scrypt_roundtrip_compatible_format():
     digest=hash_password("hello-world")
     assert check_password("hello-world",digest)
     assert not check_password("wrong",digest)
+
+
+def test_hardcoded_lab_jwt_secret_is_used_by_default():
+    from app.main import LAB_JWT_SECRET
+    from app.security import parse_token
+    assert LAB_JWT_SECRET == "SIMA_STORE_LAB_JWT_2026_FIXED_KEY_ONLY_FOR_DEMOS"
+    with TemporaryDirectory() as directory:
+        app = create_app(db_path=str(Path(directory) / "sima.sqlite"), seed_demo_data=True)
+        with TestClient(app) as c:
+            response = c.post("/api/auth/login", json={
+                "email": "alice@sima-store.test",
+                "password": "SimaDemo2026!",
+            })
+            assert response.status_code == 200
+            token = response.json()["token"]
+            assert parse_token(token, LAB_JWT_SECRET) == 101

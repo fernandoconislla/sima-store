@@ -91,11 +91,12 @@ jobs:
 
           print("Docker HTTP smoke tests: OK")
           PY
-      - name: Verify JWT key survives a container restart
+      - name: Verify hardcoded JWT signing key survives a container restart
         shell: bash
         run: |
           set -euo pipefail
-          docker compose exec -T api test -s /data/.jwt-secret
+          docker compose exec -T api sh -c 'test ! -e /data/.jwt-secret'
+          docker compose exec -T api python -c 'from app.main import LAB_JWT_SECRET; assert LAB_JWT_SECRET == "SIMA_STORE_LAB_JWT_2026_FIXED_KEY_ONLY_FOR_DEMOS"'
           python3 - <<'PY'
           import json
           from urllib.request import Request, urlopen
