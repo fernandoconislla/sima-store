@@ -78,7 +78,10 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 - [Validador de licencias](LICENSE_VALIDATOR.md)
 - [Estado del cliente Android recibido](../android/CURRENT_STATE.md) — histórico de auditoría del ZIP inicial
 
-## M10 IV fixed-nonce change
+## M10 — archivo ciphertext-only
 
-- Android `LicenseCrypto.encrypt()` intentionally uses the hardcoded 12-byte IV `000000000000`, reused with the APK-derived AES-GCM key (M10 teaching flaw). The JSON `algorithm` metadata identifies the cryptographic format; no key is stored in that field.
-- `LicenseCrypto.decrypt()` still reads the envelope IV, retaining compatibility with earlier randomized-IV snapshots and the existing offline Python extraction script. Android instrumentation test added; device execution pending.
+- El JSON final `licenses_<user_id>.json` contiene exclusivamente la propiedad `ciphertext`; el `.tmp` también es cifrado. El identificador del usuario y todas las licencias están dentro del texto cifrado.
+- La clave AES-256-GCM procede de una frase recuperable del APK. El IV de 12 bytes ASCII `000000000000` permanece fijo y hardcodeado, lo que reproduce intencionalmente una debilidad de reutilización de nonce.
+- El AAD sigue siendo el ID de usuario proporcionado por la sesión; el descifrado valida el identificador dentro del JSON cifrado. El nombre del archivo continúa revelando el ID.
+- Compatibilidad con archivos antiguos que incluían `version`, `user_id`, `algorithm` e `iv`; las nuevas escrituras usan solo ciphertext. El script `android/labs/m10/decrypt_licenses.py` acepta el formato nuevo y el legado.
+- Pruebas unitarias Python y Android instrumentadas actualizadas; ejecución en dispositivo pendiente.

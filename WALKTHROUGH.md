@@ -397,27 +397,22 @@ Preconditions: login as Alice or Bob in the normal app, and sync the account's o
 
 **Control:** `MODE_PRIVATE` no permite lectura arbitraria desde una app ordinaria. Documentar exactamente qué acceso local se necesitó y no usar la clave hardcodeada del backend para falsificar tokens.
 
-## M10 — Insufficient Cryptography: clave AES fija
+## M10 — Insufficient Cryptography: formato ciphertext-only
 
-**Estado:** pendiente de Android.
+**Estado:** implementado en Android y en el descifrador Python; validación Android en dispositivo pendiente.
 
-1. Alice compra o dispone de un juego con clave ficticia.
-2. El cliente guarda una copia local JSON cifrada con AES-256-GCM, nonce único de 12 bytes y clave derivada de una frase fija en APK.
-3. Extraer con JADX la frase y el procedimiento exacto de derivación.
-4. Obtener el archivo cifrado del dispositivo propio mediante acceso autorizado y descifrarlo offline.
-5. Corroborar que el valor coincide con una licencia ficticia de Alice.
+1. Alice inicia sesión y sincroniza sus licencias ficticias desde `GET /api/library`.
+2. Android cifra un JSON que contiene `user_id` y un array `licenses` con todos los campos originales (`game_id`, `title`, `platform`, `image`, `order_id`, `purchased_at`, `license_key`).
+3. El archivo privado `licenses_101.json` (y su archivo temporal `.tmp` durante la escritura) contiene **solo** `{"ciphertext":"<base64>"}`: no hay `user_id`, `version`, `algorithm` ni `iv` visibles dentro del JSON. El nombre del archivo sigue revelando el ID de usuario.
+4. El APK contiene la frase de la clave AES-256, derivada con SHA-256, y el IV ASCII fijo `000000000000` (12 bytes). AES-GCM se usa con AAD igual al identificador de usuario, tomado de la sesión. El ciphertext incluye la etiqueta GCM. La reutilización de IV con una clave es una vulnerabilidad deliberada adicional.
+5. Extrae el archivo del dispositivo de laboratorio y descifra localmente con `python3 android/labs/m10/decrypt_licenses.py licenses_101.json`. El script obtiene el ID de usuario del nombre; también admite `--user-id 101` para otros nombres.
+6. Comprueba que aparece la lista completa de licencias ficticias. Un identificador equivocado debe provocar error de autenticación.
 
-**Control:** la vulnerabilidad es **gestión de claves**, no ruptura de AES-GCM. No reutilizar nonces ni usar M8.2 o M4 para obtener los datos.
+**Compatibilidad:** Android y el script Python pueden leer archivos anteriores que incluían `version`, `user_id`, `algorithm` e `iv`, incluso si el IV anterior era aleatorio. Android admite también el array JSON cifrado del formato antiguo. Las nuevas sincronizaciones reemplazan el formato anterior por `ciphertext` únicamente.
 
-### Deliberately reused IV (M10)
+**Independencia:** M10 requiere obtener los parámetros hardcodeados del APK y el archivo de licencia, sin utilizar las vulnerabilidades M3, M4 o M8.2. No corresponde a una debilidad del algoritmo AES, sino a manejo inseguro de claves y reutilización de IV. No utilizar esta arquitectura en aplicaciones reales.
 
-**Updated Android implementation:** `LicenseCrypto.encrypt()` now uses the 12-byte constant `000000000000`, hardcoded in the APK, instead of `SecureRandom`. It is intentionally reused for every license-file encryption under the APK-derived AES-256 key. **Nonce reuse with AES-GCM compromises its confidentiality and authentication properties; never use this design outside the lab.**
-
-The `iv` field in `licenses_<user_id>.json` holds the Base64-encoded fixed IV. The `algorithm: "AES-256-GCM"` field is **non-secret format metadata** checked by the decryptor; it is not a key, and the actual cipher remains AES/GCM/NoPadding. The `ciphertext` contains the whole user's JSON license array plus the GCM authentication tag, not one IV per license.
-
-**Backward compatibility:** `LicenseCrypto.decrypt()` deliberately continues to read the recorded `iv` from each envelope, so older saved files with a random IV remain decryptable. New files use the constant IV. The separate offline Python decryption lab still works because it reads the IV from each envelope and derives the key from the recoverable APK phrase.
-
-**Verification:** a new Android instrumentation test checks two encryptions reuse the same IV, that the old random-IV format remains readable, and that account AAD still binds the envelope to the user. Run it on the Android emulator; no dynamic confirmation is claimed here.
+**Pruebas:** se incluyen pruebas de varias licencias, aislamiento entre cuentas, cifrado/descifrado y compatibilidad con archivos antiguos. La ejecución instrumentada en emulador debe verificarse por separado.
 
 
 ## Registro de validación

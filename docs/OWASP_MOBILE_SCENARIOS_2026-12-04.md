@@ -113,13 +113,13 @@
 
 ## M10 — Insufficient Cryptography
 
-**Función.** Tras login, compra o respuesta exitosa de biblioteca, la app sincroniza claves ficticias de GET /api/library a un fichero cifrado por usuario: /data/user/0/com.simastore/files/licenses_<user_id>.json. Permanecen al cerrar sesión; un usuario no consulta mediante la app las claves de otro.
+**Función.** Tras login, compra o sincronización de biblioteca, la app cifra en un único archivo `/data/user/0/com.simastore/files/licenses_<user_id>.json` el identificador de cuenta y todas las licencias demo. También cifra completamente el archivo temporal de escritura `.tmp`. El archivo final contiene **solo** `ciphertext` codificado en Base64; ningún dato de la estructura interna queda como propiedades JSON visibles.
 
-**Criptografía implementada.** AES-256-GCM con nonce aleatorio de 12 bytes por operación, etiqueta GCM incluida en ciphertext y AAD basado en user_id. Sobre JSON con version, user_id, algorithm, iv y ciphertext; el texto descifrado contiene títulos y license_key. La frase fija SIMA-Store-Secret-Key está dentro del APK y se transforma mediante SHA-256 a una clave AES de 32 bytes; SHA-256 no oculta ni fortalece sustancialmente un secreto público hardcodeado.
+**Criptografía:** AES-256-GCM, clave derivada mediante SHA-256 de la frase hardcodeada `SIMA-Store-Secret-Key`, IV fijo ASCII `000000000000` de 12 bytes y AAD tomado del ID de la sesión. La reutilización del IV con la misma clave es deliberadamente insegura. El texto cifrado incluye `user_id` y un array `licenses` que contiene título, orden, fecha, plataforma y clave de activación, además del tag GCM. El nombre del archivo sí revela `user_id`.
 
-**Defecto:** administración de clave insegura, no debilidad de AES-GCM. **Prueba:** ingeniería inversa para obtener frase, extracción local autorizada del JSON, descifrado offline con android/labs/m10/decrypt_licenses.py y verificación de al menos una licencia demo. Controles: clave falsa o ciphertext modificado debe fallar por autenticación GCM. Sin explotar M3, M4 o M8.2. **Estado:** fuente Android y script presentes; descifrado en dispositivo real pendiente.
+**Prueba:** ingeniería inversa para extraer clave e IV, recuperación del archivo propio y descifrado offline con `android/labs/m10/decrypt_licenses.py licenses_101.json` o `--user-id` explícito. Probar varias licencias y fallo con otro ID/ciphertext corrupto, sin usar M3/M4/M8.2.
 
-**M10 IV update:** new encryptions deliberately use a hardcoded 12-byte IV `000000000000` repeatedly with the recoverable AES-256-GCM key. Both key management and nonce reuse are intentional vulnerabilities. Old files still decrypt because the reader uses each file's embedded IV. The `algorithm` string is public envelope metadata, not the key. Not yet dynamically validated on emulator.
+**Compatibilidad:** lectura de archivos legados que traían `version`, `user_id`, `algorithm`, `iv` y un array de licencias cifrado. Los archivos nuevos solo tienen ciphertext. Implementación en fuente; validación Android real pendiente.
 
 ## Auditoría de independencia y criterios de aceptación
 

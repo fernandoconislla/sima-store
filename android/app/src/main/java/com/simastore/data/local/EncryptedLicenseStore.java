@@ -33,7 +33,10 @@ public final class EncryptedLicenseStore {
                     .put("order_id", item.getOrderId()).put("purchased_at", item.getPurchasedAt())
                     .put("license_key", item.getLicenseKey()));
         }
-        JSONObject envelope = LicenseCrypto.encrypt(userId, records.toString());
+        // Encrypt the account identifier AND every license field in a single payload.
+        JSONObject payload = new JSONObject().put("user_id", userId)
+                .put("licenses", records);
+        JSONObject envelope = LicenseCrypto.encrypt(userId, payload.toString());
         File dest = fileFor(userId);
         File tmp = new File(dest.getParentFile(), dest.getName() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(tmp)) {
@@ -61,7 +64,17 @@ public final class EncryptedLicenseStore {
         }
         String plaintext = LicenseCrypto.decrypt(userId,
                 new JSONObject(new String(bytes, StandardCharsets.UTF_8)));
-        JSONArray records = new JSONArray(plaintext);
+        JSONArray records;
+        if (plaintext.trim().startsWith("[")) {
+            // Pre-migration encrypted snapshots used a bare array.
+            records = new JSONArray(plaintext);
+        } else {
+            JSONObject payload = new JSONObject(plaintext);
+            if (payload.getInt("user_id") != userId) {
+                throw new java.security.GeneralSecurityException("Wrong license owner");
+            }
+            records = payload.getJSONArray("licenses");
+        }
         List<LibraryItem> items = new ArrayList<>();
         for (int i=0; i<records.length(); i++) {
             JSONObject item = records.getJSONObject(i);
