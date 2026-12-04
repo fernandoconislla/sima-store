@@ -1,45 +1,49 @@
-# SIMA Store — integración de laboratorios Android
+# SIMA Store — Android implementation report
 
-**Fecha:** 2026-12-04. **Base:** cliente Java/XML recibido en SIMAStore.zip, namespace `com.simastore`, minSdk 26, compile/target 37.
+**Scope:** source under `android/` only. Backend FastAPI, seed data, Swagger/OpenAPI and the public image library are not modified by the Android developer.
 
-## Funcionalidad y escenarios incorporados a esta versión de fuente
+## Recent Android changes
 
-| Área | Cambios realizados | Validación disponible |
-|---|---|---|
-| M2 | Dependencia `org.jsoup:jsoup:1.14.3` añadida a Gradle (sin explotación) | Confirmación de declaración; resolución APK requiere Android Studio |
-| M3 | PIN de 4 dígitos con SHA-256 local sin rate limit preexistente | Sin cambios al verificador |
-| M5 | HTTPS ya aceptado por ServerConfigStore; configuración de confianza de CA de usuario en builds depurables para prueba con Burp, **sin** TrustManager permisivo ni pinning | Prueba MITM pendiente con proxy TLS real |
-| M6 | `Log.d("SIMA_LOGIN", ...)` con id/nombre/email ficticios después de `/api/me` al autenticar | Inspección de código; prueba adb logcat pendiente |
-| M7 | `RootDetector.isRooted()` bloquea **únicamente** la pantalla Mi perfil; bypass por instrumento/parche local posible | Prueba con Genymotion/Frida pendiente |
-| M8.1 | `release.isDebuggable=true` intencional para build release-like | Debe compilarse e inspeccionar manifest del APK |
-| M8.2 | `ActivationKeyActivity` exportada, admite entrada por `game_id` sin verificar PIN, resuelve solo claves en caché cifrada del usuario con sesión | Prueba ADB pendiente; requiere sincronización normal de licencias, no otra explotación |
-| M9 | JWT sin cifrar en SharedPreferences, comportamiento existente | Sin cambio; verificación práctica pendiente |
-| M10 | Frase fija `SIMA-Store-Secret-Key` + SHA-256 → clave AES de 32 bytes; GCM nonce aleatorio 12 B, tag 128 bits, AAD `user_id`. Copia cifrada local por usuario | Verificación del formato con Python; ejecución real Android pendiente |
-| API | JWT opcional añadido al catálogo y detalle al estar autenticado; moneda de precios se presenta según contrato Swagger (`USD`) | Inspección estática; prueba API pendiente |
+### Single-platform catalog
 
-### M10: flujo implementado
+The app deliberately sells one platform, **PS5**, across all cards and the game detail/checkout flow. The app uses `game_ids` in `POST /api/orders`; the backend interprets that payload as one PS5 key per game. There is no platform picker and no request to expand `GET /api/games` for other platforms. The API's `purchased` flag still reflects ownership of that game across platforms.
 
-- Login: después de obtener JWT y `/api/me`, se solicita `/api/library` para sincronizar en segundo plano.
-- Compra exitosa: se solicita la biblioteca actualizada para sincronización.
-- Biblioteca: cada respuesta exitosa reemplaza atómicamente la copia local cifrada correspondiente a su usuario; en error de red mantiene la anterior.
-- Archivo: `/data/user/0/com.simastore/files/licenses_<user_id>.json`; JSON externo contiene `version`, `user_id`, `algorithm`, `iv`, `ciphertext`. El ciphertext incluye la etiqueta de autenticación GCM. Los datos descifrados incluyen los juegos y sus claves de activación ficticias.
-- `PinActivity` continúa siendo el paso normal para visualizar las licencias; `ActivationKeyActivity` obtiene la licencia de caché local en segundo plano, **no desde extras de Intent**. M8.2 puede invocarse externamente con `--ei extra_game_id 1001` y una sesión demo ya iniciada. La Activity deliberadamente **no** valida el PIN para demostrar el fallo.
-- Para extraer fichero en laboratorio, usar un dispositivo Genymotion rooteado/ADB autorizado. Ejemplo de comando: `adb shell su -c 'cat /data/user/0/com.simastore/files/licenses_101.json' > licenses_101.json` (la disponibilidad y sintaxis de `su` dependen de la imagen).
-- Descifrado: `python3 labs/m10/decrypt_licenses.py licenses_101.json` tras instalar `cryptography`.
-- No usar el PIN para derivar la clave; no compartir la clave de API M1. El hash SHA-256 de una frase pública **no** la convierte en una clave secreta fuerte.
+### Artwork
 
-### Pendientes que no se declaran implementados
+All 20 backend-approved `*-pixel.webp` cover blobs are reused locally in Android `drawable-nodpi/`. `CoverDrawableResolver` maps IDs 1001–1020 to matching `cover_game_<id>` resources; Store, Details, Cart, Library and Activation Key share the resolver and require no cover download. Old five-game placeholders are no longer selected for current seeded titles.
 
-- **M1:** servicio de inventario y verificación real de API Key hardcodeada. No introducir ruta sin modelo, Swagger y tests correspondientes.
-- **M4:** SQLi local con ruta de entrada legítima y salida del hash; la búsqueda actual es remota y el PIN SQLite usa parámetros.
-- **M5:** despliegue HTTPS/TLS y comparación operativa con build dotado de pinning. Ausencia de pinning por sí sola no implica fallo de la validación TLS.
-- **M2:** comprobar con JADX que jsoup queda efectivamente en DEX; no se atribuye explotación CVE.
-- **Pruebas:** construcción Gradle/Android Studio y pruebas de emulador no ejecutadas en este entorno. No se marca ningún escenario como validado extremo a extremo.
+### Server configuration / Lab
 
-### Sin alteración de Swagger
+`ServerConfigDialog` validates the candidate `IP:PORT` (or HTTPS equivalent) using an actual network GET to `/api/games`, expects HTTP 200 and a JSON array, and only then invokes `ServerConfigStore.saveAddress`. Invalid/unreachable candidates leave the dialog open and do not replace the previous IP. In Lab, a successful verified save navigates to Store. A previously configured but temporarily unavailable server does not block Store's offline-first fallback at startup.
 
-`/api/library` ya devuelve `license_key`; todos los cambios aquí son Android y mantienen los 8 endpoints existentes. Para cambiar el backend en el futuro: actualizar FastAPI + Pydantic + tests + `docs/openapi.json` **en el mismo commit**.
+`Reset Lab Data` remains in Lab, requires explicit confirmation, calls the existing server endpoint first, and then clears local files and preferences other than saved server settings.
 
-### Identidad visual
+### Library navigation
 
-No se cambiaron layouts, recursos de logo, colores ni la paleta aprobada (`#10131B`, `#2672E8`, `#FFFFFF`, `#886AFF`). Los nuevos avisos se muestran en componentes ya existentes.
+The normal Library nav action starts Login as needed followed by local PIN setup or verification. Library opens in `ProtectedLibraryActivity` only after a successful PIN result. Its launcher is intentionally a modal action; the main tab selection is preserved for return/cancel. `LoginActivity` no longer converts a canceled PIN setup into a successful PIN-setup result. `MainActivity` preserves active tab and pending Library user across recreation, without storing a new copy of the JWT in its saved-state Bundle.
+
+The exported `ProtectedLibraryActivity` remains intentionally PIN-bypassable for M8.2. **Do not add a PIN guard in that Activity**, as this would destroy the challenge. PIN attempts remain unlimited (M3).
+
+## Intentional OWASP mobile exercises
+
+- M1: recoverable service API key for license validation
+- M2: vulnerable jsoup 1.14.3 dependency
+- M3: local PIN verification without rate limiting
+- M4: SQL injection in local offline Store search to reveal demo PIN hash
+- M5: HTTPS without certificate pinning; no permissive trust manager
+- M6: fake PII in Logcat on login
+- M7: bypassable root check in Profile
+- M8.1: debuggable release-like APK
+- M8.2: exported ProtectedLibraryActivity with session-only validation
+- M9: unencrypted JWT in SharedPreferences
+- M10: AES/GCM vault with a hardcoded app key, decryptable offline for the lab
+
+Library UI intentionally contains no search box. Legacy `LibraryIndexStore.search` and its instrumented test remain in source for compatibility, but **M4's supported learner entry point is Store offline search**.
+
+## Validation distinction
+
+The `.github/workflows/android.yml` job builds an Android debug APK and executes JVM unit tests. It does not run emulator instrumented tests or verify exploitability. Verify on emulator: onboarding, unreachable server handling, connectivity persistence, all 20 covers, Library PIN/cancellation/rotation, PS5 purchase, purchased/duplicate-purchase state, offline library, reset behavior, and each OWASP walkthrough.
+
+## Historical documentation
+
+Earlier reports discussed an APK not fully imported from ZIP, five demo games, old Library search, or `ActivationKeyActivity` as the exported M8.2 entry. Those descriptions are historical and should not be used to infer the current committed app behavior.
