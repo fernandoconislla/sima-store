@@ -1,0 +1,82 @@
+package com.simastore.data.local;
+
+import android.content.Context;
+import com.simastore.data.model.LibraryItem;
+import com.simastore.security.LicenseCrypto;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/** A separate encrypted JSON snapshot per account, in application-private storage. */
+public final class EncryptedLicenseStore {
+    private final Context context;
+    public EncryptedLicenseStore(Context context) { this.context = context.getApplicationContext(); }
+
+    private File fileFor(int userId) {
+        if (userId <= 0) throw new IllegalArgumentException("Invalid user");
+        return new File(context.getFilesDir(), "licenses_" + userId + ".json");
+    }
+
+    public synchronized void save(int userId, List<LibraryItem> licenses) throws Exception {
+        JSONArray records = new JSONArray();
+        for (LibraryItem item : licenses) {
+            records.put(new JSONObject()
+                    .put("game_id", item.getGameId()).put("title", item.getTitle())
+                    .put("platform", item.getPlatform()).put("image", item.getImage())
+                    .put("order_id", item.getOrderId()).put("purchased_at", item.getPurchasedAt())
+                    .put("license_key", item.getLicenseKey()));
+        }
+        JSONObject envelope = LicenseCrypto.encrypt(userId, records.toString());
+        File dest = fileFor(userId);
+        File tmp = new File(dest.getParentFile(), dest.getName() + ".tmp");
+        try (FileOutputStream out = new FileOutputStream(tmp)) {
+            out.write(envelope.toString().getBytes(StandardCharsets.UTF_8));
+            out.getFD().sync();
+        }
+        if (!tmp.renameTo(dest)) {
+            tmp.delete();
+            throw new IOException("Could not persist encrypted licenses");
+        }
+    }
+
+    public synchronized List<LibraryItem> read(int userId) throws Exception {
+        File file = fileFor(userId);
+        if (!file.isFile()) throw new IOException("No cached license file");
+        byte[] bytes;
+        try (FileInputStream in = new FileInputStream(file)) {
+            bytes = new byte[(int)file.length()];
+            int offset = 0;
+            while (offset < bytes.length) {
+                int got = in.read(bytes, offset, bytes.length - offset);
+                if (got < 0) throw new IOException("Incomplete license file");
+                offset += got;
+            }
+        }
+        String plaintext = LicenseCrypto.decrypt(userId,
+                new JSONObject(new String(bytes, StandardCharsets.UTF_8)));
+        JSONArray records = new JSONArray(plaintext);
+        List<LibraryItem> items = new ArrayList<>();
+        for (int i=0; i<records.length(); i++) {
+            JSONObject item = records.getJSONObject(i);
+            items.add(new LibraryItem(item.getInt("game_id"), item.getString("title"),
+                    item.optString("platform", ""), item.optString("image", ""),
+                    item.getString("license_key"), item.getInt("order_id"),
+                    item.optString("purchased_at", "")));
+        }
+        return items;
+    }
+
+    public synchronized LibraryItem find(int userId, int gameId) throws Exception {
+        for (LibraryItem item : read(userId)) {
+            if (item.getGameId() == gameId) return item;
+        }
+        return null;
+    }
+}

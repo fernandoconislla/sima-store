@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SIMA Store approved identity: #10131B / #2672E8 / #FFFFFF / #886AFF -->
+    <color name="sima_navy">#10131B</color>
+    <color name="sima_blue">#2672E8</color>
+    <color name="sima_white">#FFFFFF</color>
+    <color name="sima_violet">#886AFF</color>
+
+    <!-- Derived surfaces & accessible alpha variants -->
+    <color name="sima_surface">#181C26</color>
+    <color name="sima_surface_elevated">#202634</color>
+    <color name="sima_nav_bg">#151923</color>
+    <color name="sima_outline">#26FFFFFF</color>
+    <color name="sima_white_70">#B3FFFFFF</color>
+    <color name="sima_white_50">#80FFFFFF</color>
+    <color name="sima_blue_15">#262672E8</color>
+
+    <!-- Semantic feedback colors -->
+    <color name="sima_error">#F25C66</color>
+    <color name="sima_error_bg">#26F25C66</color>
+    <color name="sima_success">#22C55E</color>
+    <color name="sima_success_bg">#2622C55E</color>
+</resources>
