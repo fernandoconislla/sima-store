@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from collections.abc import Iterator
@@ -55,6 +55,10 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_items_game ON order_items(game_id);
+CREATE TABLE IF NOT EXISTS lab_reset_generation (
+    id INTEGER PRIMARY KEY CHECK(id=1),
+    generation INTEGER NOT NULL DEFAULT 0
+);
 """
 
 
@@ -247,3 +251,63 @@ def seed_demo(path: str) -> None:
                 db.execute("""INSERT INTO order_items
                     (order_id,game_id,title,price_cents,license_key) VALUES (?,?,?,?,?)""",
                     (order_id,game["id"],game["title"],game["price_cents"],license_key))
+
+
+def current_reset_generation(path: str) -> int:
+    """Persistent reset counter. Tokens from previous lab epochs are invalid."""
+    with closing(connect(path)) as db:
+        row = db.execute(
+            "SELECT generation FROM lab_reset_generation WHERE id=1"
+        ).fetchone()
+        return int(row["generation"]) if row else 0
+
+
+def reset_lab_data(path: str) -> None:
+    """Atomically replace all lab-owned business records with demo seed data.
+
+    Keep SQLite schema, invalidate previous JWT generations, and do not modify
+    deployment configuration, volume mappings, or the educational vulnerabilities.
+    """
+    from .demo_data import DEMO_ORDERS, DEMO_PASSWORD, DEMO_PROFILES, DEMO_USERS, GAMES, GAME_OFFERS
+    with transaction(path) as db:
+        db.execute("INSERT OR IGNORE INTO lab_reset_generation(id,generation) VALUES(1,0)")
+        db.execute("UPDATE lab_reset_generation SET generation=generation+1 WHERE id=1")
+        for table in ("order_items", "orders", "game_offers", "games", "users"):
+            db.execute("DELETE FROM " + table)
+        # Return auto-incrementing identifiers to the original empty-database state.
+        db.execute("DELETE FROM sqlite_sequence WHERE name IN ('users','orders','order_items')")
+        for game in GAMES:
+            db.execute(
+                "INSERT INTO games(id,title,description,platform,price_cents,image,active) "
+                "VALUES(?,?,?,?,?,?,1)", game
+            )
+        for offer in GAME_OFFERS:
+            db.execute(
+                "INSERT INTO game_offers(game_id,platform,price_cents,stock_total) VALUES(?,?,?,?)",
+                offer
+            )
+        users = {}
+        for user_id, name, email in DEMO_USERS:
+            p = DEMO_PROFILES[email]
+            db.execute(
+                "INSERT INTO users(id,name,email,password_hash,created_at,phone,"
+                "billing_address,date_of_birth,last_login_ip) VALUES(?,?,?,?,?,?,?,?,?)",
+                (user_id, name, email, hash_password(DEMO_PASSWORD),
+                 datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                 p["phone"], p["billing_address"], p["date_of_birth"], p["last_login_ip"])
+            )
+            users[email] = user_id
+        prices = {g[0]: g[4] for g in GAMES}
+        titles = {g[0]: g[1] for g in GAMES}
+        for order_id, email, game_ids, created_at in DEMO_ORDERS:
+            user_id = users[email]
+            db.execute("INSERT INTO orders(id,user_id,total_cents,created_at) VALUES(?,?,?,?)",
+                       (order_id, user_id, sum(prices[i] for i in game_ids), created_at))
+            for game_id in game_ids:
+                # Preserve the deterministic keys from the original demo fixtures.
+                key = f"SIMA-{user_id:08X}-{order_id:08X}-{game_id:08X}"
+                db.execute(
+                    "INSERT INTO order_items(order_id,game_id,platform,title,price_cents,"
+                    "license_key) VALUES(?,?,?,?,?,?)",
+                    (order_id, game_id, "PS5", titles[game_id], prices[game_id], key)
+                )

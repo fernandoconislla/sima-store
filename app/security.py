@@ -29,14 +29,16 @@ def make_license_key() -> str:
     return f"SIMA-{b[:8]}-{b[8:16]}-{b[16:24]}"
 
 
-def make_token(user_id: int, email: str, secret: str) -> str:
+def make_token(user_id: int, email: str, secret: str, generation: int = 0) -> str:
     now = datetime.now(timezone.utc)
-    return jwt.encode({"sub": str(user_id), "email": email, "iat": now, "exp": now + timedelta(days=1)}, secret, algorithm="HS256")
+    return jwt.encode({"sub": str(user_id), "email": email, "lab_generation": generation, "iat": now, "exp": now + timedelta(days=1)}, secret, algorithm="HS256")
 
 
-def parse_token(token: str, secret: str) -> int | None:
+def parse_token(token: str, secret: str, expected_generation: int = 0) -> int | None:
     try:
         claims = jwt.decode(token, secret, algorithms=["HS256"], options={"require": ["sub", "exp"]})
+        if claims.get("lab_generation", 0) != expected_generation:
+            return None
         value = claims["sub"]
         return int(value) if isinstance(value, str) and value.isdecimal() else None
     except (jwt.PyJWTError, ValueError, TypeError):

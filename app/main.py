@@ -1,20 +1,23 @@
 """SIMA Store API: eight commercial operations plus an integrated license validator."""
 
 import os
+import hmac
+import secrets
+import logging
 import sqlite3
 from contextlib import asynccontextmanager, closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Path as ApiPath, Query, Request, status
+from fastapi import Depends, FastAPI, Header, Path as ApiPath, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 
-from .db import connect, initialize_database, transaction
+from .db import connect, current_reset_generation, initialize_database, reset_lab_data, transaction
 from .demo_examples import (ALICE_CATALOG_EXAMPLE, ALICE_GAME_DETAIL_EXAMPLE,
                             ALICE_LIBRARY_EXAMPLE, ALICE_LOGIN_EXAMPLE,
                             ALICE_NEW_ORDER_EXAMPLE, ALICE_ORDERS_EXAMPLE,
@@ -60,12 +63,16 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
     db_file = db_path or os.environ.get("SQLITE_PATH", "./data/sima.sqlite")
     secret = jwt_secret if jwt_secret is not None else LAB_JWT_SECRET
     seed = seed_demo_data if seed_demo_data is not None else os.environ.get("SEED_DEMO_DATA", "true").lower() != "false"
+    reset_code = os.environ.get("SIMA_LAB_RESET_CODE") or secrets.token_urlsafe(24)
+    if len(reset_code) < 16:
+        raise RuntimeError("SIMA_LAB_RESET_CODE must have at least 16 characters")
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         if len(secret) < 16 or secret.startswith("REPLACE_WITH_"):
             raise RuntimeError("JWT signing key must be at least 16 characters long")
         initialize_database(db_file, seed_demo_data=seed)
+        logging.getLogger('sima.lab').warning('SIMA Lab reset code (keep private): %s', reset_code)
         yield
 
     app = FastAPI(
@@ -83,6 +90,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
         ],
     )
     app.openapi_version = "3.0.3"
+    app.state.lab_reset_code = reset_code  # For isolated tests and deployments.
 
     @app.exception_handler(StoreError)
     async def store_error(_request: Request, exc: StoreError):
@@ -104,7 +112,8 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
     def get_user(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(BEARER)]) -> sqlite3.Row:
         if not credentials or credentials.scheme.lower() != "bearer":
             fail(401, "UNAUTHORIZED", "Sign in to continue")
-        user_id = parse_token(credentials.credentials, secret)
+        user_id = parse_token(credentials.credentials, secret,
+                              expected_generation=current_reset_generation(db_file))
         if user_id is None:
             fail(401, "UNAUTHORIZED", "Sign in to continue")
         with closing(connect(db_file)) as db:
@@ -126,6 +135,21 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
     app.mount("/images", StaticFiles(directory=IMAGES_PATH), name="images")
     app.mount("/brand", StaticFiles(directory=BRAND_PATH, html=True), name="brand")
 
+
+    # Administrative lab control only: no customer JWT required, so Guest can reset.
+    # A random, server-side code is printed to Docker logs at startup.
+    # Keep this out of public Swagger's nine commercial/API operations.
+    @app.post("/api/lab/reset", include_in_schema=False)
+    def reset_lab(x_lab_reset_code: Annotated[str | None, Header()] = None):
+        if not x_lab_reset_code or not hmac.compare_digest(
+                x_lab_reset_code, reset_code):
+            fail(403, "LAB_RESET_FORBIDDEN", "Invalid lab reset code")
+        try:
+            reset_lab_data(db_file)
+        except Exception:
+            logging.getLogger("sima.lab").exception("Lab reset failed")
+            fail(500, "LAB_RESET_FAILED", "Could not restore demo data")
+        return {"status": "reset", "message": "Demo lab data restored"}
 
     @app.post("/api/auth/register", response_model=User, status_code=201,
               tags=["Authentication"], summary="Register account",
@@ -156,7 +180,8 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
                               (str(data.email).strip().lower(),)).fetchone()
         if not user or not check_password(data.password, user["password_hash"]):
             fail(401, "INVALID_CREDENTIALS", "Invalid email or password")
-        return dict(token=make_token(user["id"],user["email"],secret),token_type="Bearer",expires_in=86400)
+        return dict(token=make_token(user["id"],user["email"],secret,
+                           generation=current_reset_generation(db_file)),token_type="Bearer",expires_in=86400)
 
     @app.get("/api/me", response_model=UserProfile, tags=["Account"], summary="View profile",
              responses={401: ERRORS[401]},

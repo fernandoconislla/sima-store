@@ -583,3 +583,49 @@ def test_m6_no_demo_seeding_and_new_registration_have_null_optional_profile():
             }
             assert profile["name"] == "New Customer"
             assert all(profile[field] is None for field in ("phone", "billing_address", "date_of_birth", "last_login_ip"))
+
+
+def test_lab_reset_guest_requires_code_and_restores_seed_data():
+    from app.db import current_reset_generation
+    from app.security import parse_token
+    with TemporaryDirectory() as temp:
+        path = str(Path(temp) / "sima.sqlite")
+        app = create_app(db_path=path, jwt_secret=SECRET, seed_demo_data=True)
+        with TestClient(app) as c:
+            old_auth = login(c)
+            old_token = old_auth["Authorization"].split(" ", 1)[1]
+            before_generation = current_reset_generation(path)
+            assert c.post("/api/lab/reset").status_code == 403
+            assert c.post("/api/lab/reset", headers={"X-Lab-Reset-Code": "wrong"}).status_code == 403
+            # Add non-demo records, spend stock, and mutate original seed records.
+            assert c.post("/api/auth/register", json={
+                "name": "Eva", "email": "eva@example.com", "password": "Password!123456"
+            }).status_code == 201
+            order = c.post("/api/orders", headers=old_auth, json={
+                "items": [{"game_id": 1001, "platform": "PS5", "quantity": 2}]
+            })
+            assert order.status_code == 201, order.text
+            with sqlite3.connect(path) as db:
+                db.execute("UPDATE game_offers SET stock_total=3 WHERE game_id=1001 AND platform='PS5'")
+                db.commit()
+            response = c.post("/api/lab/reset", headers={
+                "X-Lab-Reset-Code": app.state.lab_reset_code
+            })
+            assert response.status_code == 200, response.text
+            assert response.json()["status"] == "reset"
+            assert current_reset_generation(path) == before_generation + 1
+            assert parse_token(old_token, SECRET, current_reset_generation(path)) is None
+            assert c.get("/api/me", headers=old_auth).status_code == 401
+            assert c.post("/api/auth/login", json={
+                "email": "eva@example.com", "password": "Password!123456"
+            }).status_code == 401
+            alice = login(c)
+            assert [o["id"] for o in c.get("/api/orders", headers=alice).json()] == [5001]
+            assert len(c.get("/api/library", headers=alice).json()) == 1
+            assert c.get("/api/games/1001").json()["offers"][0]["available"] == 9
+            assert c.get("/api/openapi.json").status_code == 200
+            assert "/api/lab/reset" not in c.get("/api/openapi.json").json()["paths"]
+            again = c.post("/api/lab/reset", headers={"X-Lab-Reset-Code": app.state.lab_reset_code})
+            assert again.status_code == 200
+            assert [o["id"] for o in c.get("/api/orders", headers=login(c)).json()] == [5001]
+            assert c.get("/api/games/1001").json()["offers"][0]["available"] == 9
