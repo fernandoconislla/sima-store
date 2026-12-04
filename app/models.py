@@ -38,6 +38,14 @@ class User(StrictModel):
     email: str
 
 
+class UserProfile(User):
+    """Seven profile fields returned only to the JWT-authenticated account owner."""
+    phone: str | None
+    billing_address: str | None
+    date_of_birth: str | None
+    last_login_ip: str | None
+
+
 class Token(StrictModel):
     token: str
     token_type: Literal["Bearer"] = "Bearer"

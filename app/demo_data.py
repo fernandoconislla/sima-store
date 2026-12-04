@@ -1,9 +1,25 @@
 """Fictional game store seed data: amounts in US cents (USD)."""
 DEMO_PASSWORD = "SimaStoreDemo!"
 DEMO_USERS = (
-    (101, "Alice", "alice@sima-store.test"),
-    (102, "Bob", "bob@sima-store.test"),
+    (101, "Alice Johnson", "alice@sima-store.test"),
+    (102, "Bob Smith", "bob@sima-store.test"),
 )
+# Reserved 555-01xx phone numbers and TEST-NET-1 addresses are fictional.
+# Sample IPs are stored fields; never replaced by a real client address.
+DEMO_PROFILES = {
+    "alice@sima-store.test": {
+        "phone": "+1-202-555-0142",
+        "billing_address": "100 Demo Street, Seattle",
+        "date_of_birth": "1995-06-15",
+        "last_login_ip": "192.0.2.10",
+    },
+    "bob@sima-store.test": {
+        "phone": "+1-202-555-0168",
+        "billing_address": "200 Example Avenue, Portland",
+        "date_of_birth": "1993-09-21",
+        "last_login_ip": "192.0.2.11",
+    },
+}
 GAMES = (
     (1001, "Grand Theft Auto VI", "Explore Vice City and the state of Leonida in Rockstar's open-world crime adventure.", "PS5", 7990, "/images/gta-vi.svg"),
     (1002, "Call of Duty: Modern Warfare 4", "Experience a blockbuster military shooter with cinematic action and multiplayer combat.", "PS5", 4990, "/images/modern-warfare-4.svg"),

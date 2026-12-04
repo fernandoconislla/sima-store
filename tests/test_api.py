@@ -58,7 +58,11 @@ def test_registration_auth_catalog_and_checkout(client):
     assert client.post("/api/auth/register",json={"name":"Admin","email":"admin@example.com","password":"Password123!","role":"admin"}).status_code == 400
     assert client.post("/api/auth/register",json={"name":"Ana","email":"ANA@example.com","password":"Password123!"}).status_code == 409
     auth = login(client,"ana@example.com","LongPassword!123")
-    assert client.get("/api/me",headers=auth).json()["name"] == "Ana"
+    assert client.get("/api/me",headers=auth).json() == {
+        "id": 1, "name": "Ana", "email": "ana@example.com",
+        "phone": None, "billing_address": None,
+        "date_of_birth": None, "last_login_ip": None,
+    }
     assert len(client.get("/api/games").json()) == 5
     assert {game["currency"] for game in client.get("/api/games").json()} == {"USD"}
     assert [x["id"] for x in client.get("/api/games?q=grand").json()] == [1001]
@@ -329,3 +333,132 @@ def test_alice_swagger_examples_match_fresh_seeded_responses():
             purchase = c.post("/api/orders", headers=auth, json=ALICE_NEW_ORDER_EXAMPLE)
             assert purchase.status_code == 201
             assert purchase.json()["items"][0]["game_id"] == 1005
+
+
+def test_m6_profile_owner_isolation_and_exact_seven_fields():
+    import jwt
+    from datetime import datetime, timedelta, timezone
+    from app.demo_data import DEMO_PROFILES
+
+    expected = {
+        "alice@sima-store.test": {
+            "id": 101, "name": "Alice Johnson", "email": "alice@sima-store.test",
+            **DEMO_PROFILES["alice@sima-store.test"],
+        },
+        "bob@sima-store.test": {
+            "id": 102, "name": "Bob Smith", "email": "bob@sima-store.test",
+            **DEMO_PROFILES["bob@sima-store.test"],
+        },
+    }
+    assert expected["alice@sima-store.test"] == {
+        "id": 101, "name": "Alice Johnson", "email": "alice@sima-store.test",
+        "phone": "+1-202-555-0142",
+        "billing_address": "100 Demo Street, Seattle",
+        "date_of_birth": "1995-06-15",
+        "last_login_ip": "192.0.2.10",
+    }
+    with TemporaryDirectory() as directory:
+        with TestClient(create_app(db_path=str(Path(directory) / "sima.sqlite"),
+                                   jwt_secret=SECRET, seed_demo_data=True)) as client:
+            assert client.get("/api/me").status_code == 401
+            assert client.get("/api/me", headers={"Authorization": "Bearer invalid"}).status_code == 401
+            for email, expected_profile in expected.items():
+                auth = login(client, email)
+                response = client.get("/api/me", headers=auth)
+                assert response.status_code == 200
+                assert response.json() == expected_profile
+                assert set(response.json()) == {
+                    "id", "name", "email", "phone", "billing_address",
+                    "date_of_birth", "last_login_ip",
+                }
+                assert all(value is not None for value in response.json().values())
+                assert expected_profile["email"] != next(
+                    other for other in expected if other != email
+                )
+                # A valid, user-bound JWT can only retrieve its own profile.
+                assert client.get("/api/me", headers=auth).json()["email"] == email
+                assert client.get("/api/me", headers=auth).json()["last_login_ip"] == expected_profile["last_login_ip"]
+                # Three-field registration contract remains unchanged.
+                assert "phone" not in client.get("/api/games/1001").json()
+            expired = jwt.encode(
+                {"sub": "101", "exp": datetime.now(timezone.utc) - timedelta(minutes=1)},
+                SECRET, algorithm="HS256",
+            )
+            assert client.get("/api/me", headers={"Authorization": "Bearer " + expired}).status_code == 401
+            schema = client.get("/api/openapi.json").json()
+            properties = schema["components"]["schemas"]["UserProfile"]["properties"]
+            assert set(properties) == set(expected["alice@sima-store.test"])
+            assert set(schema["components"]["schemas"]["UserProfile"]["required"]) == set(properties)
+            assert schema["paths"]["/api/me"]["get"]["security"] == [{"HTTPBearer": []}]
+            assert schema["paths"]["/api/me"]["get"]["responses"]["200"]["content"]["application/json"]["example"] == expected["alice@sima-store.test"]
+            assert schema["paths"]["/api/auth/register"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["$ref"] == "#/components/schemas/User"
+
+
+def test_m6_existing_database_migration_is_idempotent_and_preserves_custom_data():
+    from app.db import initialize_database, SCHEMA
+    from app.demo_data import DEMO_PROFILES
+    from app.security import hash_password
+    with TemporaryDirectory() as directory:
+        path = str(Path(directory) / "legacy.sqlite")
+        # Recreate pre-M6 schema, without the four new SQLite columns.
+        old_schema = SCHEMA.replace(
+            "    created_at TEXT NOT NULL,\\n    phone TEXT,\\n    billing_address TEXT,\\n    date_of_birth TEXT,\\n    last_login_ip TEXT",
+            "    created_at TEXT NOT NULL",
+        )
+        assert old_schema != SCHEMA
+        with sqlite3.connect(path) as db:
+            db.executescript(old_schema)
+            db.execute(
+                "INSERT INTO users (id,name,email,password_hash,created_at) VALUES (101,?,?,?,?)",
+                ("Alice", "alice@sima-store.test", hash_password("SimaStoreDemo!"), "2026-01-01T00:00:00Z"),
+            )
+            db.execute(
+                "INSERT INTO users (id,name,email,password_hash,created_at) VALUES (102,?,?,?,?)",
+                ("Custom Bob", "bob@sima-store.test", hash_password("BobCustomDemo!"), "2026-01-01T00:00:00Z"),
+            )
+            db.commit()
+        initialize_database(path, seed_demo_data=True)
+        with sqlite3.connect(path) as db:
+            # A custom profile value should survive subsequent restarts.
+            db.execute("UPDATE users SET phone=? WHERE email=?", ("+1-202-555-0199", "bob@sima-store.test"))
+            db.commit()
+        initialize_database(path, seed_demo_data=True)
+        initialize_database(path, seed_demo_data=True)
+        with TestClient(create_app(db_path=path, jwt_secret=SECRET, seed_demo_data=True)) as client:
+            alice = client.get("/api/me", headers=login(client)).json()
+            assert alice["name"] == "Alice Johnson"
+            assert {field: alice[field] for field in DEMO_PROFILES["alice@sima-store.test"]} == DEMO_PROFILES["alice@sima-store.test"]
+            bob = client.get("/api/me", headers=login(client, "bob@sima-store.test", "BobCustomDemo!")).json()
+            assert bob["name"] == "Custom Bob"
+            assert bob["phone"] == "+1-202-555-0199"
+            for field in ("billing_address", "date_of_birth", "last_login_ip"):
+                assert bob[field] == DEMO_PROFILES["bob@sima-store.test"][field]
+            assert [order["id"] for order in client.get("/api/orders", headers=login(client)).json()] == [5002, 5001]
+            with sqlite3.connect(path) as db:
+                columns = {row[1] for row in db.execute("PRAGMA table_info(users)")}
+                assert {"phone", "billing_address", "date_of_birth", "last_login_ip"} <= columns
+                assert db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 2
+                assert db.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 4
+                assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 6
+
+
+def test_m6_no_demo_seeding_and_new_registration_have_null_optional_profile():
+    from app.db import initialize_database
+    with TemporaryDirectory() as directory:
+        db_file = str(Path(directory) / "store.sqlite")
+        initialize_database(db_file, seed_demo_data=False)
+        with TestClient(create_app(db_path=db_file, jwt_secret=SECRET, seed_demo_data=False)) as client:
+            assert client.post("/api/auth/login", json={
+                "email": "alice@sima-store.test", "password": "SimaStoreDemo!"
+            }).status_code == 401
+            created = client.post("/api/auth/register", json={
+                "name": "New Customer", "email": "new@example.com", "password": "Password123!"
+            })
+            assert created.status_code == 201
+            assert set(created.json()) == {"id", "name", "email"}
+            profile = client.get("/api/me", headers=login(client, "new@example.com", "Password123!")).json()
+            assert set(profile) == {
+                "id", "name", "email", "phone", "billing_address", "date_of_birth", "last_login_ip"
+            }
+            assert profile["name"] == "New Customer"
+            assert all(profile[field] is None for field in ("phone", "billing_address", "date_of_birth", "last_login_ip"))

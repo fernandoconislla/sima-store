@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from collections.abc import Iterator
-from .demo_data import DEMO_ORDERS, DEMO_PASSWORD, DEMO_USERS, GAMES
+from .demo_data import DEMO_ORDERS, DEMO_PASSWORD, DEMO_PROFILES, DEMO_USERS, GAMES
 from .security import hash_password, check_password
 
 SCHEMA = """
@@ -15,7 +15,11 @@ CREATE TABLE IF NOT EXISTS users (
     name TEXT NOT NULL,
     email TEXT NOT NULL COLLATE NOCASE UNIQUE,
     password_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    phone TEXT,
+    billing_address TEXT,
+    date_of_birth TEXT,
+    last_login_ip TEXT
 );
 CREATE TABLE IF NOT EXISTS games (
     id INTEGER PRIMARY KEY,
@@ -75,6 +79,14 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
         if path != ":memory:":
             conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
+        # SQLite CREATE TABLE IF NOT EXISTS does not add columns to old volumes.
+        # Add only missing nullable columns, leaving pre-existing rows intact.
+        existing_columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()
+        }
+        for column in ("phone", "billing_address", "date_of_birth", "last_login_ip"):
+            if column not in existing_columns:
+                conn.execute(f"ALTER TABLE users ADD COLUMN {column} TEXT")
         conn.commit()
     finally:
         conn.close()
@@ -114,9 +126,17 @@ def seed_demo(path: str) -> None:
     user_ids = {}
     with transaction(path) as db:
         for preferred_id, name, email in DEMO_USERS:
-            row = db.execute("SELECT id,password_hash FROM users WHERE email=?", (email,)).fetchone()
+            row = db.execute("SELECT id,name,password_hash FROM users WHERE email=?", (email,)).fetchone()
             if row:
                 user_ids[email] = row["id"]
+                # Upgrade only untouched legacy display names; preserve custom names.
+                original_name = "Alice" if email == "alice@sima-store.test" else "Bob"
+                if row["name"] == original_name:
+                    db.execute("UPDATE users SET name=? WHERE id=?", (name, row["id"]))
+                # Backfill missing fictional details without overwriting custom data.
+                for column, value in DEMO_PROFILES[email].items():
+                    db.execute(f"UPDATE users SET {column}=? WHERE id=? AND {column} IS NULL",
+                               (value, row["id"]))
                 # Migrate only the known original demo credential.
                 # Do not overwrite a custom password set by the user.
                 if check_password("SimaDemo2026!", row["password_hash"]):
@@ -126,12 +146,18 @@ def seed_demo(path: str) -> None:
             desired_id_used = db.execute("SELECT 1 FROM users WHERE id=?", (preferred_id,)).fetchone()
             now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
             hashed = hash_password(DEMO_PASSWORD)
+            profile = DEMO_PROFILES[email]
+            fields = (name, email, hashed, now, profile["phone"], profile["billing_address"],
+                      profile["date_of_birth"], profile["last_login_ip"])
             if desired_id_used:
-                cursor = db.execute("INSERT INTO users (name,email,password_hash,created_at) VALUES (?,?,?,?)",
-                                    (name,email,hashed,now))
+                cursor = db.execute("""INSERT INTO users
+                    (name,email,password_hash,created_at,phone,billing_address,
+                     date_of_birth,last_login_ip) VALUES (?,?,?,?,?,?,?,?)""", fields)
             else:
-                cursor = db.execute("INSERT INTO users (id,name,email,password_hash,created_at) VALUES (?,?,?,?,?)",
-                                    (preferred_id,name,email,hashed,now))
+                cursor = db.execute("""INSERT INTO users
+                    (id,name,email,password_hash,created_at,phone,billing_address,
+                     date_of_birth,last_login_ip) VALUES (?,?,?,?,?,?,?,?,?)""",
+                                    (preferred_id, *fields))
             user_ids[email] = cursor.lastrowid
 
         for order_id, email, game_ids, created_at in DEMO_ORDERS:

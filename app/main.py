@@ -21,7 +21,7 @@ from .demo_examples import (ALICE_CATALOG_EXAMPLE, ALICE_GAME_DETAIL_EXAMPLE,
                             ALICE_PROFILE_EXAMPLE)
 from .license_validator import ServiceError, create_license_validator_router
 from .models import (CreateOrderRequest, Error, Game, GameDetail, LibraryItem,
-                     LoginRequest, Order, RegisterRequest, Token, User)
+                     LoginRequest, Order, RegisterRequest, Token, User, UserProfile)
 from .security import check_password, hash_password, make_license_key, make_token, parse_token
 
 IMAGES_PATH = Path(__file__).resolve().parent.parent / "public" / "images"
@@ -107,7 +107,8 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
         if user_id is None:
             fail(401, "UNAUTHORIZED", "Sign in to continue")
         with closing(connect(db_file)) as db:
-            row = db.execute("SELECT id,name,email FROM users WHERE id=?", (user_id,)).fetchone()
+            row = db.execute("""SELECT id,name,email,phone,billing_address,date_of_birth,
+                                last_login_ip FROM users WHERE id=?""", (user_id,)).fetchone()
         if not row:
             fail(401, "UNAUTHORIZED", "User not found")
         return row
@@ -156,7 +157,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
             fail(401, "INVALID_CREDENTIALS", "Invalid email or password")
         return dict(token=make_token(user["id"],user["email"],secret),token_type="Bearer",expires_in=86400)
 
-    @app.get("/api/me", response_model=User, tags=["Account"], summary="View profile",
+    @app.get("/api/me", response_model=UserProfile, tags=["Account"], summary="View profile",
              responses={401: ERRORS[401]},
              openapi_extra={"responses": {"200": {"content": {"application/json": {
                  "example": ALICE_PROFILE_EXAMPLE}}}}})

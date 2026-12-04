@@ -3,11 +3,11 @@
 Examples describe a fresh demo installation. Responses may change after
 additional orders are placed or records are customized; no live data is leaked.
 """
-from .demo_data import DEMO_ORDERS, DEMO_PASSWORD, DEMO_USERS, GAMES
+from .demo_data import DEMO_ORDERS, DEMO_PASSWORD, DEMO_PROFILES, DEMO_USERS, GAMES
 
 ALICE_ID, ALICE_NAME, ALICE_EMAIL = DEMO_USERS[0]
 ALICE_LOGIN_EXAMPLE = {"email": ALICE_EMAIL, "password": DEMO_PASSWORD}
-ALICE_PROFILE_EXAMPLE = {"id": ALICE_ID, "name": ALICE_NAME, "email": ALICE_EMAIL}
+ALICE_PROFILE_EXAMPLE = {"id": ALICE_ID, "name": ALICE_NAME, "email": ALICE_EMAIL, **DEMO_PROFILES[ALICE_EMAIL]}
 _CATALOG = {
     game_id: {
         "id": game_id,
