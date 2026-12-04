@@ -89,6 +89,47 @@ public class EncryptedLicenseStoreTest {
         assertEquals("[]", LicenseCrypto.decrypt(101, old));
     }
 
+    @Test public void legacyFileMigratesAutomaticallyToCiphertextOnly() throws Exception {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        int demoUser = 9193;
+        java.io.File file = new java.io.File(app.getFilesDir(),
+                "licenses_" + demoUser + ".json");
+        byte[] oldIv = new byte[12];
+        for (int i = 0; i < oldIv.length; i++) oldIv[i] = (byte) (i + 1);
+        String oldPayload = "[{\\"game_id\\":1001,\\"title\\":\\"Legacy Game\\","
+                + "\\"platform\\":\\"PC\\",\\"image\\":\\"\\","
+                + "\\"order_id\\":5001,\\"purchased_at\\":\\"demo\\","
+                + "\\"license_key\\":\\"LEGACY-KEY\\"}]";
+        javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, LabCryptoKey.aes256Key(),
+                new javax.crypto.spec.GCMParameterSpec(128, oldIv));
+        cipher.updateAAD(Integer.toString(demoUser).getBytes(
+                java.nio.charset.StandardCharsets.UTF_8));
+        byte[] encrypted = cipher.doFinal(oldPayload.getBytes(
+                java.nio.charset.StandardCharsets.UTF_8));
+        JSONObject oldEnvelope = new JSONObject()
+                .put("version", 1).put("user_id", demoUser)
+                .put("algorithm", "AES-256-GCM")
+                .put("iv", android.util.Base64.encodeToString(oldIv, android.util.Base64.NO_WRAP))
+                .put("ciphertext", android.util.Base64.encodeToString(
+                        encrypted, android.util.Base64.NO_WRAP));
+        try {
+            java.nio.file.Files.write(file.toPath(), oldEnvelope.toString().getBytes(
+                    java.nio.charset.StandardCharsets.UTF_8));
+            EncryptedLicenseStore store = new EncryptedLicenseStore(app);
+            assertEquals("LEGACY-KEY", store.read(demoUser).get(0).getLicenseKey());
+            JSONObject migrated = new JSONObject(new String(java.nio.file.Files.readAllBytes(
+                    file.toPath()), java.nio.charset.StandardCharsets.UTF_8));
+            assertEquals(1, migrated.length());
+            assertTrue(migrated.has("ciphertext"));
+            assertEquals("LEGACY-KEY", store.read(demoUser).get(0).getLicenseKey());
+            assertFalse(new java.io.File(file.getAbsolutePath() + ".tmp").exists());
+        } finally {
+            file.delete();
+            new java.io.File(file.getAbsolutePath() + ".tmp").delete();
+        }
+    }
+
     @Test public void m10AuthenticatedEncryptionRejectsWrongAccount() throws Exception {
         JSONObject envelope = LicenseCrypto.encrypt(101, "{\"user_id\":101,\"licenses\":[]}");
         assertEquals("{\"user_id\":101,\"licenses\":[]}", LicenseCrypto.decrypt(101, envelope));

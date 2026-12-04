@@ -62,8 +62,10 @@ public final class EncryptedLicenseStore {
                 offset += got;
             }
         }
-        String plaintext = LicenseCrypto.decrypt(userId,
-                new JSONObject(new String(bytes, StandardCharsets.UTF_8)));
+        JSONObject envelope = new JSONObject(new String(bytes, StandardCharsets.UTF_8));
+        boolean legacyFormat = envelope.has("version") || envelope.has("algorithm")
+                || envelope.has("iv") || envelope.has("user_id");
+        String plaintext = LicenseCrypto.decrypt(userId, envelope);
         JSONArray records;
         if (plaintext.trim().startsWith("[")) {
             // Pre-migration encrypted snapshots used a bare array.
@@ -82,6 +84,17 @@ public final class EncryptedLicenseStore {
                     item.optString("platform", ""), item.optString("image", ""),
                     item.getString("license_key"), item.getInt("order_id"),
                     item.optString("purchased_at", "")));
+        }
+        // Once successfully decrypted and parsed, rewrite older snapshots as
+        // the ciphertext-only format. The temporary file also contains ONLY
+        // encrypted data. A failed migration must not invalidate readable keys.
+        if (legacyFormat) {
+            try {
+                save(userId, items);
+            } catch (Exception migrationError) {
+                android.util.Log.w("SIMA_M10", "Legacy vault migration deferred",
+                        migrationError);
+            }
         }
         return items;
     }

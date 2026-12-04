@@ -92,3 +92,8 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 - El índice SQLite derivado `library_index` ahora tiene clave `(user_id, license_slot)` para no perder compras repetidas. Se reconstruye al migrar a v4 desde el archivo cifrado, sin modificar los hashes de PIN ni el catálogo offline M4.
 - Protected Library pasa el `license_slot` local a ActivationKeyActivity (interna/no exportada), que resuelve una licencia específica y valida game_id y order_id. El bypass M8.2 de ProtectedLibraryActivity permanece sin extras ni PIN. Las búsquedas SQL deliberadamente vulnerables siguen presentes.
 - Pruebas instrumentadas de claves repetidas agregadas; ejecución en dispositivo pendiente.
+
+## Migración automática del archivo M10 heredado
+
+- Al leer correctamente `licenses_<user_id>.json` en el formato anterior (`version`, `user_id`, `algorithm`, `iv`, `ciphertext`), Android reescribe de manera automática la copia local como `{ "ciphertext": "..." }`. La clave, el IV fijo y el identificador del usuario permanecen en el código y/o dentro del bloque cifrado, nunca como campos visibles del nuevo archivo.
+- La reescritura utiliza el mismo procedimiento de archivo temporal con datos ya cifrados; si la migración falla se conserva la lectura de la copia antigua. Se añadió prueba instrumentada para el caso de migración y preservación de licencias.
