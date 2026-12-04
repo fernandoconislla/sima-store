@@ -193,7 +193,7 @@ No atribuir SQLi local al buscador `GET /api/games?q=`, que consulta el backend.
 
 ### Causa raíz
 
-Al completarse `POST /api/auth/login`, Android solicita `GET /api/me` con JWT. Solo si ambas operaciones finalizan correctamente, `LoginActivity` persiste el perfil recibido y `M6PrivacyLogger.logProfile(user)` emite **siete llamadas `Log.d()`** con la etiqueta `SIMA_LOGIN`. Los valores se toman directamente del objeto `User` deserializado; **no hay datos personales hardcodeados en Android**.
+Al completarse `POST /api/auth/login`, Android solicita `GET /api/me` con JWT. Solo si ambas operaciones finalizan correctamente, `LoginActivity` conserva la sesión con los tres campos históricos; los cuatro campos adicionales permanecen en el objeto recibido, y `M6PrivacyLogger.logProfile(user)` emite **siete llamadas `Log.d()`** con la etiqueta `SIMA_LOGIN`. Los valores se toman directamente del objeto `User` deserializado; **no hay datos personales hardcodeados en Android**.
 
 Campos: `user_id` (corresponde a `id` en JSON), `name`, `email`, `phone`, `billing_address`, `date_of_birth`, `last_login_ip`. No se registra contraseña, JWT, PIN ni claves de activación.
 

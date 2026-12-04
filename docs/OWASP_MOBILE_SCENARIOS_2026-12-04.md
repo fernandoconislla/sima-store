@@ -81,7 +81,7 @@
 
 ## M6 — Inadequate Privacy Controls
 
-**Mecanismo de fuente actualizado:** después del login correcto, `GET /api/me` devuelve un perfil ficticio de siete campos (`id`, `name`, `email`, `phone`, `billing_address`, `date_of_birth`, `last_login_ip`). `JsonParsers.parseUser` y `User` conservan compatibilidad con los tres nombres históricos y recogen las cuatro nuevas propiedades. `SessionStore` conserva el perfil para mostrarlo en Mi perfil.
+**Mecanismo de fuente actualizado:** después del login correcto, `GET /api/me` devuelve un perfil ficticio de siete campos (`id`, `name`, `email`, `phone`, `billing_address`, `date_of_birth`, `last_login_ip`). `JsonParsers.parseUser` y `User` conservan compatibilidad con los tres nombres históricos y recogen las cuatro nuevas propiedades. `SessionStore` conserva los tres campos históricos; los cuatro campos adicionales se muestran desde el objeto recibido en vivo por Mi perfil, sin ampliar la persistencia PII en SharedPreferences.
 
 **Defecto deliberado:** `M6PrivacyLogger`, invocado solo tras `GET /api/me` exitoso en `LoginActivity`, registra los siete campos mediante `Log.d("SIMA_LOGIN", ...)` sin contraseña, JWT, PIN ni claves de activación.
 
