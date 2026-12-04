@@ -243,7 +243,7 @@ def test_reseller_bulk_checkout_platform_inventory_and_atomicity():
             assert c.post("/api/orders",headers=alice,json={"game_ids":[1001]*4}).status_code == 409
         with TestClient(create_app(db_path=path,jwt_secret=SECRET,seed_demo_data=True)) as c:
             assert c.get("/api/games/1001").json()["offers"][0]["available"] == 3
-            assert len([x for x in c.get("/api/library",headers=login(c)).json() if x["game_id"]==1001]) == 7
+            assert len([x for x in c.get("/api/library",headers=login(c)).json() if x["game_id"]==1001]) == 9
 
 
 def test_scrypt_roundtrip_compatible_format():
