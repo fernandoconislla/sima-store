@@ -23,6 +23,8 @@
     <string name="lab_connection_mode_description">Use saved data without connecting to the server.</string>
     <string name="lab_go_offline">Go Offline</string>
     <string name="lab_reconnect">Reconnect</string>
+    <string name="lab_connected">Connected</string>
+    <string name="lab_disconnected">Disconnected</string>
     <string name="lab_server_connection_failed">Could not connect. Verify the server address and backend availability.</string>
 
     <!-- Header & Server Config -->
