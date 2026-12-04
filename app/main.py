@@ -75,7 +75,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     app = FastAPI(
         title="SIMA Store API", version="0.2.0",
-        description="SIMA Store demo backend: five games, Alice and Bob, and fictional purchases. For educational use only.",
+        description="SIMA Store demo backend: twenty games, Alice and Bob, and fictional purchases. For educational use only.",
         docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json",
         lifespan=lifespan,
         openapi_tags=[
