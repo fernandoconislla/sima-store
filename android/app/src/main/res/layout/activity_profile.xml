@@ -40,81 +40,162 @@
         android:indeterminateTint="@color/sima_blue"
         android:visibility="gone" />
 
-    <LinearLayout
-        android:id="@+id/profileCard"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:background="@drawable/bg_card"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="false"
+        android:clipToPadding="false">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_id_label"
-            android:textColor="@color/sima_white_50"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tvProfileId"
+        <LinearLayout
+            android:id="@+id/profileCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/sima_white"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/profile_name_label"
-            android:textColor="@color/sima_white_50"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tvProfileName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/sima_white"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/profile_email_label"
-            android:textColor="@color/sima_white_50"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tvProfileEmail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/sima_white"
-            android:textSize="16sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/profile_pin_label"
-            android:textColor="@color/sima_white_50"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tvProfilePinStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/sima_blue"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="20dp">
+    
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_id_label"
+                android:textColor="@color/sima_white_50"
+                android:textSize="12sp" />
+    
+            <TextView
+                android:id="@+id/tvProfileId"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/sima_white"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+    
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/profile_name_label"
+                android:textColor="@color/sima_white_50"
+                android:textSize="12sp" />
+    
+            <TextView
+                android:id="@+id/tvProfileName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/sima_white"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+    
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/profile_email_label"
+                android:textColor="@color/sima_white_50"
+                android:textSize="12sp" />
+    
+            <TextView
+                android:id="@+id/tvProfileEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/sima_white"
+                android:textSize="16sp" />
+    
+    
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/profile_phone_label"
+                android:textColor="@color/sima_white_50"
+                android:textSize="12sp" />
+    
+            <TextView
+                android:id="@+id/tvProfilePhone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/sima_white"
+                android:textSize="16sp"
+                android:breakStrategy="high_quality" />
+    
+    
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/profile_billing_address_label"
+                android:textColor="@color/sima_white_50"
+                android:textSize="12sp" />
+    
+            <TextView
+                android:id="@+id/tvProfileBillingAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/sima_white"
+                android:textSize="16sp"
+                android:breakStrategy="high_quality" />
+    
+    
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/profile_date_of_birth_label"
+                android:textColor="@color/sima_white_50"
+                android:textSize="12sp" />
+    
+            <TextView
+                android:id="@+id/tvProfileDateOfBirth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/sima_white"
+                android:textSize="16sp"
+                android:breakStrategy="high_quality" />
+    
+    
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/profile_last_login_ip_label"
+                android:textColor="@color/sima_white_50"
+                android:textSize="12sp" />
+    
+            <TextView
+                android:id="@+id/tvProfileLastLoginIp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/sima_white"
+                android:textSize="16sp"
+                android:breakStrategy="high_quality" />
+    
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/profile_pin_label"
+                android:textColor="@color/sima_white_50"
+                android:textSize="12sp" />
+    
+            <TextView
+                android:id="@+id/tvProfilePinStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/sima_blue"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    
+        </ScrollView>
 
     <TextView
         android:id="@+id/tvError"

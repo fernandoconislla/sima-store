@@ -23,7 +23,7 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 | M3 brute force PIN local | PIN/UI/verificador implementados; prueba UI-ADB pendiente |
 | M4 SQLi local extracción de hash PIN | **Implementado en fuente**: búsqueda local de biblioteca SQLite con UNION SELECT; prueba ADB/UI pendiente |
 | M5 HTTPS sin certificate pinning | Configuración Android parcialmente preparada; TLS/Burp/comparación pendientes |
-| M6 PII demo en Logcat | Backend: perfil JWT ampliado a siete campos con migración SQLite. Android: la evidencia histórica de Logcat cubre solo ID, nombre y correo; consumo/registro de los nuevos datos pendiente de verificación. |
+| M6 PII demo en Logcat | Backend: perfil JWT ampliado a siete campos con migración SQLite. Android: modelo, parser, sesión, pantalla Mi perfil y siete líneas Log.d SIMA_LOGIN implementados en fuente; validación dinámica de siete campos pendiente (la evidencia histórica cubre tres). |
 | M7 root detection bypass solo en perfil | Implementado en fuente; bypass dinámico pendiente |
 | M8.1 release-like debuggable | Configurado; inspección APK pendiente |
 | M8.2 Activity exportada sin comprobación de PIN | Implementado en fuente; prueba ADB pendiente |

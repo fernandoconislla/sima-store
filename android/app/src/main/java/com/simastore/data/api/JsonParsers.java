@@ -58,7 +58,11 @@ public final class JsonParsers {
         return new User(
                 obj.getInt("id"),
                 obj.getString("name"),
-                obj.getString("email")
+                obj.getString("email"),
+                obj.optString("phone", ""),
+                obj.optString("billing_address", ""),
+                obj.optString("date_of_birth", ""),
+                obj.optString("last_login_ip", "")
         );
     }
 

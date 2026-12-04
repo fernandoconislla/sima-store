@@ -187,46 +187,61 @@ No atribuir SQLi local al buscador `GET /api/games?q=`, que consulta el backend.
 
 **Control:** no deshabilitar verificación TLS ni aceptar cualquier certificado. HTTP en puerto 8100, por sí solo, no demuestra falta de pinning; constituye un riesgo distinto de transmisión sin cifrado.
 
-## M6 — Inadequate Privacy Controls: exposición de datos personales en Logcat
+## M6 — Inadequate Privacy Controls: exposición de 7 campos PII en Logcat
 
-**Estado: VALIDADO FUNCIONALMENTE EN EMULADOR (4 de diciembre de 2026, evidencia aportada por el usuario).**
+**Estado (Android actualizado): IMPLEMENTADO EN FUENTE, NO VALIDADO EN EMULADOR PARA LOS SIETE CAMPOS.** El 4 de diciembre de 2026 se documentó una prueba histórica del flujo anterior con **tres** campos; esa evidencia no valida esta actualización.
 
-**Defecto implementado:** `android/app/src/main/java/com/simastore/ui/LoginActivity.java` llama a `Log.d("SIMA_LOGIN", ...)` después de un inicio de sesión exitoso y de obtener el perfil con `GET /api/me`. Registra `user_id`, `name` y `email` de la cuenta demo. No se registran contraseña, JWT ni PIN en esta línea.
+### Causa raíz
 
-### Explotación externa con ADB, sin modificar el APK
+Al completarse `POST /api/auth/login`, Android solicita `GET /api/me` con JWT. Solo si ambas operaciones finalizan correctamente, `LoginActivity` persiste el perfil recibido y `M6PrivacyLogger.logProfile(user)` emite **siete llamadas `Log.d()`** con la etiqueta `SIMA_LOGIN`. Los valores se toman directamente del objeto `User` deserializado; **no hay datos personales hardcodeados en Android**.
 
-Desde **Windows PowerShell**, en la carpeta del Android SDK `platform-tools`:
+Campos: `user_id` (corresponde a `id` en JSON), `name`, `email`, `phone`, `billing_address`, `date_of_birth`, `last_login_ip`. No se registra contraseña, JWT, PIN ni claves de activación.
 
-```powershell
-# Opcional: eliminar entradas previas de logcat en el emulador de prueba.
-.\adb.exe logcat -c
+### Reproducción propuesta (Windows PowerShell, emulador/Android SDK)
 
-# En la aplicación, cerrar sesión si ya estaba iniciada.
-# Iniciar sesión de nuevo con Alice para generar la entrada vulnerable.
+1. Actualizar y compilar el proyecto Android desde `android/` y arrancar FastAPI/SQLite de demostración en puerto 8100.
+2. Verificar que el backend real devuelve los siete campos de `GET /api/me` para la cuenta demo (utilizando su JWT). No reemplazar esos valores por datos hardcodeados en Android.
+3. Abrir el emulador, configurar la dirección del backend en SIMA Store y cerrar sesión si ya estaba iniciada.
+4. En PowerShell, dentro de la carpeta `platform-tools`, opcionalmente limpiar el buffer previo:
+   ```powershell
+   .\adb.exe devices -l
+   .\adb.exe logcat -c
+   ```
+5. Iniciar sesión exitosamente con Alice o Bob; permitir que Android complete `GET /api/me`.
+6. Recuperar las siete entradas:
+   ```powershell
+   .\adb.exe logcat -d -s SIMA_LOGIN:D
+   ```
+7. Comparar los valores uno a uno con la respuesta real de `GET /api/me` de esa misma sesión. Confirmar que **Mi perfil** muestra también los cuatro campos nuevos, además de ID/nombre/email.
+8. Como control negativo, limpiar Logcat, intentar iniciar sesión con credenciales inválidas y comprobar que no se registra un nuevo conjunto `SIMA_LOGIN`. Una respuesta fallida de `GET /api/me` tampoco debe producirlo.
 
-# Recuperar las entradas del tag relevante.
-.\adb.exe logcat -d -s SIMA_LOGIN:D
+### Formato de las trazas esperado por diseño
 
-# Filtrado adicional opcional.
-.\adb.exe logcat -d -s SIMA_LOGIN:D |
-    Select-String 'user_id=|email='
+**Solo ilustrativo, NO es una captura de dispositivo ni prueba de ejecución:**
+
+```text
+D/SIMA_LOGIN: user_id=101
+D/SIMA_LOGIN: name=Alice Johnson
+D/SIMA_LOGIN: email=alice@sima-store.test
+D/SIMA_LOGIN: phone=+1-202-555-0142
+D/SIMA_LOGIN: billing_address=100 Demo Street, Seattle
+D/SIMA_LOGIN: date_of_birth=1995-06-15
+D/SIMA_LOGIN: last_login_ip=192.0.2.10
 ```
 
-### Evidencia realmente observada
+La fecha, IP y demás propiedades pueden cambiar; el criterio es que las trazas coincidan **exactamente** con lo efectivamente recibido del backend, sin valores inventados.
 
-El usuario compartió un extracto de Logcat de `com.simastore` con la siguiente entrada del **2026-12-04 11:29:19.828**:
+### Evidencia histórica del M6 anterior (solo 3 campos)
+
+El usuario compartió una línea real de Logcat el **2026-12-04 11:29:19.828**:
 
 ```text
 2026-12-04 11:29:19.828 10298-10298 SIMA_LOGIN com.simastore D user_id=101, name=Alice, email=alice@sima-store.test
 ```
 
-**Resultado histórico:** datos de identidad de la cuenta demo expuestos en registros de depuración, recuperables mediante ADB en el entorno probado, sin leer el archivo de preferencias ni modificar el APK. **La prueba observada valida los tres campos originales, no la exposición de los siete campos.**
+Esto acredita solo el comportamiento histórico de **tres campos**. La actualización a siete campos requiere una nueva captura desde un APK actualizado.
 
-**Actualización posterior del backend M6:** `GET /api/me` ahora devuelve siete propiedades ficticias para Alice Johnson y Bob Smith (`id`, `name`, `email`, `phone`, `billing_address`, `date_of_birth`, `last_login_ip`). La captura anterior se conserva literalmente como evidencia del estado previo; no demuestra que Android registre ya los cuatro campos nuevos. Requiere una nueva verificación de Logcat tras integrar el consumo en Android. **Ninguna clase ni archivo Android se modificó en esta actualización del backend.**
-
-**Límite de la evidencia:** leer Logcat con ADB en un entorno de depuración **no** demuestra que una aplicación Android ordinaria, sin privilegios ni permisos especiales, pueda leer registros de otras aplicaciones. No se informó una prueba adicional de login fallido ni el hash del APK.
-
-**Controles recomendados para auditoría adicional:** limpiar Logcat y confirmar que un intento fallido no emite esta entrada; repetir en una compilación de control que no escriba PII; registrar versión/hash del APK y nivel de acceso al dispositivo.
+**Alcance:** un usuario con ADB/acceso apropiado al buffer de registros puede recuperar información PII de demostración. No se infiere que una aplicación Android sin privilegios pueda leer los logs de otras aplicaciones. El mecanismo M7 que restringe «Mi perfil» en dispositivos rooteados no se modifica; el registro M6 se ejecuta tras el login.
 
 ## M7 — Insufficient Binary Protections: evasión de detección de root
 
@@ -293,7 +308,7 @@ El usuario compartió un extracto de Logcat de `com.simastore` con la siguiente 
 | M3 | **Validado funcionalmente en emulador (4-dic-2026): 35 intentos 1200–1234 y pantalla de activación abierta** | Script general 0000–9999 publicado; no se afirma su ejecución completa. Captura/registro de APK y controles adicionales opcionales |
 | M4 | Bloqueado por diseño | Entrada SQL local explotable, salida y control |
 | M5 | Diseño acordado | HTTPS + comparación con/sin pinning |
-| M6 | **Validado funcionalmente en emulador (4-dic-2026): Logcat contiene ID 101, nombre Alice y correo demo** | Control de login fallido, hash del APK y caracterización de privilegios opcionales |
+| M6 | **Nuevo código con 7 campos implementado; validación dinámica pendiente** (prueba anterior de 3 campos se conserva como evidencia histórica) | Captura nueva de los 7 valores y comparación con GET /api/me, control de login fallido |
 | M7 | Diseño acordado | Root/no root/bypass probado |
 | M8.1 | Diseño seleccionado | APK release-like depurable probado |
 | M8.2 | Propuesta no aprobada | Aprobación, manifest y bypass probado |

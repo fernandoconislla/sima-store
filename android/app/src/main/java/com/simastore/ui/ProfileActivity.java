@@ -26,6 +26,10 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView tvProfileId;
     private TextView tvProfileName;
     private TextView tvProfileEmail;
+    private TextView tvProfilePhone;
+    private TextView tvProfileBillingAddress;
+    private TextView tvProfileDateOfBirth;
+    private TextView tvProfileLastLoginIp;
     private TextView tvProfilePinStatus;
     private TextView tvError;
 
@@ -55,6 +59,10 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileId = findViewById(R.id.tvProfileId);
         tvProfileName = findViewById(R.id.tvProfileName);
         tvProfileEmail = findViewById(R.id.tvProfileEmail);
+        tvProfilePhone = findViewById(R.id.tvProfilePhone);
+        tvProfileBillingAddress = findViewById(R.id.tvProfileBillingAddress);
+        tvProfileDateOfBirth = findViewById(R.id.tvProfileDateOfBirth);
+        tvProfileLastLoginIp = findViewById(R.id.tvProfileLastLoginIp);
         tvProfilePinStatus = findViewById(R.id.tvProfilePinStatus);
         tvError = findViewById(R.id.tvError);
 
@@ -110,9 +118,17 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileId.setText(String.valueOf(user.getId()));
         tvProfileName.setText(user.getName());
         tvProfileEmail.setText(user.getEmail());
+        tvProfilePhone.setText(profileValue(user.getPhone()));
+        tvProfileBillingAddress.setText(profileValue(user.getBillingAddress()));
+        tvProfileDateOfBirth.setText(profileValue(user.getDateOfBirth()));
+        tvProfileLastLoginIp.setText(profileValue(user.getLastLoginIp()));
         boolean hasPin = pinRepository.hasPin(user.getId());
         tvProfilePinStatus.setText(
                 hasPin ? R.string.profile_pin_configured : R.string.profile_pin_not_configured
         );
+    }
+    private String profileValue(String value) {
+        return value == null || value.isEmpty()
+                ? getString(R.string.profile_not_available) : value;
     }
 }

@@ -135,6 +135,11 @@
     <string name="profile_id_label">ID de usuario</string>
     <string name="profile_name_label">Nombre</string>
     <string name="profile_email_label">Correo</string>
+    <string name="profile_phone_label">Phone</string>
+    <string name="profile_billing_address_label">Billing address</string>
+    <string name="profile_date_of_birth_label">Date of birth</string>
+    <string name="profile_last_login_ip_label">Last login IP</string>
+    <string name="profile_not_available">Not available</string>
     <string name="profile_pin_label">PIN local</string>
     <string name="profile_pin_configured">Configurado en este dispositivo</string>
     <string name="profile_pin_not_configured">Pendiente de configuración</string>

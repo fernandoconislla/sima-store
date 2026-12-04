@@ -81,9 +81,13 @@
 
 ## M6 — Inadequate Privacy Controls
 
-**Función.** Al autenticar, POST /api/auth/login devuelve token; GET /api/me devuelve siete campos del usuario JWT autenticado: id, name, email, phone, billing_address, date_of_birth y last_login_ip, con datos ficticios de Alice Johnson y Bob Smith. **Defecto existente del cliente:** el Android registra id, name y email bajo la etiqueta SIMA_LOGIN en Logcat. La exposición de los cuatro campos nuevos desde Android aún no está implementada ni verificada.
+**Mecanismo de fuente actualizado:** después del login correcto, `GET /api/me` devuelve un perfil ficticio de siete campos (`id`, `name`, `email`, `phone`, `billing_address`, `date_of_birth`, `last_login_ip`). `JsonParsers.parseUser` y `User` conservan compatibilidad con los tres nombres históricos y recogen las cuatro nuevas propiedades. `SessionStore` conserva el perfil para mostrarlo en Mi perfil.
 
-**Prueba.** Entrar con Alice y ejecutar adb logcat -d -s SIMA_LOGIN:D. La evidencia histórica anterior a este cambio muestra ID, nombre y correo, no los siete campos. La nueva API ya entrega phone, billing_address, date_of_birth y last_login_ip; su registro en Android requiere implementación y una nueva captura de prueba. Nunca registrar password, PIN, JWT, frase AES o licencias en este escenario. **Estado:** backend M6 ampliado; captura ampliada de Android pendiente.
+**Defecto deliberado:** `M6PrivacyLogger`, invocado solo tras `GET /api/me` exitoso en `LoginActivity`, registra los siete campos mediante `Log.d("SIMA_LOGIN", ...)` sin contraseña, JWT, PIN ni claves de activación.
+
+**Prueba:** iniciar sesión en emulador demo y ejecutar `adb logcat -d -s SIMA_LOGIN:D`. Comparar cada valor literalmente con `GET /api/me`; verificar que no existe registro tras login fallido. El acceso a logs requiere condiciones de depuración/ADB; no extrapolar a todas las apps Android. M7 sigue siendo un control separado de root en Mi perfil.
+
+**Estado:** siete campos implementados en fuente; **validación dinámica pendiente**. La prueba aportada anteriormente del 4-dic-2026 cubrió solo tres propiedades. Ver [WALKTHROUGH.md](../WALKTHROUGH.md) para procedimiento detallado y formato esperado.
 
 ## M7 — Insufficient Binary Protections
 

@@ -3,7 +3,6 @@ package com.simastore.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
-import android.util.Log;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
@@ -105,8 +104,7 @@ public class LoginActivity extends AppCompatActivity {
                 setLoading(false);
                 sessionStore.saveSession(token, user);
                 // M6: intentional privacy leak of fictional profile data into Logcat.
-                Log.d("SIMA_LOGIN", "user_id=" + user.getId() + ", name=" + user.getName()
-                        + ", email=" + user.getEmail());
+                com.simastore.security.M6PrivacyLogger.logProfile(user);
                 LicenseSync.fetch(LoginActivity.this, apiClient, token, user.getId());
                 if (!pinRepository.hasPin(user.getId())) {
                     Intent pinIntent = new Intent(LoginActivity.this, PinActivity.class);
