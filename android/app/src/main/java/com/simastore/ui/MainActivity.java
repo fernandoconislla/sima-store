@@ -89,7 +89,7 @@ public class MainActivity extends AppCompatActivity {
 
         ImageButton btnCart = findViewById(R.id.btnCart);
 
-btnCart.setOnClickListener(v ->
+        btnCart.setOnClickListener(v ->
                 startActivity(new Intent(this, CartActivity.class)));
 
         bottomNavigation.setOnItemSelectedListener(item -> {
