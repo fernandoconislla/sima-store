@@ -61,7 +61,7 @@ ALICE_LIBRARY_EXAMPLE = [
 ]
 # Choose a real listed title that Alice does not yet own in a fresh demo.
 _owned = {game_id for _, game_ids, _ in _alice_seed_orders for game_id in game_ids}
-ALICE_NEW_ORDER_EXAMPLE = {"game_ids": [next(game_id for game_id in _CATALOG if game_id not in _owned)]}
+ALICE_NEW_ORDER_EXAMPLE = {"game_ids": [next(game_id for game_id in reversed(_CATALOG) if game_id not in _owned)]}
 ALICE_LICENSE_REQUEST_EXAMPLE = {
     "game_id": ALICE_LIBRARY_EXAMPLE[-1]["game_id"],
     "license_key": ALICE_LIBRARY_EXAMPLE[-1]["license_key"],
