@@ -90,7 +90,11 @@ public class StoreFragment extends Fragment {
         tvStateTitle = view.findViewById(R.id.tvStateTitle);
         tvStateBody = view.findViewById(R.id.tvStateBody);
         btnStateAction = view.findViewById(R.id.btnStateAction);
-        btnRetryConnection.setOnClickListener(v -> connectAndLoad(true));
+        btnRetryConnection.setOnClickListener(v -> {
+            if (networkState.isManuallyOffline()) {
+                ((MainActivity) requireActivity()).showLabSettings();
+            } else connectAndLoad(true);
+        });
 
         adapter = new GameAdapter(game -> {
             Intent intent = new Intent(requireContext(), GameDetailActivity.class);
@@ -162,6 +166,8 @@ public class StoreFragment extends Fragment {
         offlineMode = offline;
         networkState.setOffline(offline);
         offlineNotice.setVisibility(offline ? View.VISIBLE : View.GONE);
+        btnRetryConnection.setText(networkState.isManuallyOffline()
+                ? R.string.nav_lab : R.string.store_retry_connection);
     }
 
     private void connectAndLoad(boolean showSpinner) {
@@ -170,7 +176,7 @@ public class StoreFragment extends Fragment {
         updateServerLabel();
         int request = ++requestToken;
         if (showSpinner && !swipeRefresh.isRefreshing()) progressBar.setVisibility(View.VISIBLE);
-        if (!serverConfigStore.isConfigured()) {
+        if (networkState.isManuallyOffline() || !serverConfigStore.isConfigured()) {
             showOffline(true);
             searchLocal(request, getQuery());
             return;
@@ -178,6 +184,11 @@ public class StoreFragment extends Fragment {
         apiClient.getGames("", new ApiCallback<>() {
             @Override public void onSuccess(List<Game> completeCatalog) {
                 if (!isCurrent(request)) return;
+                if (networkState.isManuallyOffline()) {
+                    showOffline(true);
+                    searchLocal(request, getQuery());
+                    return;
+                }
                 showOffline(false);
                 // Save full catalog first, then use the server for the current
                 // search. Full-cache persistence never depends on the query.
@@ -208,7 +219,7 @@ public class StoreFragment extends Fragment {
     private void loadGames(boolean showSpinner) {
         int request = ++requestToken;
         if (showSpinner && !swipeRefresh.isRefreshing()) progressBar.setVisibility(View.VISIBLE);
-        if (offlineMode || !serverConfigStore.isConfigured()) {
+        if (networkState.isManuallyOffline() || offlineMode || !serverConfigStore.isConfigured()) {
             showOffline(true);
             searchLocal(request, getQuery());
         } else {
@@ -224,6 +235,11 @@ public class StoreFragment extends Fragment {
         apiClient.getGames(query, new ApiCallback<>() {
             @Override public void onSuccess(List<Game> result) {
                 if (!isCurrent(request)) return;
+                if (networkState.isManuallyOffline()) {
+                    showOffline(true);
+                    searchLocal(request, getQuery());
+                    return;
+                }
                 showOffline(false);
                 render(result, false);
             }
