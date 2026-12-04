@@ -20,6 +20,7 @@ import com.simastore.data.api.ApiException;
 import com.simastore.data.local.CartStore;
 import com.simastore.data.local.CatalogCacheAsync;
 import com.simastore.data.local.CatalogConnectionState;
+import com.simastore.data.local.SessionStore;
 import com.simastore.data.model.GameDetail;
 
 import java.util.Locale;
@@ -44,6 +45,8 @@ public class GameDetailActivity extends AppCompatActivity {
     private int gameId;
     private GameDetail loadedGame;
     private boolean showingOfflineDetail;
+    private String lastSessionIdentity;
+    private boolean firstResume = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,6 +65,7 @@ public class GameDetailActivity extends AppCompatActivity {
 
         apiClient = new ApiClient(this);
         cartStore = new CartStore(this);
+        lastSessionIdentity = currentSessionIdentity();
 
         ImageButton btnBack = findViewById(R.id.btnBack);
         ImageButton btnCart = findViewById(R.id.btnCart);
@@ -84,7 +88,7 @@ public class GameDetailActivity extends AppCompatActivity {
         btnRetry.setOnClickListener(v -> loadGameDetail());
 
         btnAddToCart.setOnClickListener(v -> {
-            if (showingOfflineDetail || loadedGame == null) {
+            if (showingOfflineDetail || loadedGame == null || loadedGame.isPurchased()) {
                 return;
             }
             if (cartStore.contains(loadedGame.getId())) {
@@ -107,6 +111,18 @@ public class GameDetailActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         updateCartButton();
+        if (firstResume) {
+            firstResume = false;
+        } else if (!currentSessionIdentity().equals(lastSessionIdentity)) {
+            lastSessionIdentity = currentSessionIdentity();
+            loadGameDetail();
+        }
+    }
+
+    private String currentSessionIdentity() {
+        SessionStore session = new SessionStore(this);
+        return session.isLoggedIn()
+                ? session.getUserId() + ":" + session.getToken() : "guest";
     }
 
     private void loadGameDetail() {
@@ -170,12 +186,6 @@ public class GameDetailActivity extends AppCompatActivity {
                 ? getString(R.string.store_offline_detail) + "\n\n" + description
                 : result.getDescription());
         updateCartButton();
-        if (offline) {
-            btnAddToCart.setEnabled(false);
-            btnAddToCart.setText(R.string.store_purchase_offline);
-        } else {
-            btnAddToCart.setEnabled(true);
-        }
     }
 
     /** Only this sheet's actions are interactive until dismissed. */
@@ -211,12 +221,33 @@ public class GameDetailActivity extends AppCompatActivity {
         int count = cartStore.getCount();
         tvCartBadge.setText(String.valueOf(count));
         tvCartBadge.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
-        if (loadedGame == null || showingOfflineDetail) {
+        if (loadedGame == null) return;
+        if (loadedGame.isPurchased() && !showingOfflineDetail) {
+            // The backend is authoritative; do not allow a purchased game into the cart.
+            cartStore.removeItem(loadedGame.getId());
+            btnAddToCart.setText(R.string.purchased);
+            btnAddToCart.setEnabled(false);
+            btnAddToCart.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(
+                            androidx.core.content.ContextCompat.getColor(this, R.color.sima_disabled)));
+            btnAddToCart.setTextColor(
+                    androidx.core.content.ContextCompat.getColor(this, R.color.sima_white_70));
             return;
         }
-        if (cartStore.contains(loadedGame.getId())) {
+        // Reset the material tint after returning from a purchased/offline state.
+        btnAddToCart.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(
+                        androidx.core.content.ContextCompat.getColor(this, R.color.sima_blue)));
+        btnAddToCart.setTextColor(
+                androidx.core.content.ContextCompat.getColor(this, R.color.sima_white));
+        if (showingOfflineDetail) {
+            btnAddToCart.setEnabled(false);
+            btnAddToCart.setText(R.string.store_purchase_offline);
+        } else if (cartStore.contains(loadedGame.getId())) {
+            btnAddToCart.setEnabled(true);
             btnAddToCart.setText(R.string.in_cart_view);
         } else {
+            btnAddToCart.setEnabled(true);
             btnAddToCart.setText(R.string.add_to_cart);
         }
     }

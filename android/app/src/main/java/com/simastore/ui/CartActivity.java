@@ -44,11 +44,13 @@ public class CartActivity extends AppCompatActivity {
     private CartStore cartStore;
     private SessionStore sessionStore;
     private ApiClient apiClient;
+    private boolean validatingPurchase;
 
     private final ActivityResultLauncher<Intent> loginLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && sessionStore.isLoggedIn()) {
                     tvCartError.setVisibility(View.GONE);
+                    checkAlreadyPurchasedBeforeCheckout();
                 }
             });
 
@@ -99,7 +101,7 @@ public class CartActivity extends AppCompatActivity {
         emptyContainer.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         rvCart.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         boolean offline = new CatalogConnectionState(this).isOffline();
-        btnConfirmPurchase.setEnabled(!isEmpty && !offline);
+        btnConfirmPurchase.setEnabled(!isEmpty && !offline && !validatingPurchase);
         if (!isEmpty && offline) {
             tvCartError.setText(R.string.store_checkout_offline);
             tvCartError.setVisibility(View.VISIBLE);
@@ -125,19 +127,71 @@ public class CartActivity extends AppCompatActivity {
             return;
         }
 
-        List<Integer> gameIds = new ArrayList<>(items.size());
-        for (Game game : items) {
-            gameIds.add(game.getId());
-        }
+        checkAlreadyPurchasedBeforeCheckout();
+    }
 
+    private void checkAlreadyPurchasedBeforeCheckout() {
+        if (!sessionStore.isLoggedIn() || validatingPurchase) return;
+        validatingPurchase = true;
+        final String tokenAtStart = sessionStore.getToken();
         tvCartError.setVisibility(View.GONE);
         progressBar.setVisibility(View.VISIBLE);
         btnConfirmPurchase.setEnabled(false);
+        apiClient.getGames("", new ApiCallback<>() {
+            @Override public void onSuccess(List<Game> catalog) {
+                if (isFinishing() || isDestroyed()) return;
+                if (!tokenAtStart.equals(sessionStore.getToken())) {
+                    finishValidation();
+                    return;
+                }
+                java.util.Set<Integer> purchased = new java.util.HashSet<>();
+                for (Game game : catalog) {
+                    if (game.isPurchased()) purchased.add(game.getId());
+                }
+                boolean removed = false;
+                for (Game game : cartStore.getItems()) {
+                    if (purchased.contains(game.getId())) {
+                        cartStore.removeItem(game.getId());
+                        removed = true;
+                    }
+                }
+                if (removed) {
+                    finishValidation();
+                    refreshCart();
+                    tvCartError.setText(R.string.cart_purchased_removed);
+                    tvCartError.setVisibility(View.VISIBLE);
+                    return;
+                }
+                List<Integer> gameIds = new ArrayList<>();
+                for (Game game : cartStore.getItems()) gameIds.add(game.getId());
+                if (gameIds.isEmpty()) {
+                    finishValidation();
+                    refreshCart();
+                    return;
+                }
+                submitOrder(tokenAtStart, gameIds);
+            }
+            @Override public void onError(ApiException error) {
+                if (isFinishing() || isDestroyed()) return;
+                finishValidation();
+                tvCartError.setText(error.getMessage());
+                tvCartError.setVisibility(View.VISIBLE);
+            }
+        });
+    }
 
-        apiClient.createOrder(sessionStore.getToken(), gameIds, new ApiCallback<>() {
+    private void finishValidation() {
+        validatingPurchase = false;
+        progressBar.setVisibility(View.GONE);
+        refreshCart();
+    }
+
+    private void submitOrder(String token, List<Integer> gameIds) {
+        apiClient.createOrder(token, gameIds, new ApiCallback<>() {
             @Override
             public void onSuccess(Order order) {
                 LicenseSync.fetch(CartActivity.this, apiClient, sessionStore.getToken(), sessionStore.getUserId());
+                validatingPurchase = false;
                 progressBar.setVisibility(View.GONE);
                 cartStore.clear();
                 refreshCart();
@@ -158,8 +212,7 @@ public class CartActivity extends AppCompatActivity {
 
             @Override
             public void onError(ApiException error) {
-                progressBar.setVisibility(View.GONE);
-                btnConfirmPurchase.setEnabled(!cartStore.getItems().isEmpty());
+                finishValidation();
                 if (error.isUnauthorized()) {
                     sessionStore.clear();
                     Toast.makeText(CartActivity.this, R.string.session_expired, Toast.LENGTH_SHORT).show();

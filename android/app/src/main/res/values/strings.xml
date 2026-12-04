@@ -52,6 +52,8 @@
     <string name="detail_key_note">A fictional digital activation key will be delivered to your Library once your purchase is confirmed.</string>
     <string name="add_to_cart">Add to cart</string>
     <string name="in_cart_view">View cart</string>
+    <string name="purchased">Purchased</string>
+    <string name="cart_purchased_removed">Already purchased games were removed from your cart. Review your cart before buying.</string>
     <string name="added_to_cart_msg">Added to cart!</string>
     <string name="cart_added_subtitle">Your game is ready for checkout.</string>
     <string name="cart_added_view">View cart</string>

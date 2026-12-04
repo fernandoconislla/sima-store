@@ -6,8 +6,15 @@ public class Game {
     private final double price;
     private final String currency;
     private final String image;
+    private final boolean purchased;
 
     public Game(int id, String title, double price, String currency, String image) {
+        this(id, title, price, currency, image, false);
+    }
+
+    public Game(int id, String title, double price, String currency, String image,
+                boolean purchased) {
+        this.purchased = purchased;
         this.id = id;
         this.title = title;
         this.price = price;
@@ -33,5 +40,9 @@ public class Game {
 
     public String getImage() {
         return image;
+    }
+
+    public boolean isPurchased() {
+        return purchased;
     }
 }

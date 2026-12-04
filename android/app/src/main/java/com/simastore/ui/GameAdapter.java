@@ -51,7 +51,12 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.ViewHolder> {
         Game game = items.get(position);
         Context context = holder.itemView.getContext();
         holder.ivCover.setImageResource(CoverDrawableResolver.resolve(game.getId(), game.getImage()));
-        holder.tvBadge.setText(position == 0 ? R.string.store_featured_badge : R.string.platform_pc);
+        holder.tvBadge.setText(game.isPurchased() ? R.string.purchased
+                : position == 0 ? R.string.store_featured_badge : R.string.platform_pc);
+        holder.tvBadge.setBackgroundResource(game.isPurchased()
+                ? R.drawable.bg_badge_purchased : R.drawable.bg_badge_violet);
+        holder.tvBadge.setTextColor(androidx.core.content.ContextCompat.getColor(context,
+                game.isPurchased() ? R.color.sima_success : R.color.sima_navy));
         holder.tvTitle.setText(game.getTitle());
         holder.tvPrice.setText(PriceFormatter.format(game.getCurrency(), game.getPrice()));
         // An M4 UNION row has a synthetic negative ID, not a purchasable game.

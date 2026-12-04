@@ -18,6 +18,7 @@
     <!-- Semantic feedback colors -->
     <color name="sima_error">#F25C66</color>
     <color name="sima_error_bg">#26F25C66</color>
+    <color name="sima_disabled">#374151</color>
     <color name="sima_success">#22C55E</color>
     <color name="sima_success_bg">#2622C55E</color>
 </resources>

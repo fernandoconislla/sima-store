@@ -13,7 +13,12 @@ public class GameDetail extends Game {
             String description,
             String platform
     ) {
-        super(id, title, price, currency, image);
+        this(id, title, price, currency, image, description, platform, false);
+    }
+
+    public GameDetail(int id, String title, double price, String currency, String image,
+                      String description, String platform, boolean purchased) {
+        super(id, title, price, currency, image, purchased);
         this.description = description;
         this.platform = platform;
     }

@@ -30,6 +30,7 @@ import com.simastore.data.api.ApiException;
 import com.simastore.data.local.CatalogCacheAsync;
 import com.simastore.data.local.CatalogConnectionState;
 import com.simastore.data.local.ServerConfigStore;
+import com.simastore.data.local.SessionStore;
 import com.simastore.data.model.Game;
 
 import java.util.List;
@@ -60,6 +61,8 @@ public class StoreFragment extends Fragment {
     private Runnable pendingSearch;
     private int requestToken;
     private boolean offlineMode;
+    private String lastSessionIdentity;
+    private boolean firstResume = true;
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -73,6 +76,7 @@ public class StoreFragment extends Fragment {
         apiClient = new ApiClient(requireContext());
         serverConfigStore = new ServerConfigStore(requireContext());
         networkState = new CatalogConnectionState(requireContext());
+        lastSessionIdentity = currentSessionIdentity();
         offlineMode = networkState.isOffline();
         etSearch = view.findViewById(R.id.etSearch);
         btnClearSearch = view.findViewById(R.id.btnClearSearch);
@@ -119,6 +123,25 @@ public class StoreFragment extends Fragment {
         btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
         // Always try server on entry, even if the prior launch was offline.
         connectAndLoad(true);
+    }
+
+    // Refresh ownership after logging in/out and when coming back from checkout.
+    @Override public void onResume() {
+        super.onResume();
+        if (firstResume) {
+            firstResume = false;
+            return;
+        }
+        if (apiClient != null && getView() != null) {
+            lastSessionIdentity = currentSessionIdentity();
+            connectAndLoad(false);
+        }
+    }
+
+    private String currentSessionIdentity() {
+        SessionStore session = new SessionStore(requireContext());
+        return session.isLoggedIn()
+                ? session.getUserId() + ":" + session.getToken() : "guest";
     }
 
     @Override public void onDestroyView() {

@@ -76,7 +76,8 @@ public final class JsonParsers {
                     obj.getString("title"),
                     obj.getDouble("price"),
                     obj.optString("currency", "USD"),
-                    obj.getString("image")
+                    obj.getString("image"),
+                obj.optBoolean("purchased", false)
             ));
         }
         return games;
@@ -91,7 +92,8 @@ public final class JsonParsers {
                 obj.optString("currency", "USD"),
                 obj.getString("image"),
                 obj.getString("description"),
-                obj.getString("platform")
+                obj.getString("platform"),
+                obj.optBoolean("purchased", false)
         );
     }
 
