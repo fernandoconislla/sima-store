@@ -206,10 +206,10 @@
                 }
               ],
               "description": "Search by game title",
-              "title": "Q",
               "examples": [
                 "Grand"
-              ]
+              ],
+              "title": "Q"
             },
             "description": "Search by game title"
           }
