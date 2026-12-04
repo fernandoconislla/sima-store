@@ -187,16 +187,44 @@ No atribuir SQLi local al buscador `GET /api/games?q=`, que consulta el backend.
 
 **Control:** no deshabilitar verificación TLS ni aceptar cualquier certificado. HTTP en puerto 8100, por sí solo, no demuestra falta de pinning; constituye un riesgo distinto de transmisión sin cifrado.
 
-## M6 — Inadequate Privacy Controls: PII en Logcat
+## M6 — Inadequate Privacy Controls: exposición de datos personales en Logcat
 
-**Estado:** pendiente de Android.
+**Estado: VALIDADO FUNCIONALMENTE EN EMULADOR (4 de diciembre de 2026, evidencia aportada por el usuario).**
 
-1. Vaciar el buffer de logs del dispositivo de prueba cuando corresponda.
-2. Iniciar sesión con Alice y cargar `GET /api/me`.
-3. Ejecutar `adb logcat -d -s SIMA_LOGIN:D`.
-4. Verificar exposición de PII ficticia realmente presente en respuesta: ID, nombre y correo.
+**Defecto implementado:** `android/app/src/main/java/com/simastore/ui/LoginActivity.java` llama a `Log.d("SIMA_LOGIN", ...)` después de un inicio de sesión exitoso y de obtener el perfil con `GET /api/me`. Registra `user_id`, `name` y `email` de la cuenta demo. No se registran contraseña, JWT ni PIN en esta línea.
 
-**Control:** antes de iniciar sesión no debe aparecer la emisión nueva. No atribuir al backend campos inexistentes como teléfono o dirección; no registrar contraseña, JWT ni PIN.
+### Explotación externa con ADB, sin modificar el APK
+
+Desde **Windows PowerShell**, en la carpeta del Android SDK `platform-tools`:
+
+```powershell
+# Opcional: eliminar entradas previas de logcat en el emulador de prueba.
+.\adb.exe logcat -c
+
+# En la aplicación, cerrar sesión si ya estaba iniciada.
+# Iniciar sesión de nuevo con Alice para generar la entrada vulnerable.
+
+# Recuperar las entradas del tag relevante.
+.\adb.exe logcat -d -s SIMA_LOGIN:D
+
+# Filtrado adicional opcional.
+.\adb.exe logcat -d -s SIMA_LOGIN:D |
+    Select-String 'user_id=|email='
+```
+
+### Evidencia realmente observada
+
+El usuario compartió un extracto de Logcat de `com.simastore` con la siguiente entrada del **2026-12-04 11:29:19.828**:
+
+```text
+2026-12-04 11:29:19.828 10298-10298 SIMA_LOGIN com.simastore D user_id=101, name=Alice, email=alice@sima-store.test
+```
+
+**Resultado:** datos de identidad de la cuenta demo expuestos en registros de depuración, recuperables mediante ADB en el entorno probado, sin leer el archivo de preferencias ni modificar el APK. **M6 está validado funcionalmente en esta instalación.**
+
+**Límite de la evidencia:** leer Logcat con ADB en un entorno de depuración **no** demuestra que una aplicación Android ordinaria, sin privilegios ni permisos especiales, pueda leer registros de otras aplicaciones. No se informó una prueba adicional de login fallido ni el hash del APK.
+
+**Controles recomendados para auditoría adicional:** limpiar Logcat y confirmar que un intento fallido no emite esta entrada; repetir en una compilación de control que no escriba PII; registrar versión/hash del APK y nivel de acceso al dispositivo.
 
 ## M7 — Insufficient Binary Protections: evasión de detección de root
 
@@ -263,7 +291,7 @@ No atribuir SQLi local al buscador `GET /api/games?q=`, que consulta el backend.
 | M3 | **Validado funcionalmente en emulador (4-dic-2026): 35 intentos 1200–1234 y pantalla de activación abierta** | Script general 0000–9999 publicado; no se afirma su ejecución completa. Captura/registro de APK y controles adicionales opcionales |
 | M4 | Bloqueado por diseño | Entrada SQL local explotable, salida y control |
 | M5 | Diseño acordado | HTTPS + comparación con/sin pinning |
-| M6 | Diseño acordado | Logcat de APK real |
+| M6 | **Validado funcionalmente en emulador (4-dic-2026): Logcat contiene ID 101, nombre Alice y correo demo** | Control de login fallido, hash del APK y caracterización de privilegios opcionales |
 | M7 | Diseño acordado | Root/no root/bypass probado |
 | M8.1 | Diseño seleccionado | APK release-like depurable probado |
 | M8.2 | Propuesta no aprobada | Aprobación, manifest y bypass probado |
