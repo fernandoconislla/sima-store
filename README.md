@@ -106,9 +106,14 @@ El backend obtiene los precios desde SQLite y realiza una transacción atómica.
 ## Datos iniciales
 
 - **5 juegos:** IDs `1001`–`1005`, con portadas SVG y precios en PEN.
-- **Alice:** ID `101`, correo `alice@sima-store.test`.
-- **Bob:** ID `102`, correo `bob@sima-store.test`.
-- **Contraseña demo de ambos:** `SimaStoreDemo!`.
+### Credenciales de demostración
+
+| Usuario | ID | Correo | Contraseña |
+|---|---|---|---|
+| Alice | `101` | `alice@sima-store.test` | `SimaStoreDemo!` |
+| Bob | `102` | `bob@sima-store.test` | `SimaStoreDemo!` |
+
+Las cuentas se crean automáticamente al iniciar el laboratorio por primera vez con los datos de demostración habilitados.
 - **4 pedidos:** `5001` y `5002` de Alice; `5003` y `5004` de Bob.
 - **Bibliotecas:** tres videojuegos/licencias ficticias por usuario.
 
