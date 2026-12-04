@@ -66,3 +66,7 @@ Backend/OpenAPI schema is read-only for the Android developer; any requested bac
 - Educational M1–M10 validation is separate from app compilation.
 
 See [CURRENT_STATE.md](CURRENT_STATE.md) and [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md).
+
+## Manual offline mode
+
+Lab Settings > Connection Mode > **Work Offline** disconnects the Android client from the backend while preserving the configured IP/port, JWT session, local PIN, encrypted M10 license vault and cached catalog. The button becomes **Reconnect to Server**, which re-enables the app's normal online-first behavior. Explicit offline mode persists across app relaunches, and is separate from automatic network-failure fallback. Store and Game Details use their SQLite snapshots, Store's intentionally vulnerable M4 offline search still functions, and Library reads its encrypted local licenses. All outgoing ApiClient operations are blocked, including login, checkout and validator; Reset Lab Data is disabled while offline because reset requires a successful server operation. Connect online and synchronize data once before disconnecting to populate caches. No backend or Swagger changes.
