@@ -43,12 +43,12 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 
 ## Arquitectura de biblioteca híbrida y M4
 
-- **Tienda**: catálogo, búsqueda y precios desde FastAPI; la compra requiere conexión y validación del servidor.
+- **Tienda**: online-first `GET /api/games` full snapshot → SQLite `games_catalog` (database v3); online search via `GET /api/games?q=`. Unreachable backend/timeout/no server/HTTP 5xx → local SQLite search, persistent **You're offline** notice and **Retry connection**. Offline game details can be browsed; no offline checkout.
 - **Biblioteca**: sincronización de juegos comprados desde GET /api/library. Un índice SQLite `library_index` contiene solo metadatos (sin license_key), indexado por usuario.
 - **Offline**: la biblioteca utiliza los registros previamente sincronizados y muestra aviso persistente; sin copia previa no inventa licencias ni compras.
 - **M10 intacto**: las claves de activación siguen en el JSON cifrado AES-GCM por usuario. `ActivationKeyActivity` continúa leyéndolas desde este archivo.
-- **M4**: el buscador de Mi biblioteca ejecuta deliberadamente SQL no parametrizado; el ejercicio UNION SELECT revela el hash del PIN (no el PIN ni ninguna licencia). Ver [laboratorio M4](M4_SQLITE_LOCAL_LIBRARY_SEARCH.md).
-- **Migración SQLite v1 → v2**: crea tabla de índice, conserva tabla pin_security y los PIN existentes.
+- **M4**: now independently reachable in offline **Store → Search games**, `CatalogCacheStore.search()` intentionally concatenates SQL; `UNION SELECT` displays PIN hash as a game title. The original LibraryIndexStore search is retained, but no longer required to access the M4 exercise. See [walkthrough M4](../WALKTHROUGH.md).
+- **Migración SQLite v1 → v2 → v3**: creates games_catalog alongside the existing library_index and pin_security tables without deleting PINs or licenses.
 - **Estado de QA:** prueba instrumental añadida, pero compilación y explotación en emulador aún no ejecutadas.
 
 ## Android UI language — English-only audit
@@ -56,7 +56,7 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 - The Android app is English-only; the default `res/values/strings.xml` now contains English copy across login, navigation, Store, cart, Library, orders, PIN, account, profile, backend configuration, offline messages and OWASP lab UI.
 - Previously hardcoded Spanish API-client errors (server address absent, invalid JSON, unreachable server, license validation) are now in English.
 - No `values-es` localization is added; app resources default to English regardless of device locale.
-- **Offline is not the same as unconfigured server:** absence of an IP:port is checked before network requests and displays an English configuration prompt. A configured but unreachable server shows an English connection error. Library offline behavior is unchanged.
+- **Store offline fallback:** both an unconfigured server and a configured but unreachable backend use the saved catalog and the English offline banner. Configuration remains accessible from the top bar; Library's encrypted offline storage remains independent.
 - Backend-supplied error text can be shown as returned by `parseApiError`; changing that language would require separately auditing backend error contracts. Backend remains untouched.
 - Static source check completed; full Android compilation and device-level regression of translations remain outstanding.
 

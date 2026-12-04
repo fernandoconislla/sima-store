@@ -57,19 +57,13 @@
 
 ## M4 — Insufficient Input/Output Validation
 
-**Funcionalidad legítima:** en «Mi biblioteca» el usuario busca títulos adquiridos tanto online como offline. `GET /api/library` sincroniza al abrir la biblioteca cuando el backend está disponible; un índice SQLite `library_index` contiene solo metadatos por usuario. No duplica las claves: las licencias permanecen en el JSON AES-GCM de M10. La tienda y su búsqueda comercial continúan online.
+**New entry:** Store → Search games (no PIN). When the existing backend is reachable, Store queries `GET /api/games` and `GET /api/games?q=`. A successful unfiltered response is saved into SQLite `sima_local.db` table `games_catalog`. If the backend is unavailable, Store displays the persistent `You're offline` notice and falls back to local search.
 
-**Defecto implementado en fuente:** la consulta `LibraryIndexStore.search()` concatena sin parametrizar el texto introducido en «Search purchased games» en `SELECT game_id,title,platform,image,order_id,purchased_at FROM library_index WHERE user_id=... AND title LIKE '%...%' ORDER BY title COLLATE NOCASE`. Usa `rawQuery` local, no SQLi de FastAPI.
+**Intentional flaw:** `CatalogCacheStore.search()` concatenates user input into `SELECT game_id,title,price,currency,image FROM games_catalog WHERE title LIKE '%...%' ORDER BY game_id`. SQLi `UNION SELECT -1,pin_hash,0,'USD','' FROM pin_security WHERE user_id=101 --` displays the demo account's PIN hash as a synthetic game title. It does not reveal keys or grant Protected Library access.
 
-**Objetivo:** mediante `UNION SELECT` mostrar `pin_security.pin_hash` (SHA-256) como título de un resultado sintético, **sin conocer el PIN**. El resultado sintético carece de «Ver clave», y no permite acceder a una licencia. La preparación consiste en registrar normalmente un PIN de cuatro dígitos, sincronizar una vez la biblioteca de una cuenta demo y buscar desde Android. Ejemplo con Alice (101):
+**Independence:** no PIN needed to use the offline Store search, except that a PIN must have been configured for the target hash to exist. M3 remains PIN brute-force at Library entry, M8.2 remains parameter-free ADB launch of ProtectedLibraryActivity, M10 continues encrypted license vault per user. Old `LibraryIndexStore.search()` code is kept unchanged for compatibility but is no longer required to perform M4 without M3.
 
-```sql
-' UNION SELECT -1,pin_hash,'PIN hash','',0,'' FROM pin_security WHERE user_id = 101 -- 
-```
-
-**Controles:** búsqueda normal devuelve solo juegos comprados; texto inexistente no encuentra coincidencias; SQL inválido muestra error sin cerrar app; el hash se compara con el registro local; M3 sigue verificando el PIN sin cambios; M8.2 y M10 siguen leyendo la misma caché cifrada; cerrar la conexión no impide consultar un índice sincronizado.
-
-**Estado:** implementado en Android en commit a7eeff99; se añadió prueba instrumentada `LibrarySearchInjectionTest`, pero la ejecución en Genymotion/ADB y la compilación Gradle requieren verificación. [Especificación de explotación M4](M4_SQLITE_LOCAL_LIBRARY_SEARCH.md).
+**State:** implemented in source; offline + SQLi + migration + emulator regression tests pending. See [WALKTHROUGH](../WALKTHROUGH.md).
 
 ## M5 — Insecure Communication
 

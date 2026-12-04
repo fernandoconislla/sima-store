@@ -22,6 +22,7 @@ import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
 import com.simastore.data.api.ApiException;
 import com.simastore.data.local.CartStore;
+import com.simastore.data.local.CatalogConnectionState;
 import com.simastore.data.local.LicenseSync;
 import com.simastore.data.local.SessionStore;
 import com.simastore.data.model.Game;
@@ -85,6 +86,11 @@ public class CartActivity extends AppCompatActivity {
         refreshCart();
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (cartStore != null) refreshCart();
+    }
+
     private void refreshCart() {
         List<Game> items = cartStore.getItems();
         adapter.submitList(items);
@@ -92,10 +98,23 @@ public class CartActivity extends AppCompatActivity {
         boolean isEmpty = items.isEmpty();
         emptyContainer.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         rvCart.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-        btnConfirmPurchase.setEnabled(!isEmpty);
+        boolean offline = new CatalogConnectionState(this).isOffline();
+        btnConfirmPurchase.setEnabled(!isEmpty && !offline);
+        if (!isEmpty && offline) {
+            tvCartError.setText(R.string.store_checkout_offline);
+            tvCartError.setVisibility(View.VISIBLE);
+        } else if (!isEmpty && tvCartError.getText().toString()
+                .equals(getString(R.string.store_checkout_offline))) {
+            tvCartError.setVisibility(View.GONE);
+        }
     }
 
     private void confirmPurchase() {
+        if (new CatalogConnectionState(this).isOffline()) {
+            tvCartError.setText(R.string.store_checkout_offline);
+            tvCartError.setVisibility(View.VISIBLE);
+            return;
+        }
         List<Game> items = cartStore.getItems();
         if (items.isEmpty()) {
             return;

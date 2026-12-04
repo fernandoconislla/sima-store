@@ -41,6 +41,7 @@
     <string name="store_connect_to_sync">Connect to the server to load the catalog.</string>
     <string name="store_local_search_error">Local search error</string>
     <string name="store_offline_detail">Saved game details. Purchases require a connection.</string>
+    <string name="store_checkout_offline">Purchases are unavailable offline. Reconnect from Store.</string>
     <string name="store_offline_description_missing">Description unavailable offline.</string>
     <string name="retry">Retry</string>
 

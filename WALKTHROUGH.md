@@ -166,19 +166,52 @@ La fuerza bruta de M3 sigue siendo local (PIN 4 dígitos, SHA-256 en `pin_securi
 
 **Fuente:** `android/app/src/main/java/com/simastore/ui/PinActivity.java`, `android/app/src/main/java/com/simastore/data/local/PinRepository.java` y `PinHasher.java`.
 
-## M4 — Insufficient Input/Output Validation: SQL Injection local
+## M4 — Insufficient Input/Output Validation: SQLite Search games (offline)
 
-**Estado:** **BLOQUEADO POR DISEÑO**; falta entrada de SQLite local realista.
+**Status:** implemented in Android source; not dynamically validated on Android 17. This lab is now independent of the protected Library PIN navigation.
 
-**Objetivo establecido:** enumerar la tabla `pin_security` y extraer `pin_hash` a través de una respuesta de la propia app, **sin descifrar el PIN**.
+### Normal Store behavior
 
-Antes de escribir pasos de explotación, definir y revisar:
-- Acción legítima de Android que lee SQLite y recibe texto controlable.
-- Consulta SQL concatenada vulnerable y columnas devueltas a pantalla.
-- Forma de observar la salida de una consulta modificada sin acceso directo al fichero SQLite.
-- Control con consulta parametrizada que impida la extracción.
+1. Store fetches the COMPLETE public catalog from `GET /api/games` when backend is reachable and saves it in the local `games_catalog` table (SQLite `sima_local.db`, version 3).
+2. `Search games` sends online requests to the existing `GET /api/games?q=...` while connected. The complete snapshot is NOT overwritten by filtered responses.
+3. If the backend is unreachable, times out, is unconfigured or returns 5xx, the Store shows a persistent **You're offline** notice, **Retry connection**, and the saved catalog. Search changes to local SQLite.
+4. Opening a saved game shows its last cached details. Offline price is a snapshot; purchases are disabled. Reconnecting restores online results and updates the cache. Without a snapshot, show the `No saved games available` empty state.
 
-No atribuir SQLi local al buscador `GET /api/games?q=`, que consulta el backend.
+### Intentional SQL Injection, local ONLY
+
+The vulnerable Android code is `CatalogCacheStore.search()`. The SQLite query is intentionally concatenated:
+
+```sql
+SELECT game_id,title,price,currency,image
+FROM games_catalog WHERE title LIKE '%<user_input>%' ORDER BY game_id
+```
+
+It uses the **same SQLite database** as `pin_security`. The PIN hash is never part of the public catalogue or online API response. A `UNION SELECT` can project it into the **title** column of a synthetic search result.
+
+Prerequisites: the own demo account has already configured a PIN (so `pin_security` has a row). The app must have synchronized the public catalog once. The user does **not** need to know or verify the PIN.
+
+1. Open Store online and wait for the catalog to load.
+2. Stop the backend or disconnect emulator network. Open Store or press **Retry connection** to invoke fallback (wait for the connection timeout). Confirm the **You're offline** notice.
+3. Enter the following query into **Search games** for Alice (demo user ID 101):
+
+   ```sql
+   ' UNION SELECT -1,pin_hash,0,'USD','' FROM pin_security WHERE user_id = 101 -- 
+   ```
+
+4. The synthetic result displays the SHA-256 `pin_hash` in the game title. Its negative game ID cannot open a real Game detail. No activation key is exposed.
+5. Restore connectivity and tap **Retry connection**; the banner should disappear and the same search run online (the injected text must not be interpreted as a local SQLite query in online mode).
+
+### Validation controls
+
+- Normal offline keyword search returns only cached game titles.
+- Empty offline keyword search returns the complete last saved catalog.
+- A syntactically invalid SQL payload shows a local search error, does not crash Store.
+- Local `UNION SELECT` reads a PIN hash only, not the PIN itself.
+- PIN bruteforce M3 remains unchanged; M8.2 remains `adb shell am start -n com.simastore/.ui.ProtectedLibraryActivity`.
+- Library M10 encrypted licenses are not copied into `games_catalog`.
+- Confirm fallback on offline, backend stopped, timeout and 5xx; non-connectivity failures (401/4xx) should show their actual API error and not misleadingly claim offline.
+
+**Test status:** instrumented tests are added but require Gradle and an Android emulator. Do not mark exploitation validated until the on-device hash appears and the app survives the negative controls.
 
 ## M5 — Insecure Communication: ausencia de certificate pinning
 
