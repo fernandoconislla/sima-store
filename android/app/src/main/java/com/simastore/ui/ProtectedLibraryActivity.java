@@ -1,6 +1,8 @@
 package com.simastore.ui;
 
 import android.content.Intent;
+import android.app.Activity;
+import android.app.Application;
 import android.os.Bundle;
 import android.widget.ImageButton;
 
@@ -20,6 +22,22 @@ public class ProtectedLibraryActivity extends AppCompatActivity {
     private int entryUserId;
     private String entryToken;
     private boolean openingOwnedKey;
+    private boolean libraryResumed;
+    private final Application.ActivityLifecycleCallbacks childLifecycle =
+            new Application.ActivityLifecycleCallbacks() {
+        @Override public void onActivityCreated(Activity a, Bundle state) {}
+        @Override public void onActivityStarted(Activity a) {}
+        @Override public void onActivityResumed(Activity a) {}
+        @Override public void onActivityPaused(Activity a) {}
+        @Override public void onActivitySaveInstanceState(Activity a, Bundle state) {}
+        @Override public void onActivityDestroyed(Activity a) {}
+        @Override public void onActivityStopped(Activity a) {
+            // If the user's key detail is sent to background, the protected
+            // library underneath must not survive in the recent task history.
+            if (a instanceof ActivationKeyActivity && !libraryResumed
+                    && !isFinishing() && !isChangingConfigurations()) finish();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,6 +49,7 @@ public class ProtectedLibraryActivity extends AppCompatActivity {
         }
         entryUserId = session.getUserId();
         entryToken = session.getToken();
+        getApplication().registerActivityLifecycleCallbacks(childLifecycle);
 
         setContentView(R.layout.activity_protected_library);
         InsetsHelper.applyTopInsets(findViewById(R.id.protectedLibraryTopBar));
@@ -49,6 +68,7 @@ public class ProtectedLibraryActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        libraryResumed = true;
         if (session == null) return;
         if (!session.isLoggedIn() || session.getUserId() != entryUserId
                 || !entryToken.equals(session.getToken())) {
@@ -75,11 +95,25 @@ public class ProtectedLibraryActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        libraryResumed = false;
+        super.onPause();
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
         // Explicit exit and backgrounding close this protected view; a
         // legitimate child key screen may temporarily cover the library.
         if (!openingOwnedKey && !isChangingConfigurations()) finish();
         openingOwnedKey = false;
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (session != null && entryToken != null) {
+            getApplication().unregisterActivityLifecycleCallbacks(childLifecycle);
+        }
+        super.onDestroy();
     }
 }
