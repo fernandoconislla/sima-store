@@ -129,6 +129,20 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
             )
             conn.execute("DROP TABLE order_items_legacy")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_items_game ON order_items(game_id)")
+        # Insert-only guard: existing duplicate licenses remain readable.
+        # SQLite cannot add a UNIQUE constraint when historic duplicates exist.
+        conn.execute("""CREATE TRIGGER IF NOT EXISTS trg_one_purchase_per_user_game
+            BEFORE INSERT ON order_items
+            WHEN EXISTS (
+                SELECT 1 FROM order_items oi
+                JOIN orders prior ON prior.id=oi.order_id
+                JOIN orders incoming ON incoming.id=NEW.order_id
+                WHERE prior.user_id=incoming.user_id AND oi.game_id=NEW.game_id
+            )
+            BEGIN
+                SELECT RAISE(ABORT, 'GAME_ALREADY_PURCHASED');
+            END
+        """)
         conn.commit()
     finally:
         conn.close()
@@ -205,30 +219,8 @@ def seed_demo(path: str) -> None:
                                     (preferred_id, *fields))
             user_ids[email] = cursor.lastrowid
 
-        # Retire only intact legacy seed orders. Never erase user-created
-        # purchases or demo orders that were edited after initial deployment.
-        prices = {game[0]: game[4] for game in GAMES}
-        for order_id, email, game_ids, created_at in LEGACY_EXTRA_DEMO_ORDERS:
-            old = db.execute(
-                "SELECT user_id,total_cents,created_at FROM orders WHERE id=?",
-                (order_id,),
-            ).fetchone()
-            if not old or old["user_id"] != user_ids[email] or old["created_at"] != created_at:
-                continue
-            expected = [
-                (game_id, prices[game_id],
-                 f"SIMA-{user_ids[email]:08X}-{order_id:08X}-{game_id:08X}")
-                for game_id in sorted(game_ids)
-            ]
-            items = db.execute(
-                "SELECT game_id,price_cents,license_key FROM order_items "
-                "WHERE order_id=? ORDER BY game_id", (order_id,)
-            ).fetchall()
-            actual = [(item["game_id"], item["price_cents"], item["license_key"])
-                      for item in items]
-            if old["total_cents"] == sum(prices[gid] for gid in game_ids) and actual == expected:
-                db.execute("DELETE FROM order_items WHERE order_id=?", (order_id,))
-                db.execute("DELETE FROM orders WHERE id=?", (order_id,))
+        # Preserve every previously issued license, including historical duplicates.
+        # Only explicit Reset Lab Data is allowed to clear purchases.
 
         for order_id, email, game_ids, created_at in DEMO_ORDERS:
             user_id = user_ids[email]

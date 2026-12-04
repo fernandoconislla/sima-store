@@ -58,6 +58,7 @@ class Game(StrictModel):
     price: float
     currency: Literal["USD"] = "USD"
     image: str
+    purchased: bool
 
 
 class GameOffer(StrictModel):
@@ -101,13 +102,13 @@ class LibraryItem(StrictModel):
 class PurchaseLine(StrictModel):
     game_id: int = Field(gt=0)
     platform: Literal["PS5", "Xbox Series X|S", "PC"] = "PS5"
-    quantity: int = Field(ge=1, le=20)
+    quantity: int = Field(ge=1, le=1, description="One license per user and game")
 
 
 class CreateOrderRequest(StrictModel):
-    # Legacy Android contract: repeated IDs buy repeated PS5 licenses.
+    # Legacy Android contract: one PS5 license per distinct game ID.
     game_ids: list[int] | None = Field(default=None, min_length=1, max_length=20, examples=[[1005]])
-    # Reseller contract: quantity and platform for each line item.
+    # Reseller contract: one license per distinct game ID, any platform.
     items: list[PurchaseLine] | None = Field(default=None, min_length=1, max_length=20)
 
     @model_validator(mode="after")
@@ -117,8 +118,11 @@ class CreateOrderRequest(StrictModel):
         if self.game_ids is not None:
             if any(isinstance(gid, bool) or gid <= 0 for gid in self.game_ids):
                 raise ValueError("Game IDs must be positive integers")
-        elif sum(line.quantity for line in self.items) > 20:
-            raise ValueError("Maximum 20 licenses per order")
+            selected_ids = self.game_ids
+        else:
+            selected_ids = [line.game_id for line in self.items]
+        if len(selected_ids) != len(set(selected_ids)):
+            raise ValueError("Duplicate game IDs are not permitted in an order")
         return self
 
 

@@ -15,6 +15,8 @@ _CATALOG = {
         "price": price_cents / 100,
         "currency": "USD",
         "image": image,
+        "purchased": any(email == ALICE_EMAIL and game_id in ids
+                         for _, email, ids, _ in DEMO_ORDERS),
     }
     for game_id, title, _description, _platform, price_cents, image in GAMES
 }
@@ -65,9 +67,9 @@ ALICE_LIBRARY_EXAMPLE = [
     for order_id, game_ids, placed_at in reversed(_alice_seed_orders)
     for game_id in game_ids
 ]
-# Legacy clients can still send game_ids; new buyers can use items + quantity.
+# Alice already owns 1001. This example purchases a new game.
 ALICE_NEW_ORDER_EXAMPLE = {
-    "items": [{"game_id": 1001, "platform": "PS5", "quantity": 3}]
+    "items": [{"game_id": 1005, "platform": "PS5", "quantity": 1}]
 }
 ALICE_LICENSE_REQUEST_EXAMPLE = {
     "game_id": ALICE_LIBRARY_EXAMPLE[-1]["game_id"],

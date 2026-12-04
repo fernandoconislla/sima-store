@@ -42,9 +42,9 @@ def fail(code: int, error: str, message: str):
     raise StoreError(code, error, message)
 
 
-def card(row: sqlite3.Row) -> dict:
+def card(row: sqlite3.Row, *, purchased: bool = False) -> dict:
     return dict(id=row["id"], title=row["title"], price=row["price_cents"]/100,
-                currency="USD", image=row["image"])
+                currency="USD", image=row["image"], purchased=purchased)
 
 
 def read_order(db: sqlite3.Connection, order_id: int) -> dict:
@@ -190,7 +190,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     @app.get("/api/games", response_model=list[Game], tags=["Games"],
              summary="List or search games", responses={400: ERRORS[400], 401: ERRORS[401]},
-             description="Public catalog. A supplied Bearer JWT must be valid; no sign-in is required when no token is sent. Optional search by title only.",
+             description="Public catalog: purchased is based on the authenticated user's actual SQLite licenses across all platforms. Guests see purchased=false; invalid JWTs are rejected. Optional title search.",
              openapi_extra={"security": [{}],
                             "responses": {"200": {"content": {"application/json": {
                                 "example": ALICE_CATALOG_EXAMPLE}}}}})
@@ -203,11 +203,18 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
                 escaped = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
                 rows = db.execute("SELECT * FROM games WHERE active=1 AND title LIKE ? ESCAPE '\\' COLLATE NOCASE ORDER BY id",
                                   (f"%{escaped}%",)).fetchall()
-        return [card(r) for r in rows]
+            purchased_ids = set()
+            if user is not None:
+                purchased_ids = {r["game_id"] for r in db.execute(
+                    "SELECT DISTINCT oi.game_id FROM order_items oi "
+                    "JOIN orders o ON o.id=oi.order_id WHERE o.user_id=?",
+                    (user["id"],)
+                ).fetchall()}
+        return [card(r, purchased=r["id"] in purchased_ids) for r in rows]
 
     @app.get("/api/games/{id}", response_model=GameDetail, tags=["Games"],
              summary="Game details", responses={400: ERRORS[400],404: ERRORS[404],401: ERRORS[401]},
-             description="Public game details. A supplied Bearer JWT must be valid; no sign-in is required when no token is sent.",
+             description="Public game details, including purchased=true for games with any issued license owned by the JWT user on any platform. Guests see false.",
              openapi_extra={"security": [{}],
                             "responses": {"200": {"content": {"application/json": {
                                 "example": ALICE_GAME_DETAIL_EXAMPLE}}}}})
@@ -217,6 +224,13 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
             row = db.execute("SELECT * FROM games WHERE id=? AND active=1",(id,)).fetchone()
             if not row:
                 fail(404, "GAME_NOT_FOUND", "Game not found")
+            purchased = False
+            if user is not None:
+                purchased = db.execute(
+                    "SELECT 1 FROM order_items oi JOIN orders o ON o.id=oi.order_id "
+                    "WHERE o.user_id=? AND oi.game_id=? LIMIT 1",
+                    (user["id"], id)
+                ).fetchone() is not None
             offers = db.execute("""
                 SELECT ofr.platform,ofr.price_cents,ofr.stock_total-COUNT(oi.id) AS available
                 FROM game_offers ofr
@@ -227,13 +241,13 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
                 ORDER BY CASE WHEN ofr.platform='PS5' THEN 0
                               WHEN ofr.platform='Xbox Series X|S' THEN 1 ELSE 2 END
             """, (id,)).fetchall()
-        return {**card(row), "description": row["description"], "platform": row["platform"],
+        return {**card(row, purchased=purchased), "description": row["description"], "platform": row["platform"],
                 "offers": [dict(platform=x["platform"], price=x["price_cents"]/100,
                                 currency="USD", available=max(0,x["available"])) for x in offers]}
 
     @app.post("/api/orders", response_model=Order, status_code=201,
               tags=["Orders"], summary="Place demo order",
-              description="Reseller checkout: repeat game_ids to purchase multiple PS5 keys (legacy clients), or use items with game_id, platform and quantity to purchase up to 20 licenses. Every unit has a unique activation key. Stock is checked atomically for each game/platform; previously purchased titles can be bought again.",
+              description="One license per user and game across all platforms. Accept unique game_ids for PS5 or items with game_id, platform and quantity=1. Previously purchased titles return 409 GAME_ALREADY_PURCHASED. Stock checks and checkout are atomic.",
               responses=ERRORS,
               openapi_extra={"requestBody": {"content": {"application/json": {
                   "example": ALICE_NEW_ORDER_EXAMPLE}}}})
@@ -243,18 +257,22 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
             lines = [(gid, "PS5", 1) for gid in data.game_ids]
         else:
             lines = [(line.game_id, line.platform, line.quantity) for line in data.items]
-        demand = {}
-        for game_id, platform, quantity in lines:
-            key = (game_id, platform)
-            demand[key] = demand.get(key, 0) + quantity
+        # BEGIN IMMEDIATE serializes ownership checks and writes across requests.
         with transaction(db_file) as db:
             offers = {}
-            for (game_id, platform), quantity in demand.items():
+            for game_id, platform, quantity in lines:
                 game = db.execute(
                     "SELECT id,title,active FROM games WHERE id=?", (game_id,)
                 ).fetchone()
                 if not game or not game["active"]:
                     fail(404, "GAME_NOT_FOUND", f"Game not found: {game_id}")
+                owned = db.execute(
+                    "SELECT 1 FROM order_items oi JOIN orders o ON o.id=oi.order_id "
+                    "WHERE o.user_id=? AND oi.game_id=? LIMIT 1",
+                    (user_id, game_id)
+                ).fetchone()
+                if owned:
+                    fail(409, "GAME_ALREADY_PURCHASED", "You already own this game.")
                 offer = db.execute(
                     "SELECT price_cents,stock_total FROM game_offers "
                     "WHERE game_id=? AND platform=?", (game_id, platform)
@@ -271,21 +289,25 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
                          f"Only {max(0,offer['stock_total']-issued)} licenses left "
                          f"for game {game_id} on {platform}")
                 offers[(game_id, platform)] = (game["title"], offer["price_cents"])
-            total = sum(offers[key][1] * quantity for key, quantity in demand.items())
+            total = sum(offers[(game_id, platform)][1] for game_id, platform, _ in lines)
             cursor = db.execute(
                 "INSERT INTO orders (user_id,total_cents,created_at) VALUES (?,?,?)",
                 (user_id,total,datetime.now(timezone.utc).isoformat().replace("+00:00","Z"))
             )
             order_id = cursor.lastrowid
-            for game_id, platform, quantity in lines:
+            for game_id, platform, _quantity in lines:
                 title, price = offers[(game_id,platform)]
-                for _ in range(quantity):
+                try:
                     db.execute(
                         "INSERT INTO order_items "
                         "(order_id,game_id,platform,title,price_cents,license_key) "
                         "VALUES (?,?,?,?,?,?)",
                         (order_id,game_id,platform,title,price,make_license_key())
                     )
+                except sqlite3.IntegrityError as exc:
+                    if "GAME_ALREADY_PURCHASED" in str(exc):
+                        fail(409, "GAME_ALREADY_PURCHASED", "You already own this game.")
+                    raise
             result = read_order(db, order_id)
         return result
 
