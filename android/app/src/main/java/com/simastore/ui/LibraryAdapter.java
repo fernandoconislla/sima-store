@@ -53,7 +53,12 @@ public class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.ViewHold
         holder.tvPlatform.setText(item.getPlatform());
         holder.tvTitle.setText(item.getTitle());
         holder.tvOrderInfo.setText(context.getString(R.string.order_number_format, item.getOrderId()));
-        holder.btnViewKey.setOnClickListener(v -> listener.onViewKeyClick(item));
+        // M4 UNION results use a synthetic negative game ID: show the data,
+        // but never offer a license-key action for a non-purchased game.
+        boolean purchasedGame = item.getGameId() > 0;
+        holder.btnViewKey.setVisibility(purchasedGame ? View.VISIBLE : View.GONE);
+        holder.btnViewKey.setOnClickListener(purchasedGame
+                ? v -> listener.onViewKeyClick(item) : null);
     }
 
     @Override

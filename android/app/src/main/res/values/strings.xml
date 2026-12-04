@@ -80,6 +80,10 @@
 
     <!-- Library & Activation Key -->
     <string name="library_title">Mi biblioteca</string>
+    <string name="library_search_hint">Search purchased games</string>
+    <string name="library_search_empty">No purchased games match your search.</string>
+    <string name="library_offline_notice">Offline — showing your last synced library</string>
+    <string name="library_search_failed">Local search error: %1$s</string>
     <string name="library_guest_title">Inicia sesión para ver tu biblioteca</string>
     <string name="library_guest_body">Tus videojuegos adquiridos y claves digitales aparecerán aquí.</string>
     <string name="library_empty_title">Aún no tienes videojuegos</string>
