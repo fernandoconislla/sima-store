@@ -108,14 +108,37 @@ El backend obtiene los precios desde SQLite y realiza una transacción atómica.
 
 - **5 títulos conocidos de 2026:** Grand Theft Auto VI, Call of Duty: Modern Warfare 4, Resident Evil Requiem, Marvel's Wolverine y EA SPORTS FC 27. IDs `1001`–`1005`; edición ficticia PS5 y precios de laboratorio en USD.
 - **Solo demostración:** las portadas SVG son ilustraciones originales no oficiales, no existe afiliación con los editores y las claves entregadas no activan juegos reales.
-### Credenciales de demostración
+## Credenciales del laboratorio
 
-| Usuario | ID | Correo | Contraseña |
+> **Solo para SIMA Store (entorno educativo).** Todas las credenciales de esta sección son deliberadamente públicas o corresponden a cuentas de prueba. No utilizar estos valores en servicios reales.
+
+### Cuentas de demostración
+
+| Usuario | ID de ejemplo | Correo | Contraseña |
 |---|---|---|---|
 | Alice | `101` | `alice@sima-store.test` | `SimaStoreDemo!` |
 | Bob | `102` | `bob@sima-store.test` | `SimaStoreDemo!` |
 
-Las cuentas se crean automáticamente al iniciar el laboratorio por primera vez con los datos de demostración habilitados.
+Las cuentas se crean automáticamente con `SEED_DEMO_DATA=true`. Los IDs son los esperados en una base nueva; en una base preexistente pueden ser diferentes. El PIN de cuatro dígitos **no tiene un valor predeterminado**: cada usuario lo configura en Android y no se envía al backend.
+
+### Claves de laboratorio por funcionalidad
+
+| Uso | Valor fijo de laboratorio | Dónde se utiliza |
+|---|---|---|
+| **M1 — API Key del validador** | `SIMA_LICENSE_VALIDATOR_KEY` | Header `X-API-Key` en `POST /license-validator/api/licenses/validate` |
+| **JWT — secreto de firma del backend** | `SIMA_STORE_SECRET` | `app/main.py`, firma/verificación de JWT HS256; **no es una contraseña de usuario** |
+| **M10 — frase criptográfica prevista para Android** | `SIMA-Store-Secret-Key` | Clave derivada por SHA-256 para AES-256-GCM en el cliente de laboratorio; **no es la API Key M1** |
+
+La frase M10 procede del diseño del cliente Android y se documenta como parámetro de integración; esta sección no certifica que el APK publicado en GitHub ya contenga dicho código. No hay un PIN común entre usuarios ni una contraseña de administrador adicional definida.
+
+### Referencias para pruebas
+
+- **Swagger unificado:** `http://localhost:8100/api/docs`
+- **Servicio M1:** [documentación y solicitud de ejemplo](docs/LICENSE_VALIDATOR.md)
+- **Usuarios y datos iniciales:** [datos demo](docs/DEMO_DATA.md)
+- **Escenarios OWASP:** [especificación móvil](docs/OWASP_MOBILE_LAB_SPEC.md)
+
+
 - **4 pedidos:** `5001` y `5002` de Alice; `5003` y `5004` de Bob.
 - **Bibliotecas:** tres videojuegos/licencias ficticias por usuario.
 
