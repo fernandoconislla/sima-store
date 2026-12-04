@@ -5,41 +5,41 @@
 
     <!-- Bottom navigation -->
     <string name="nav_store">Store</string>
-    <string name="nav_library">Biblioteca</string>
-    <string name="nav_orders">Pedidos</string>
-    <string name="nav_account">Cuenta</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_account">Account</string>
 
     <!-- Header & Server Config -->
-    <string name="cd_server_settings">Configurar servidor</string>
-    <string name="cd_cart">Carrito</string>
-    <string name="cd_back">Volver</string>
-    <string name="server_config_title">Servidor backend</string>
-    <string name="server_config_subtitle">Ingresa la dirección IP y puerto de la API (formato IP:PUERTO).</string>
+    <string name="cd_server_settings">Configure server</string>
+    <string name="cd_cart">Cart</string>
+    <string name="cd_back">Back</string>
+    <string name="server_config_title">Backend server</string>
+    <string name="server_config_subtitle">Enter the API server IP address and port (IP:PORT).</string>
     <string name="server_config_hint">192.168.1.1:8100</string>
-    <string name="server_config_save">Guardar</string>
-    <string name="server_config_cancel">Cancelar</string>
-    <string name="server_config_invalid">Ingresa un formato válido IP:PUERTO (ej. 192.168.1.1:8100).</string>
-    <string name="server_config_saved">Servidor configurado: %1$s</string>
-    <string name="server_not_configured_title">Configura el servidor para empezar</string>
-    <string name="server_not_configured_body">Toca el icono de configuración o el botón inferior para ingresar la IP y puerto del backend (ej. 192.168.1.1:8100).</string>
-    <string name="server_configure_action">Configurar servidor</string>
-    <string name="server_current_label">Servidor: %1$s</string>
+    <string name="server_config_save">Save</string>
+    <string name="server_config_cancel">Cancel</string>
+    <string name="server_config_invalid">Enter a valid IP:PORT address (e.g. 192.168.1.1:8100).</string>
+    <string name="server_config_saved">Server configured: %1$s</string>
+    <string name="server_not_configured_title">Configure your server to get started</string>
+    <string name="server_not_configured_body">Tap Settings or the button below to enter the backend IP address and port (e.g. 192.168.1.1:8100).</string>
+    <string name="server_configure_action">Configure server</string>
+    <string name="server_current_label">Server: %1$s</string>
 
     <!-- Store -->
-    <string name="search_games_hint">Buscar videojuegos…</string>
-    <string name="clear_search">Limpiar</string>
-    <string name="store_section_title">Catálogo digital</string>
-    <string name="store_featured_badge">DESTACADO</string>
-    <string name="view_game">Ver juego</string>
+    <string name="search_games_hint">Search games…</string>
+    <string name="clear_search">Clear</string>
+    <string name="store_section_title">Digital catalog</string>
+    <string name="store_featured_badge">FEATURED</string>
+    <string name="view_game">View game</string>
     <string name="platform_pc">PC</string>
     <string name="price_currency_format">%1$s %2$.2f</string>
-    <string name="store_empty">No se encontraron videojuegos para tu búsqueda.</string>
-    <string name="retry">Reintentar</string>
+    <string name="store_empty">No games match your search.</string>
+    <string name="retry">Retry</string>
 
     <!-- Game Detail -->
-    <string name="detail_title">Detalle del juego</string>
-    <string name="detail_description_label">Descripción</string>
-    <string name="detail_key_note">Entrega inmediata de clave digital ficticia en tu Biblioteca tras confirmar la compra.</string>
+    <string name="detail_title">Game details</string>
+    <string name="detail_description_label">Description</string>
+    <string name="detail_key_note">A fictional digital activation key will be delivered to your Library once your purchase is confirmed.</string>
     <string name="add_to_cart">Add to cart</string>
     <string name="in_cart_view">View cart</string>
     <string name="added_to_cart_msg">Added to cart!</string>
@@ -48,109 +48,109 @@
     <string name="cart_added_continue">Continue shopping</string>
 
     <!-- Cart -->
-    <string name="cart_title">Tu carrito</string>
-    <string name="cart_empty_title">Tu carrito está vacío</string>
-    <string name="cart_empty_body">Explora la tienda y agrega claves digitales para simular una compra.</string>
+    <string name="cart_title">Your cart</string>
+    <string name="cart_empty_title">Your cart is empty</string>
+    <string name="cart_empty_body">Browse the store and add digital game keys to simulate a purchase.</string>
     <string name="cart_total_label">Total</string>
-    <string name="cart_confirm_purchase">Confirmar compra</string>
-    <string name="cart_remove">Quitar</string>
-    <string name="cart_login_required">Inicia sesión para completar tu compra.</string>
-    <string name="order_success_title">Compra confirmada</string>
-    <string name="order_success_body">Pedido #%1$d registrado por S/ %2$.2f. Tus licencias ya están disponibles en Biblioteca.</string>
-    <string name="go_to_library">Ir a Biblioteca</string>
-    <string name="close">Cerrar</string>
+    <string name="cart_confirm_purchase">Confirm purchase</string>
+    <string name="cart_remove">Remove</string>
+    <string name="cart_login_required">Sign in to complete your purchase.</string>
+    <string name="order_success_title">Purchase confirmed</string>
+    <string name="order_success_body">Order #%1$d placed for USD %2$.2f. Your licenses are now available in Library.</string>
+    <string name="go_to_library">Go to Library</string>
+    <string name="close">Close</string>
 
     <!-- Auth -->
-    <string name="login_title">Iniciar sesión</string>
-    <string name="login_subtitle">Accede a tu biblioteca y pedidos en SIMA Store</string>
-    <string name="register_title">Crear cuenta</string>
-    <string name="register_subtitle">Crea una cuenta de cliente para comprar claves ficticias</string>
-    <string name="field_name">Nombre</string>
-    <string name="field_email">Correo electrónico</string>
-    <string name="field_password">Contraseña</string>
-    <string name="action_login">Ingresar</string>
-    <string name="action_register">Crear cuenta</string>
-    <string name="go_to_register">¿No tienes cuenta? Regístrate</string>
-    <string name="go_to_login">¿Ya tienes cuenta? Inicia sesión</string>
-    <string name="error_name_short">El nombre debe tener al menos 2 caracteres.</string>
-    <string name="error_email_invalid">Ingresa un correo válido.</string>
-    <string name="error_password_required">Ingresa tu contraseña.</string>
-    <string name="error_password_short">La contraseña debe tener al menos 8 caracteres.</string>
-    <string name="register_success">Cuenta creada. Ahora inicia sesión.</string>
+    <string name="login_title">Sign in</string>
+    <string name="login_subtitle">Access your library and orders in SIMA Store</string>
+    <string name="register_title">Create account</string>
+    <string name="register_subtitle">Create an account to purchase fictional game keys</string>
+    <string name="field_name">Name</string>
+    <string name="field_email">Email address</string>
+    <string name="field_password">Password</string>
+    <string name="action_login">Sign in</string>
+    <string name="action_register">Create account</string>
+    <string name="go_to_register">No account yet? Sign up</string>
+    <string name="go_to_login">Already have an account? Sign in</string>
+    <string name="error_name_short">Name must contain at least 2 characters.</string>
+    <string name="error_email_invalid">Enter a valid email address.</string>
+    <string name="error_password_required">Enter your password.</string>
+    <string name="error_password_short">Password must contain at least 8 characters.</string>
+    <string name="register_success">Account created. You can now sign in.</string>
 
     <!-- Library & Activation Key -->
-    <string name="library_title">Mi biblioteca</string>
+    <string name="library_title">My library</string>
     <string name="library_search_hint">Search purchased games</string>
     <string name="library_search_empty">No purchased games match your search.</string>
     <string name="library_offline_notice">Offline — showing your last synced library</string>
     <string name="library_search_failed">Local search error: %1$s</string>
-    <string name="library_guest_title">Inicia sesión para ver tu biblioteca</string>
-    <string name="library_guest_body">Tus videojuegos adquiridos y claves digitales aparecerán aquí.</string>
-    <string name="library_empty_title">Aún no tienes videojuegos</string>
-    <string name="library_empty_body">Compra un título en la tienda para obtener tu licencia ficticia.</string>
-    <string name="view_key">Ver clave</string>
-    <string name="order_number_format">Pedido #%1$d</string>
-    <string name="activation_key_title">Clave de activación</string>
-    <string name="activation_key_label">Licencia digital</string>
-    <string name="activation_key_copy">Copiar clave</string>
-    <string name="activation_key_copied">Clave copiada al portapapeles</string>
-    <string name="activation_key_disclaimer">Clave ficticia generada para fines educativos en SIMA Store.</string>
+    <string name="library_guest_title">Sign in to view your library</string>
+    <string name="library_guest_body">Your purchased games and digital keys will appear here.</string>
+    <string name="library_empty_title">No games purchased yet</string>
+    <string name="library_empty_body">Buy a game in the store to receive your fictional license.</string>
+    <string name="view_key">View key</string>
+    <string name="order_number_format">Order #%1$d</string>
+    <string name="activation_key_title">Activation key</string>
+    <string name="activation_key_label">Digital license</string>
+    <string name="activation_key_copy">Copy key</string>
+    <string name="activation_key_copied">Key copied to clipboard</string>
+    <string name="activation_key_disclaimer">Fictional key generated for educational use in SIMA Store.</string>
 
     <!-- M1: license validation through an intentionally APK-embedded service key -->
-    <string name="m1_validate_license">Validar licencia</string>
-    <string name="m1_validation_idle">Verifica que esta clave sea válida en SIMA Store.</string>
-    <string name="m1_validation_loading">Verificando licencia…</string>
-    <string name="m1_validation_valid">Licencia válida y registrada.</string>
-    <string name="m1_validation_invalid">Esta licencia no figura como válida.</string>
-    <string name="m1_validation_error">No se pudo validar la licencia: %1$s</string>
+    <string name="m1_validate_license">Validate license</string>
+    <string name="m1_validation_idle">Check whether this key is valid in SIMA Store.</string>
+    <string name="m1_validation_loading">Validating license…</string>
+    <string name="m1_validation_valid">License is valid and registered.</string>
+    <string name="m1_validation_invalid">This license is not recognized as valid.</string>
+    <string name="m1_validation_error">Could not validate license: %1$s</string>
 
     <!-- PIN -->
-    <string name="pin_setup_title">Configura tu PIN local</string>
-    <string name="pin_setup_subtitle">Crea un PIN de 4 dígitos para proteger el acceso a tus claves en este dispositivo.</string>
-    <string name="pin_confirm_title">Confirma tu PIN</string>
-    <string name="pin_confirm_subtitle">Vuelve a ingresar los 4 dígitos para confirmar.</string>
-    <string name="pin_verify_title">Ingresa tu PIN</string>
-    <string name="pin_verify_subtitle">Valida tu PIN local de 4 dígitos para ver la clave de activación.</string>
-    <string name="pin_continue">Continuar</string>
-    <string name="pin_error_length">El PIN debe tener exactamente 4 dígitos numéricos.</string>
-    <string name="pin_error_mismatch">Los PIN ingresados no coinciden. Intenta nuevamente.</string>
-    <string name="pin_error_invalid">PIN incorrecto. Intenta nuevamente.</string>
-    <string name="pin_local_note">El PIN se valida únicamente en este dispositivo y nunca se envía al servidor.</string>
+    <string name="pin_setup_title">Set up your local PIN</string>
+    <string name="pin_setup_subtitle">Create a 4-digit PIN to protect access to your keys on this device.</string>
+    <string name="pin_confirm_title">Confirm your PIN</string>
+    <string name="pin_confirm_subtitle">Enter the 4 digits again to confirm.</string>
+    <string name="pin_verify_title">Enter your PIN</string>
+    <string name="pin_verify_subtitle">Verify your local 4-digit PIN to view the activation key.</string>
+    <string name="pin_continue">Continue</string>
+    <string name="pin_error_length">PIN must contain exactly 4 digits.</string>
+    <string name="pin_error_mismatch">PINs do not match. Try again.</string>
+    <string name="pin_error_invalid">Incorrect PIN. Try again.</string>
+    <string name="pin_local_note">Your PIN is verified only on this device and is never sent to the server.</string>
 
     <!-- Orders -->
-    <string name="orders_title">Historial de pedidos</string>
-    <string name="orders_guest_title">Inicia sesión para ver tus pedidos</string>
-    <string name="orders_guest_body">Consulta el detalle e importe de todas tus compras realizadas.</string>
-    <string name="orders_empty_title">No tienes pedidos aún</string>
-    <string name="orders_empty_body">Cuando confirmes una compra en el carrito aparecerá aquí.</string>
+    <string name="orders_title">Order history</string>
+    <string name="orders_guest_title">Sign in to view your orders</string>
+    <string name="orders_guest_body">Review the details and totals of your purchases.</string>
+    <string name="orders_empty_title">No orders yet</string>
+    <string name="orders_empty_body">Your orders will appear here once you confirm a purchase.</string>
 
     <!-- Account & Profile -->
-    <string name="account_title">Cuenta</string>
-    <string name="account_guest_title">Invitado</string>
-    <string name="account_guest_body">Inicia sesión o crea una cuenta para comprar y ver tus licencias.</string>
-    <string name="my_profile">Mi perfil</string>
-    <string name="logout">Cerrar sesión</string>
-    <string name="logout_done">Sesión cerrada.</string>
-    <string name="profile_title">Mi perfil</string>
-    <string name="profile_id_label">ID de usuario</string>
-    <string name="profile_name_label">Nombre</string>
-    <string name="profile_email_label">Correo</string>
+    <string name="account_title">Account</string>
+    <string name="account_guest_title">Guest</string>
+    <string name="account_guest_body">Sign in or create an account to purchase games and view your licenses.</string>
+    <string name="my_profile">My profile</string>
+    <string name="logout">Sign out</string>
+    <string name="logout_done">Signed out.</string>
+    <string name="profile_title">My profile</string>
+    <string name="profile_id_label">User ID</string>
+    <string name="profile_name_label">Name</string>
+    <string name="profile_email_label">Email</string>
     <string name="profile_phone_label">Phone</string>
     <string name="profile_billing_address_label">Billing address</string>
     <string name="profile_date_of_birth_label">Date of birth</string>
     <string name="profile_last_login_ip_label">Last login IP</string>
     <string name="profile_not_available">Not available</string>
-    <string name="profile_pin_label">PIN local</string>
-    <string name="profile_pin_configured">Configurado en este dispositivo</string>
-    <string name="profile_pin_not_configured">Pendiente de configuración</string>
+    <string name="profile_pin_label">Local PIN</string>
+    <string name="profile_pin_configured">Configured on this device</string>
+    <string name="profile_pin_not_configured">Not configured yet</string>
 
     <!-- Common errors -->
-    <string name="session_expired">Tu sesión expiró. Inicia sesión nuevamente.</string>
-    <string name="network_error">No se pudo conectar con el servidor (%1$s). Verifica la IP y que el backend esté activo.</string>
-    <string name="loading">Cargando…</string>
+    <string name="session_expired">Your session has expired. Sign in again.</string>
+    <string name="network_error">Could not connect to the server (%1$s). Check the IP address and make sure the backend is running.</string>
+    <string name="loading">Loading…</string>
     <!-- OWASP lab notices, rendered using existing SIMA Store visual components -->
-    <string name="m7_root_blocked">Por seguridad, Mi perfil no está disponible en dispositivos rooteados.</string>
-    <string name="m10_cache_missing">Clave no sincronizada. Abre Biblioteca y actualiza.</string>
-    <string name="m10_cache_save_failed">No se pudieron guardar las licencias locales.</string>
-    <string name="m10_offline_library">Biblioteca sin conexión: última copia local.</string>
+    <string name="m7_root_blocked">For security reasons, My profile is unavailable on rooted devices.</string>
+    <string name="m10_cache_missing">Key not synced. Open Library and refresh.</string>
+    <string name="m10_cache_save_failed">Could not save local licenses.</string>
+    <string name="m10_offline_library">Offline library: showing last synced copy.</string>
 </resources>
