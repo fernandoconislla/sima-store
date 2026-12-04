@@ -1,0 +1,37 @@
+name: Import SIMA Store Android source
+on:
+  push:
+    paths:
+      - 'android/_transfer/READY'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Restore Android project
+        run: |
+          python3 - <<'PY'
+          import base64, lzma, tarfile, io, pathlib
+          root = pathlib.Path('android/_transfer')
+          parts = sorted(root.glob('part-*.txt'))
+          assert len(parts) == 12, f'Expected 12 parts, found {len(parts)}'
+          contents = ''.join(p.read_text() for p in parts)
+          payload = lzma.decompress(base64.b64decode(contents))
+          with tarfile.open(fileobj=io.BytesIO(payload),mode='r:') as tar:
+              for member in tar.getmembers():
+                  target = pathlib.PurePosixPath(member.name)
+                  assert not target.is_absolute() and '..' not in target.parts
+                  assert target.parts[0] == 'android'
+                  assert member.isfile()
+              tar.extractall(path='.',filter='data')
+          PY
+          rm -rf android/_transfer
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android
+          git commit -m "Import complete SIMA Store Android project with crash fixes"
+          git push origin HEAD:main
