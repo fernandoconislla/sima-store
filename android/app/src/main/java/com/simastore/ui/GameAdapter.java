@@ -51,7 +51,10 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.ViewHolder> {
         Game game = items.get(position);
         Context context = holder.itemView.getContext();
         holder.ivCover.setImageResource(CoverDrawableResolver.resolve(game.getId(), game.getImage()));
-        holder.tvBadge.setText(position == 0 ? R.string.store_featured_badge : R.string.platform_pc);
+        // /api/games omits platform; the current storefront uses the PS5
+        // default from the backend's legacy game_ids checkout contract.
+        // Never infer a featured game from its position in the list.
+        holder.tvBadge.setText(R.string.platform_ps5);
         holder.tvPurchased.setVisibility(game.isPurchased() ? View.VISIBLE : View.GONE);
         holder.tvTitle.setText(game.getTitle());
         holder.tvPrice.setText(PriceFormatter.format(game.getCurrency(), game.getPrice()));
