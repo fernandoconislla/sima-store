@@ -63,6 +63,8 @@ jobs:
           assert len(call("GET", "/api/games?q=Neon")) == 1
           assert call("GET", "/api/games/1001")["title"] == "Neon Protocol"
           call("GET", "/api/orders", expected=401)
+          call("GET", "/api/games", token="invalid", expected=401)
+          call("GET", "/api/games/1001", token="invalid", expected=401)
 
           users = (
               ("alice@sima-store.test", {5001, 5002}, {1001, 1002, 1003}),
@@ -72,6 +74,8 @@ jobs:
               login = call("POST", "/api/auth/login",
                            {"email":email,"password":"SimaDemo2026!"})
               token = login["token"]
+              assert len(call("GET", "/api/games", token=token)) == 5
+              assert call("GET", "/api/games/1001", token=token)["id"] == 1001
               profile = call("GET", "/api/me", token=token)
               assert profile["email"] == email
               orders = call("GET", "/api/orders", token=token)

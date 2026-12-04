@@ -172,7 +172,7 @@
           "Catálogo"
         ],
         "summary": "Listar o buscar videojuegos",
-        "description": "Cinco videojuegos iniciales. Solo búsqueda opcional por nombre; sin filtros ni ordenación.",
+        "description": "Catálogo público. Si se envía Authorization, el JWT debe ser válido; sin token no exige login. Solo búsqueda opcional por nombre; sin filtros ni ordenación.",
         "operationId": "list_games_api_games_get",
         "parameters": [
           {
@@ -221,6 +221,16 @@
             },
             "description": "Bad Request"
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -231,7 +241,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {}
+        ]
       }
     },
     "/api/games/{id}": {
@@ -277,6 +293,16 @@
             },
             "description": "Bad Request"
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "content": {
               "application/json": {
@@ -297,7 +323,14 @@
               }
             }
           }
-        }
+        },
+        "description": "Detalle público. Si se envía Authorization, el JWT debe ser válido; sin token no exige login.",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {}
+        ]
       }
     },
     "/api/orders": {

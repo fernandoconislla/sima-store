@@ -79,11 +79,13 @@ uvicorn app.main:app --host 0.0.0.0 --port 8100
 | `POST` | `/api/auth/register` | No | Crear cuenta de cliente |
 | `POST` | `/api/auth/login` | No | Iniciar sesión y devolver JWT |
 | `GET` | `/api/me` | Sí | Consultar perfil propio |
-| `GET` | `/api/games` | No | Listar juegos; búsqueda opcional `?q=neon` |
-| `GET` | `/api/games/{id}` | No | Consultar detalle |
+| `GET` | `/api/games` | Opcional; validar si se envía | Listar juegos; búsqueda opcional `?q=neon` |
+| `GET` | `/api/games/{id}` | Opcional; validar si se envía | Consultar detalle |
 | `POST` | `/api/orders` | Sí | Compra ficticia, con IDs de videojuegos |
 | `GET` | `/api/orders` | Sí | Historial propio |
 | `GET` | `/api/library` | Sí | Biblioteca propia y licencias ficticias |
+
+**JWT en el catálogo:** `GET /api/games` y `GET /api/games/{id}` responden sin token (`200`), aceptan un token válido (`200`) y rechazan un token inválido o expirado (`401`). Cuando el usuario ya inició sesión, el futuro cliente Android debe enviar `Authorization: Bearer <JWT>` también en estas dos consultas. El cliente Android todavía no está implementado; esta regla queda documentada para su implementación.
 
 Además de esas operaciones, FastAPI expone `/api/docs` y `/api/openapi.json`, y la app sirve los archivos estáticos `/images/*.svg`.
 

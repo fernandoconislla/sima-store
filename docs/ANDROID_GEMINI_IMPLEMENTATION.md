@@ -86,11 +86,13 @@ Base de desarrollo existente: `http://<IP_DE_KALI>:8100` accesible desde Genymot
 | POST | `/api/auth/register` | No | Registrar |
 | POST | `/api/auth/login` | No | Emitir JWT |
 | GET | `/api/me` | Bearer JWT | Perfil |
-| GET | `/api/games?q=` | No | Catálogo y búsqueda **remota actual** |
-| GET | `/api/games/{id}` | No | Detalle |
+| GET | `/api/games?q=` | JWT opcional; si se envía, debe ser válido | Catálogo y búsqueda **remota actual** |
+| GET | `/api/games/{id}` | JWT opcional; si se envía, debe ser válido | Detalle |
 | POST | `/api/orders` | Bearer JWT | Compra simulada; cuerpo `{"game_ids":[1001]}` |
 | GET | `/api/orders` | Bearer JWT | Pedidos |
 | GET | `/api/library` | Bearer JWT | Juegos y licencias |
+
+**Cliente Android:** enviar el encabezado `Authorization: Bearer <JWT>` en **todas** las solicitudes API cuando exista sesión activa, incluidos `GET /api/games` y `GET /api/games/{id}`. Si no hay sesión, las dos consultas de catálogo siguen siendo públicas. Si se envía un JWT inválido o expirado, el backend responderá `401`, por lo que la app debe gestionar la sesión inválida en vez de ocultar el error.
 
 Swagger: `/api/docs`; OpenAPI: `/api/openapi.json`; snapshot: `docs/openapi.json`.
 La búsqueda actual es remota, **no** SQLite. M4 exige una entrada local nueva, pendiente de diseño. No inventar SQLi en la búsqueda sin justificar primero una consulta local legítima.

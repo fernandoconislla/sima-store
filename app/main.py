@@ -97,6 +97,15 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
             fail(401, "UNAUTHORIZED", "Usuario inexistente")
         return row
 
+    def optional_user(
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(BEARER)],
+    ) -> sqlite3.Row | None:
+        # Browsing the store is public; any supplied Authorization must be valid.
+        if "authorization" not in request.headers:
+            return None
+        return get_user(credentials)
+
     app.mount("/images", StaticFiles(directory=IMAGES_PATH), name="images")
     app.mount("/brand", StaticFiles(directory=BRAND_PATH, html=True), name="brand")
 
@@ -135,9 +144,11 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
         return dict(user)
 
     @app.get("/api/games", response_model=list[Game], tags=["Catálogo"],
-             summary="Listar o buscar videojuegos", responses={400: ERRORS[400]},
-             description="Cinco videojuegos iniciales. Solo búsqueda opcional por nombre; sin filtros ni ordenación.")
-    def list_games(q: Annotated[str | None, Query(min_length=1, max_length=80, description="Texto en el título del videojuego")] = None):
+             summary="Listar o buscar videojuegos", responses={400: ERRORS[400], 401: ERRORS[401]},
+             description="Catálogo público. Si se envía Authorization, el JWT debe ser válido; sin token no exige login. Solo búsqueda opcional por nombre; sin filtros ni ordenación.",
+             openapi_extra={"security": [{}]})
+    def list_games(user: Annotated[sqlite3.Row | None, Depends(optional_user)],
+                   q: Annotated[str | None, Query(min_length=1, max_length=80, description="Texto en el título del videojuego")] = None):
         with closing(connect(db_file)) as db:
             if q is None:
                 rows = db.execute("SELECT * FROM games WHERE active=1 ORDER BY id").fetchall()
@@ -148,8 +159,11 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
         return [card(r) for r in rows]
 
     @app.get("/api/games/{id}", response_model=GameDetail, tags=["Catálogo"],
-             summary="Detalle de videojuego", responses={400: ERRORS[400],404: ERRORS[404]})
-    def game_detail(id: Annotated[int, ApiPath(ge=1, examples=[1001])]):
+             summary="Detalle de videojuego", responses={400: ERRORS[400],404: ERRORS[404],401: ERRORS[401]},
+             description="Detalle público. Si se envía Authorization, el JWT debe ser válido; sin token no exige login.",
+             openapi_extra={"security": [{}]})
+    def game_detail(id: Annotated[int, ApiPath(ge=1, examples=[1001])],
+                    user: Annotated[sqlite3.Row | None, Depends(optional_user)]):
         with closing(connect(db_file)) as db:
             row = db.execute("SELECT * FROM games WHERE id=? AND active=1",(id,)).fetchone()
         if not row:

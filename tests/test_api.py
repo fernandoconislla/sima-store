@@ -130,3 +130,41 @@ def test_hardcoded_lab_jwt_secret_is_used_by_default():
             assert response.status_code == 200
             token = response.json()["token"]
             assert parse_token(token, LAB_JWT_SECRET) == 101
+
+
+def test_public_catalog_validates_present_jwt_before_serving_data(client):
+    import jwt
+    from datetime import datetime, timedelta, timezone
+
+    client.post("/api/auth/register", json={
+        "name": "Ana", "email": "ana@example.com", "password": "LongPassword!123"
+    })
+    auth = login(client, "ana@example.com", "LongPassword!123")
+    paths = ("/api/games", "/api/games/1001")
+    for path in paths:
+        assert client.get(path).status_code == 200
+        assert client.get(path, headers=auth).status_code == 200
+        assert client.get(path, headers={"Authorization": "Bearer invalid"}).status_code == 401
+        assert client.get(path, headers={"Authorization": "Basic test"}).status_code == 401
+        assert client.get(path, headers={"Authorization": ""}).status_code == 401
+        expired = jwt.encode({
+            "sub": "1", "exp": datetime.now(timezone.utc) - timedelta(minutes=1)
+        }, SECRET, algorithm="HS256")
+        assert client.get(path, headers={"Authorization": f"Bearer {expired}"}).status_code == 401
+        other_secret = jwt.encode({
+            "sub": "1", "exp": datetime.now(timezone.utc) + timedelta(hours=1)
+        }, "not-the-real-signing-key", algorithm="HS256")
+        assert client.get(path, headers={"Authorization": f"Bearer {other_secret}"}).status_code == 401
+        unknown_user = jwt.encode({
+            "sub": "99999", "exp": datetime.now(timezone.utc) + timedelta(hours=1)
+        }, SECRET, algorithm="HS256")
+        assert client.get(path, headers={"Authorization": f"Bearer {unknown_user}"}).status_code == 401
+
+
+def test_openapi_marks_catalog_authorization_optional(client):
+    paths = client.get("/api/openapi.json").json()["paths"]
+    for name in ("/api/games", "/api/games/{id}"):
+        operation = paths[name]["get"]
+        assert {"HTTPBearer": []} in operation["security"]
+        assert {} in operation["security"]
+        assert "401" in operation["responses"]

@@ -9,6 +9,7 @@ Fecha de consolidación: 3 de diciembre de 2026.
 - Cinco videojuegos ficticios, con portadas SVG originales.
 - Usuarios demo Alice (101) y Bob (102); **2 pedidos para cada uno** y claves de activación ficticias.
 - Checkout ficticio, historial de compras y biblioteca independiente por usuario.
+- Catálogo público con autenticación opcional: un JWT recibido se valida antes de servir el catálogo o el detalle; sin token el acceso sigue siendo público.
 - Swagger `/api/docs` y OpenAPI `/api/openapi.json` derivados de los modelos FastAPI.
 - Snapshot `docs/openapi.json` y prueba que verifica su sincronización.
 - Guía de marca accesible en `/brand/`, isotipo de mando **V2 monocromático aprobado**, logotipos y mockup Android vectorial.
