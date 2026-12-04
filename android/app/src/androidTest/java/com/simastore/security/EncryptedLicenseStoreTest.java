@@ -96,10 +96,10 @@ public class EncryptedLicenseStoreTest {
                 "licenses_" + demoUser + ".json");
         byte[] oldIv = new byte[12];
         for (int i = 0; i < oldIv.length; i++) oldIv[i] = (byte) (i + 1);
-        String oldPayload = "[{\\"game_id\\":1001,\\"title\\":\\"Legacy Game\\","
-                + "\\"platform\\":\\"PC\\",\\"image\\":\\"\\","
-                + "\\"order_id\\":5001,\\"purchased_at\\":\\"demo\\","
-                + "\\"license_key\\":\\"LEGACY-KEY\\"}]";
+        String oldPayload = "[{\"game_id\":1001,\"title\":\"Legacy Game\","
+                + "\"platform\":\"PC\",\"image\":\"\","
+                + "\"order_id\":5001,\"purchased_at\":\"demo\","
+                + "\"license_key\":\"LEGACY-KEY\"}]";
         javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, LabCryptoKey.aes256Key(),
                 new javax.crypto.spec.GCMParameterSpec(128, oldIv));
