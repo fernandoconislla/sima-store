@@ -21,6 +21,9 @@ public class ProtectedLibraryNavigationTest {
         ActivityInfo info = app.getPackageManager().getActivityInfo(
                 new android.content.ComponentName(app, ProtectedLibraryActivity.class), 0);
         assertTrue("Protected Library must be exported for M8.2", info.exported);
+        ActivityInfo keyInfo = app.getPackageManager().getActivityInfo(
+                new android.content.ComponentName(app, ActivationKeyActivity.class), 0);
+        assertFalse("Direct key details must not be externally callable", keyInfo.exported);
         Intent direct = new Intent(app, ProtectedLibraryActivity.class);
         assertNull("No game/user/PIN extras required", direct.getExtras());
     }

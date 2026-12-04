@@ -107,7 +107,7 @@
 
 **Updated flow:** selecting Library from MainActivity triggers login if needed, then PinActivity SETUP/VERIFY and a fullscreen ProtectedLibraryActivity. The existing LibraryFragment is hosted there and no per-game PIN is required. Cancel/back does not select Library tab. MainActivity keeps the last tab selected.
 
-**Deliberate issue:** AndroidManifest.xml exports `com.simastore.ui.ProtectedLibraryActivity`; it checks `SessionStore` only, **not PIN or authorization issued by PinActivity**. From an authenticated session, `adb shell am start -n com.simastore/.ui.ProtectedLibraryActivity` opens the entire owned library without parameters or Frida. License keys are still resolved only from the current account's AES-GCM vault. No other accounts are accessible without their valid session.
+**Deliberate issue:** AndroidManifest.xml exports `com.simastore.ui.ProtectedLibraryActivity` while `ActivationKeyActivity` is internal (`exported=false`), eliminating the older direct-key external entry; it checks `SessionStore` only, **not PIN or authorization issued by PinActivity**. From an authenticated session, `adb shell am start -n com.simastore/.ui.ProtectedLibraryActivity` opens the entire owned library without parameters or Frida. License keys are still resolved only from the current account's AES-GCM vault. No other accounts are accessible without their valid session.
 
 **M3:** four-digit SHA-256 local PIN and unlimited attempts remain; success is now Protected Library, not a game key screen; historical exploit evidence for old APK does not validate the new destination. **M1/M4/M6/M7/M8.1/M9/M10** unchanged. **Status:** implemented in source, not verified on emulator. See [WALKTHROUGH](../WALKTHROUGH.md).
 

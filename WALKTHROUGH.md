@@ -349,6 +349,8 @@ Preconditions: login as Alice or Bob in the normal app, and sync the account's o
 
 **Negative controls:** clear session/log out then repeat ADB start (Activity should finish); switch from Alice to Bob, sync Bob and verify Alice's keys are not shown; try an offline run with a previously synchronized account; navigate normally and cancel PIN (no library); back out and revisit Library (PIN requested again). Confirm **M1** Validate License, **M4** search/UNION SELECT, **M6** seven demo Logcat fields, **M7** profile-only root block, **M8.1** debuggable build, **M9** JWT preferences, and **M10** AES-GCM JSON remain unchanged.
 
+**Exported component scope:** the former direct-key M8.2 route has been replaced: `ActivationKeyActivity` is now **not exported**, so it can only be reached via internal navigation. The intended M8.2 exported bypass is `ProtectedLibraryActivity`, which requires no extras.
+
 **Security lesson:** exporting a sensitive component creates a bypass of navigation-only PIN controls when the component itself performs no PIN validation. This is intentionally unsafe, for the owned SIMA Store education lab.
 
 ## M9 — Insecure Data Storage: JWT en SharedPreferences
