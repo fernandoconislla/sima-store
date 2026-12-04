@@ -1201,7 +1201,8 @@
           "date_of_birth",
           "last_login_ip"
         ],
-        "title": "UserProfile"
+        "title": "UserProfile",
+        "description": "Seven profile fields returned only to the JWT-authenticated account owner."
       },
       "ValidationError": {
         "properties": {
