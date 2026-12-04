@@ -197,7 +197,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     @app.post("/api/orders", response_model=Order, status_code=201,
               tags=["Orders"], summary="Place demo order",
-              description="Prices come from the database. Orders issue fictional activation keys; duplicate purchases by the same user are rejected. In the initial demo, Alice already owns 1001, 1002, and 1003; buy 1005 to try a new order.",
+              description="Prices come from the database. Orders issue fictional activation keys; duplicate purchases by the same user are rejected. In the initial demo, Alice already owns 1001; buy 1005 to try a new order.",
               responses=ERRORS,
               openapi_extra={"requestBody": {"content": {"application/json": {
                   "example": ALICE_NEW_ORDER_EXAMPLE}}}})
@@ -226,7 +226,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     @app.get("/api/orders", response_model=list[Order], tags=["Orders"],
              summary="Order history", responses={401: ERRORS[401]},
-             description="Alice: orders 5001/5002; Bob: orders 5003/5004. Activation keys are not included. The example shows Alice's records on a fresh demo database.",
+             description="Alice: order 5001; Bob: order 5003. Each initial order contains one game. Activation keys are not included. The example shows Alice's records on a fresh demo database.",
              openapi_extra={"responses": {"200": {"content": {"application/json": {
                  "example": ALICE_ORDERS_EXAMPLE}}}}})
     def orders(user: Annotated[sqlite3.Row, Depends(get_user)]):
@@ -236,7 +236,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     @app.get("/api/library", response_model=list[LibraryItem], tags=["Library"],
              summary="Owned games and activation keys", responses={401: ERRORS[401]},
-             description="Returns only the demo activation keys owned by the authenticated user. The example shows Alice's three seeded licenses.",
+             description="Returns only the demo activation keys owned by the authenticated user. The example shows Alice's one seeded license.",
              openapi_extra={"responses": {"200": {"content": {"application/json": {
                  "example": ALICE_LIBRARY_EXAMPLE}}}}})
     def library(user: Annotated[sqlite3.Row, Depends(get_user)]):

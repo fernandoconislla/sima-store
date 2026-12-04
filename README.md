@@ -139,12 +139,12 @@ La frase M10 procede del diseño del cliente Android y se documenta como paráme
 - **Escenarios OWASP:** [especificación móvil](docs/OWASP_MOBILE_LAB_SPEC.md)
 
 
-- **4 pedidos:** `5001` y `5002` de Alice; `5003` y `5004` de Bob.
-- **Bibliotecas:** tres videojuegos/licencias ficticias por usuario.
+- **2 pedidos iniciales:** `5001` de Alice y `5003` de Bob, cada uno con un solo videojuego.
+- **Bibliotecas iniciales:** un videojuego y una licencia ficticia por usuario.
 
 Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los pedidos.
 
-Los precios de demostración mantienen sus valores numéricos y se expresan en USD; **no se realizó conversión cambiaria** porque el catálogo es ficticio. Los títulos de muestra anteriores se sustituyen automáticamente al arrancar con el volumen existente, sin borrar pedidos ni licencias y conservando descripciones personalizadas.
+Los precios de demostración mantienen sus valores numéricos y se expresan en USD; **no se realizó conversión cambiaria** porque el catálogo es ficticio. Los títulos de muestra anteriores se sustituyen automáticamente al arrancar con el volumen existente, conservando descripciones personalizadas y las compras creadas por usuarios. Únicamente se eliminan los antiguos pedidos de muestra `5002` y `5004` si sus datos originales permanecen intactos.
 
 La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. En instalaciones anteriores migra la contraseña predeterminada antigua de las cuentas demo al nuevo valor, sin sobrescribir contraseñas personalizadas. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
 
@@ -169,7 +169,7 @@ La clave de servicio es **pública e insegura de manera intencional para el labo
 
 **Alice Johnson** (ID 101) tiene el teléfono `+1-202-555-0142`, dirección `100 Demo Street, Seattle`, fecha de nacimiento `1995-06-15` e IP de prueba `192.0.2.10`. **Bob Smith** (ID 102) tiene un perfil independiente. Las IP `192.0.2.x` son direcciones de documentación y **no** provienen de conexiones reales. Los perfiles recién registrados tienen `null` en los cuatro campos opcionales.
 
-Una base SQLite anterior se migra automáticamente sin borrar pedidos, JWT, licencias ni contraseñas. Los nombres anteriores `Alice`/`Bob` solo se expanden si no fueron personalizados; los cuatro campos nuevos se completan únicamente cuando son nulos.
+Una base SQLite anterior se migra automáticamente conservando compras personalizadas y contraseñas; solo se retiran los pedidos de muestra `5002` y `5004` si son idénticos a los originales. Los nombres anteriores `Alice`/`Bob` solo se expanden si no fueron personalizados; los cuatro campos nuevos se completan únicamente cuando son nulos.
 
 **Alcance M6:** el backend permite que Android consuma los siete campos, pero esta modificación **no** cambia el código Android ni demuestra que las cuatro propiedades nuevas se impriman actualmente en Logcat.
 
@@ -178,7 +178,7 @@ Una base SQLite anterior se migra automáticamente sin borrar pedidos, JWT, lice
 El contrato OpenAPI incluye **ejemplos reales del estado inicial de Alice (ID 101)** para `POST /api/auth/login`, `GET /api/me`, `GET /api/games`, `GET /api/games/{id}`, `GET /api/orders`, `GET /api/library` y `POST /license-validator/api/licenses/validate`. Los valores mostrados corresponden a `app/demo_data.py`, no a datos inventados.
 
 - Credenciales en la solicitud de login: `alice@sima-store.test` / `SimaStoreDemo!`.
-- Alice tiene los pedidos `5001` y `5002`; sus licencias muestran las claves ficticias preinstaladas.
+- Alice tiene únicamente el pedido inicial `5001`, con una licencia ficticia preinstalada.
 - En `POST /api/orders` el ejemplo propone `{"game_ids":[1005]}`, un videojuego **que Alice aún no ha comprado** en una instalación limpia. Los IDs y fechas de nuevos pedidos se generan durante la operación y no se falsifican como si fueran valores fijos.
 - El campo `token` de login es dinámico; el token real se obtiene ejecutando la petición. Después pulsa **Authorize** en Swagger para utilizarlo.
 - Los ejemplos representan la base de demostración **sin modificaciones**. Si ya hiciste compras o personalizaste la base, las respuestas pueden diferir.

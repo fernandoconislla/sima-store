@@ -76,8 +76,8 @@ jobs:
           call("GET", "/api/games/1001", token="invalid", expected=401)
 
           users = (
-              ("alice@sima-store.test", {5001, 5002}, {1001, 1002, 1003}),
-              ("bob@sima-store.test", {5003, 5004}, {1003, 1004, 1005}),
+              ("alice@sima-store.test", {5001}, {1001}),
+              ("bob@sima-store.test", {5003}, {1004}),
           )
           for email, expected_orders, expected_games in users:
               login = call("POST", "/api/auth/login",
@@ -108,15 +108,17 @@ jobs:
               library = call("GET", "/api/library", token=token)
               assert {x["game_id"] for x in library} == expected_games, library
               assert all(x["license_key"].startswith("SIMA-") for x in library)
-              print(f"{email}: 2 orders, 3 owned games, correct licenses")
+              assert len(orders) == len(library) == 1
+              assert len(orders[0]["items"]) == 1
+              print(f"{email}: 1 initial order, 1 owned game, correct license")
 
               if email.startswith("alice"):
                   created = call("POST", "/api/orders", {"game_ids":[1005]},
                                  token=token, expected=201)
                   assert abs(created["total"] - 29.90) < 0.001
                   assert created["currency"] == "USD"
-                  assert len(call("GET", "/api/orders", token=token)) == 3
-                  assert len(call("GET", "/api/library", token=token)) == 4
+                  assert len(call("GET", "/api/orders", token=token)) == 2
+                  assert len(call("GET", "/api/library", token=token)) == 2
                   print("Alice: completed a new fictitious purchase")
 
           print("Docker HTTP smoke tests: OK")

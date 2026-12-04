@@ -106,8 +106,8 @@ def test_seeds_and_idempotent_restart():
             with TestClient(create_app(db_path=filename,jwt_secret=SECRET,seed_demo_data=True)) as c:
                 assert [g["id"] for g in c.get("/api/games").json()] == [1001,1002,1003,1004,1005]
                 for email,uid,order_ids,totals,game_ids in [
-                    ("alice@sima-store.test",101,[5002,5001],[109.8,79.9],[1002,1003,1001]),
-                    ("bob@sima-store.test",102,[5004,5003],[89.8,89.9],[1003,1005,1004]),
+                    ("alice@sima-store.test",101,[5001],[79.9],[1001]),
+                    ("bob@sima-store.test",102,[5003],[89.9],[1004]),
                 ]:
                     auth=login(c,email)
                     assert c.get("/api/me",headers=auth).json()["id"]==uid
@@ -117,11 +117,62 @@ def test_seeds_and_idempotent_restart():
                     assert all(o["currency"] == "USD" for o in orders)
                     library=c.get("/api/library",headers=auth).json()
                     assert [g["game_id"] for g in library]==game_ids
-                    assert len({g["license_key"] for g in library})==3
+                    assert len({g["license_key"] for g in library})==1
+                    assert len(orders) == len(library) == 1
+                    assert len(orders[0]["items"]) == 1
             with sqlite3.connect(filename) as db:
                 assert db.execute("select count(*) from users").fetchone()[0]==2
-                assert db.execute("select count(*) from orders").fetchone()[0]==4
-                assert db.execute("select count(*) from order_items").fetchone()[0]==6
+                assert db.execute("select count(*) from orders").fetchone()[0]==2
+                assert db.execute("select count(*) from order_items").fetchone()[0]==2
+
+
+def test_legacy_extra_demo_orders_are_removed_without_touching_custom_purchases():
+    from app.db import initialize_database
+    from app.demo_data import GAMES, LEGACY_EXTRA_DEMO_ORDERS
+
+    with TemporaryDirectory() as temp:
+        path = str(Path(temp) / "sima.sqlite")
+        initialize_database(path, seed_demo_data=True)
+        catalog = {game[0]: (game[1], game[4]) for game in GAMES}
+        with sqlite3.connect(path) as db:
+            for order_id, email, game_ids, created_at in LEGACY_EXTRA_DEMO_ORDERS:
+                user_id = 101 if email == "alice@sima-store.test" else 102
+                total = sum(catalog[gid][1] for gid in game_ids)
+                db.execute(
+                    "INSERT INTO orders (id,user_id,total_cents,created_at) VALUES (?,?,?,?)",
+                    (order_id, user_id, total, created_at),
+                )
+                for game_id in game_ids:
+                    title, price = catalog[game_id]
+                    db.execute(
+                        "INSERT INTO order_items (order_id,game_id,title,price_cents,license_key) "
+                        "VALUES (?,?,?,?,?)",
+                        (order_id, game_id, title, price,
+                         f"SIMA-{user_id:08X}-{order_id:08X}-{game_id:08X}"),
+                    )
+            # A user-created order must survive the seed migration.
+            db.execute(
+                "INSERT INTO orders (id,user_id,total_cents,created_at) VALUES (?,?,?,?)",
+                (6001, 101, 2990, "2026-12-03T11:00:00Z"),
+            )
+            db.execute(
+                "INSERT INTO order_items (order_id,game_id,title,price_cents,license_key) "
+                "VALUES (?,?,?,?,?)",
+                (6001, 1005, catalog[1005][0], 2990, "SIMA-00000065-00001771-000003ED"),
+            )
+            db.commit()
+
+        initialize_database(path, seed_demo_data=True)
+        initialize_database(path, seed_demo_data=True)
+        with sqlite3.connect(path) as db:
+            assert [r[0] for r in db.execute("SELECT id FROM orders ORDER BY id")] == [5001, 5003, 6001]
+            assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 3
+            assert db.execute("SELECT COUNT(*) FROM order_items WHERE order_id=6001").fetchone()[0] == 1
+        with TestClient(create_app(db_path=path, jwt_secret=SECRET, seed_demo_data=True)) as c:
+            alice_orders = c.get("/api/orders", headers=login(c)).json()
+            bob_orders = c.get("/api/orders", headers=login(c, "bob@sima-store.test")).json()
+            assert [o["id"] for o in alice_orders] == [6001, 5001]
+            assert [o["id"] for o in bob_orders] == [5003]
 
 
 def test_scrypt_roundtrip_compatible_format():
@@ -277,16 +328,14 @@ def test_catalog_migration_preserves_orders_and_custom_descriptions():
             assert catalog[1]["platform"] == "PS5"
             assert [(r["id"], r["total_cents"]) for r in db.execute(
                 "SELECT id,total_cents FROM orders ORDER BY id"
-            )] == [(5001,7990),(5002,10980),(5003,8990),(5004,8980)]
+            )] == [(5001,7990),(5003,8990)]
             items = db.execute("SELECT game_id,title,license_key FROM order_items").fetchall()
-            assert len(items) == 6
+            assert len(items) == 2
             assert all(r["title"] == GAMES[r["game_id"]-1001][1] for r in items)
             assert all(r["license_key"].startswith("SIMA-") for r in items)
         with TestClient(create_app(db_path=path,jwt_secret=SECRET,seed_demo_data=True)) as client:
             data = client.get("/api/library",headers=login(client)).json()
-            assert {x["title"] for x in data} == {
-                "Grand Theft Auto VI", "Call of Duty: Modern Warfare 4",
-                "Resident Evil Requiem"}
+            assert {x["title"] for x in data} == {"Grand Theft Auto VI"}
 
 
 def test_alice_swagger_examples_match_fresh_seeded_responses():
@@ -433,13 +482,13 @@ def test_m6_existing_database_migration_is_idempotent_and_preserves_custom_data(
             assert bob["phone"] == "+1-202-555-0199"
             for field in ("billing_address", "date_of_birth", "last_login_ip"):
                 assert bob[field] == DEMO_PROFILES["bob@sima-store.test"][field]
-            assert [order["id"] for order in client.get("/api/orders", headers=login(client)).json()] == [5002, 5001]
+            assert [order["id"] for order in client.get("/api/orders", headers=login(client)).json()] == [5001]
             with sqlite3.connect(path) as db:
                 columns = {row[1] for row in db.execute("PRAGMA table_info(users)")}
                 assert {"phone", "billing_address", "date_of_birth", "last_login_ip"} <= columns
                 assert db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 2
-                assert db.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 4
-                assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 6
+                assert db.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 2
+                assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 2
 
 
 def test_m6_no_demo_seeding_and_new_registration_have_null_optional_profile():

@@ -28,9 +28,15 @@ GAMES = (
     (1005, "EA SPORTS FC 27", "Take the pitch with world-class football clubs, players and competitive game modes.", "PS5", 2990, "/images/ea-sports-fc-27.svg"),
 )
 
+# One initial purchase and one owned game per demo account.
 DEMO_ORDERS = (
     (5001, "alice@sima-store.test", (1001,), "2026-12-01T15:00:00.000Z"),
-    (5002, "alice@sima-store.test", (1002, 1003), "2026-12-02T16:00:00.000Z"),
     (5003, "bob@sima-store.test", (1004,), "2026-12-01T17:00:00.000Z"),
+)
+
+# Retired seed-only purchases. Used to migrate old volumes without deleting
+# orders whose contents or ownership were customized by a lab user.
+LEGACY_EXTRA_DEMO_ORDERS = (
+    (5002, "alice@sima-store.test", (1002, 1003), "2026-12-02T16:00:00.000Z"),
     (5004, "bob@sima-store.test", (1003, 1005), "2026-12-02T18:00:00.000Z"),
 )

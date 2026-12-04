@@ -6,7 +6,8 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from collections.abc import Iterator
-from .demo_data import DEMO_ORDERS, DEMO_PASSWORD, DEMO_PROFILES, DEMO_USERS, GAMES
+from .demo_data import (DEMO_ORDERS, DEMO_PASSWORD, DEMO_PROFILES, DEMO_USERS,
+                        GAMES, LEGACY_EXTRA_DEMO_ORDERS)
 from .security import hash_password, check_password
 
 SCHEMA = """
@@ -159,6 +160,31 @@ def seed_demo(path: str) -> None:
                      date_of_birth,last_login_ip) VALUES (?,?,?,?,?,?,?,?,?)""",
                                     (preferred_id, *fields))
             user_ids[email] = cursor.lastrowid
+
+        # Retire only intact legacy seed orders. Never erase user-created
+        # purchases or demo orders that were edited after initial deployment.
+        prices = {game[0]: game[4] for game in GAMES}
+        for order_id, email, game_ids, created_at in LEGACY_EXTRA_DEMO_ORDERS:
+            old = db.execute(
+                "SELECT user_id,total_cents,created_at FROM orders WHERE id=?",
+                (order_id,),
+            ).fetchone()
+            if not old or old["user_id"] != user_ids[email] or old["created_at"] != created_at:
+                continue
+            expected = [
+                (game_id, prices[game_id],
+                 f"SIMA-{user_ids[email]:08X}-{order_id:08X}-{game_id:08X}")
+                for game_id in sorted(game_ids)
+            ]
+            items = db.execute(
+                "SELECT game_id,price_cents,license_key FROM order_items "
+                "WHERE order_id=? ORDER BY game_id", (order_id,)
+            ).fetchall()
+            actual = [(item["game_id"], item["price_cents"], item["license_key"])
+                      for item in items]
+            if old["total_cents"] == sum(prices[gid] for gid in game_ids) and actual == expected:
+                db.execute("DELETE FROM order_items WHERE order_id=?", (order_id,))
+                db.execute("DELETE FROM orders WHERE id=?", (order_id,))
 
         for order_id, email, game_ids, created_at in DEMO_ORDERS:
             user_id = user_ids[email]

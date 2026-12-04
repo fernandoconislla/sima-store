@@ -401,7 +401,7 @@
           "Orders"
         ],
         "summary": "Order history",
-        "description": "Alice: orders 5001/5002; Bob: orders 5003/5004. Activation keys are not included. The example shows Alice's records on a fresh demo database.",
+        "description": "Alice: order 5001; Bob: order 5003. Each initial order contains one game. Activation keys are not included. The example shows Alice's records on a fresh demo database.",
         "operationId": "orders_api_orders_get",
         "responses": {
           "200": {
@@ -416,24 +416,6 @@
                   "title": "Response Orders Api Orders Get"
                 },
                 "example": [
-                  {
-                    "id": 5002,
-                    "total": 109.8,
-                    "currency": "USD",
-                    "created_at": "2026-12-02T16:00:00.000Z",
-                    "items": [
-                      {
-                        "game_id": 1002,
-                        "title": "Call of Duty: Modern Warfare 4",
-                        "price": 49.9
-                      },
-                      {
-                        "game_id": 1003,
-                        "title": "Resident Evil Requiem",
-                        "price": 59.9
-                      }
-                    ]
-                  },
                   {
                     "id": 5001,
                     "total": 79.9,
@@ -473,7 +455,7 @@
           "Orders"
         ],
         "summary": "Place demo order",
-        "description": "Prices come from the database. Orders issue fictional activation keys; duplicate purchases by the same user are rejected. In the initial demo, Alice already owns 1001, 1002, and 1003; buy 1005 to try a new order.",
+        "description": "Prices come from the database. Orders issue fictional activation keys; duplicate purchases by the same user are rejected. In the initial demo, Alice already owns 1001; buy 1005 to try a new order.",
         "operationId": "create_order_api_orders_post",
         "requestBody": {
           "content": {
@@ -565,7 +547,7 @@
           "Library"
         ],
         "summary": "Owned games and activation keys",
-        "description": "Returns only the demo activation keys owned by the authenticated user. The example shows Alice's three seeded licenses.",
+        "description": "Returns only the demo activation keys owned by the authenticated user. The example shows Alice's one seeded license.",
         "operationId": "library_api_library_get",
         "responses": {
           "200": {
@@ -580,24 +562,6 @@
                   "title": "Response Library Api Library Get"
                 },
                 "example": [
-                  {
-                    "game_id": 1002,
-                    "title": "Call of Duty: Modern Warfare 4",
-                    "platform": "PS5",
-                    "image": "/images/modern-warfare-4.svg",
-                    "license_key": "SIMA-00000065-0000138A-000003EA",
-                    "order_id": 5002,
-                    "purchased_at": "2026-12-02T16:00:00.000Z"
-                  },
-                  {
-                    "game_id": 1003,
-                    "title": "Resident Evil Requiem",
-                    "platform": "PS5",
-                    "image": "/images/resident-evil-requiem.svg",
-                    "license_key": "SIMA-00000065-0000138A-000003EB",
-                    "order_id": 5002,
-                    "purchased_at": "2026-12-02T16:00:00.000Z"
-                  },
                   {
                     "game_id": 1001,
                     "title": "Grand Theft Auto VI",

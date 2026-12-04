@@ -38,13 +38,11 @@ Newly registered users keep their existing three-field registration response and
 | Order | Customer | Games | Total USD | UTC date |
 |---:|---|---|---:|---|
 | 5001 | Alice | 1001 | 79.90 | 2026-12-01T15:00:00Z |
-| 5002 | Alice | 1002, 1003 | 109.80 | 2026-12-02T16:00:00Z |
 | 5003 | Bob | 1004 | 89.90 | 2026-12-01T17:00:00Z |
-| 5004 | Bob | 1003, 1005 | 89.80 | 2026-12-02T18:00:00Z |
 
-Alice's library includes `[1002,1003,1001]`; Bob's library includes `[1003,1005,1004]`. Each fictional activation key follows the format `SIMA-XXXXXXXX-XXXXXXXX-XXXXXXXX`.
+Alice's initial library includes `[1001]`; Bob's initial library includes `[1004]`. Each fictional activation key follows the format `SIMA-XXXXXXXX-XXXXXXXX-XXXXXXXX`.
 
-The database is initialized on FastAPI startup without duplicating existing records. If an existing SQLite file contains conflicting IDs, demo account IDs may differ. Use a new database for the original IDs.
+The database is initialized on FastAPI startup without duplicating existing records. On older volumes, the retired seed orders `5002` and `5004` are deleted only when the customer, timestamp, total, game IDs, prices, and original license keys still match; customized and newly placed orders are preserved. If an existing SQLite file contains conflicting IDs, demo account IDs may differ. Use a new database for the original IDs.
 
 Existing installations automatically migrate the old default demo password, without modifying custom passwords or orders. Previously seeded Spanish game descriptions are translated to English only when the existing values match the original demo text. Prices are fictional USD amounts, not converted exchange rates.
 
@@ -52,6 +50,6 @@ These are real commercial game titles included only as demo catalog entries. Pri
 
 ## Swagger examples for Alice
 
-The unified OpenAPI document now displays sample request and response JSON backed by the seeded Alice account (ID 101). You can use `POST /api/auth/login` with the demo email and password, then authorize the Swagger HTTPBearer scheme to inspect Alice's profile, two orders, and three digital keys. The existing seeded license `SIMA-00000065-00001389-000003E9` works with game `1001` on the License Validator when the separate service API key is supplied.
+The unified OpenAPI document now displays sample request and response JSON backed by the seeded Alice account (ID 101). You can use `POST /api/auth/login` with the demo email and password, then authorize the Swagger HTTPBearer scheme to inspect Alice's profile, one order, and one digital key. The existing seeded license `SIMA-00000065-00001389-000003E9` works with game `1001` on the License Validator when the separate service API key is supplied.
 
 The sample request for `POST /api/orders` uses game `1005` because Alice has not purchased it in the initial dataset. The `POST /api/auth/register` operation remains a **new-account** example, because Alice is already registered and repeating her registration correctly yields HTTP 409. JWTs, new order IDs, and creation timestamps are runtime values, not fixed example credentials.
