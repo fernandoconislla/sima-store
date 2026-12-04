@@ -64,10 +64,13 @@ jobs:
           assert [g["id"] for g in games] == [1001, 1002, 1003, 1004, 1005], games
           assert all(g["currency"] == "USD" for g in games), games
           assert games[0]["price"] == 79.9
-          assert len(call("GET", "/api/games?q=Neon")) == 1
+          assert [g["title"] for g in games] == ["Grand Theft Auto VI","Call of Duty: Modern Warfare 4","Resident Evil Requiem","Marvel's Wolverine","EA SPORTS FC 27"]
+          assert all(g["platform"] == "PS5" for g in games)
+          assert len(call("GET", "/api/games?q=Grand")) == 1
           detail = call("GET", "/api/games/1001")
-          assert detail["title"] == "Neon Protocol" and detail["currency"] == "USD"
-          assert detail["description"] == "A sci-fi adventure in a neon-lit metropolis."
+          assert detail["title"] == "Grand Theft Auto VI" and detail["currency"] == "USD"
+          assert detail["description"].startswith("Explore Vice City")
+          assert detail["image"] == "/images/gta-vi.svg"
           assert call("GET", "/api/orders", expected=401)["message"] == "Sign in to continue"
           call("GET", "/api/games", token="invalid", expected=401)
           call("GET", "/api/games/1001", token="invalid", expected=401)

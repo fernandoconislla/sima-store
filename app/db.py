@@ -84,17 +84,25 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
             db.execute("""INSERT OR IGNORE INTO games
                 (id,title,description,platform,price_cents,image) VALUES (?,?,?,?,?,?)""", game)
         db.execute("UPDATE games SET active=0 WHERE id=1006 AND title='Iron Circuit'")
-        # Translate existing demo descriptions only when they still match the original Spanish.
-        original_copy = (
-            (1001, "Una aventura de ciencia ficción en una metrópolis iluminada por neones."),
-            (1002, "Explora estaciones espaciales y completa misiones de supervivencia."),
-            (1003, "Aventuras de fantasía en un mundo de ruinas y misterios."),
-            (1004, "Descubre secretos en una colonia remota del sistema solar."),
-            (1005, "Plataformas y exploración en un universo de estilo retro."),
+        # Replace only known legacy demo titles; retain IDs and prices.
+        legacy_games = (
+            (1001, "Neon Protocol", ("A sci-fi adventure in a neon-lit metropolis.", "Una aventura de ciencia ficción en una metrópolis iluminada por neones.")),
+            (1002, "Void Runner", ("Explore space stations and complete survival missions.", "Explora estaciones espaciales y completa misiones de supervivencia.")),
+            (1003, "Arcane Frontier", ("A fantasy adventure through a world of ruins and mysteries.", "Aventuras de fantasía en un mundo de ruinas y misterios.")),
+            (1004, "Echoes of Titan", ("Uncover secrets in a remote colony of the solar system.", "Descubre secretos en una colonia remota del sistema solar.")),
+            (1005, "Pixel Odyssey", ("Platforming and exploration in a retro-inspired universe.", "Plataformas y exploración en un universo de estilo retro.")),
         )
-        for game, (_, previous) in zip(GAMES, original_copy):
-            db.execute("UPDATE games SET description=? WHERE id=? AND description=?",
-                       (game[2], game[0], previous))
+        for game, (game_id, old_title, old_descriptions) in zip(GAMES, legacy_games):
+            db.execute("""UPDATE games SET title=?, platform=?, image=?
+                          WHERE id=? AND title=?""",
+                       (game[1], game[3], game[5], game_id, old_title))
+            for old_description in old_descriptions:
+                db.execute("""UPDATE games SET description=?
+                              WHERE id=? AND title=? AND description=?""",
+                           (game[2], game_id, game[1], old_description))
+            # Update demo and purchased items without replacing license keys.
+            db.execute("UPDATE order_items SET title=? WHERE game_id=? AND title=?",
+                       (game[1], game_id, old_title))
 
 
     if seed_demo_data:

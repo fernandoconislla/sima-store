@@ -58,11 +58,11 @@ def test_registration_auth_catalog_and_checkout(client):
     assert client.get("/api/me",headers=auth).json()["name"] == "Ana"
     assert len(client.get("/api/games").json()) == 5
     assert {game["currency"] for game in client.get("/api/games").json()} == {"USD"}
-    assert [x["id"] for x in client.get("/api/games?q=neon").json()] == [1001]
+    assert [x["id"] for x in client.get("/api/games?q=grand").json()] == [1001]
     assert client.get("/api/games?q=%25").json() == []
     assert client.get("/api/games/99999").status_code == 404
-    assert client.get("/api/games/1001").json()["platform"] == "PC"
-    assert client.get("/images/neon-protocol.svg").status_code == 200
+    assert client.get("/api/games/1001").json()["platform"] == "PS5"
+    assert client.get("/images/gta-vi.svg").status_code == 200
     assert client.post("/api/orders",json={"game_ids":[1001],"total":0.01},headers=auth).status_code == 400
     order = client.post("/api/orders",json={"game_ids":[1001,1002]},headers=auth)
     assert order.status_code == 201,order.text
@@ -216,9 +216,11 @@ def test_store_currency_language_and_legacy_description_migration(client):
 
     games = client.get("/api/games").json()
     assert len(games) == 5
+    assert [g["title"] for g in games] == ["Grand Theft Auto VI","Call of Duty: Modern Warfare 4","Resident Evil Requiem","Marvel's Wolverine","EA SPORTS FC 27"]
+    assert all(g["platform"] == "PS5" for g in games)
     assert all(g["currency"] == "USD" for g in games)
     detail = client.get("/api/games/1001").json()
-    assert detail["description"] == "A sci-fi adventure in a neon-lit metropolis."
+    assert detail["description"] == "Explore Vice City and the state of Leonida in Rockstar's open-world crime adventure."
     assert client.get("/api/games/99999").json()["message"] == "Game not found"
     assert client.get("/api/me").json()["message"] == "Sign in to continue"
     assert client.post("/api/auth/login", json={
@@ -238,3 +240,43 @@ def test_store_currency_language_and_legacy_description_migration(client):
             assert db.execute("SELECT description FROM games WHERE id=1002").fetchone()[0] == "Custom description"
 
 
+
+
+def test_catalog_migration_preserves_orders_and_custom_descriptions():
+    from app.db import initialize_database
+    from app.demo_data import GAMES
+    with TemporaryDirectory() as directory:
+        path = str(Path(directory) / "store.sqlite")
+        initialize_database(path, seed_demo_data=True)
+        with sqlite3.connect(path) as db:
+            db.execute("""UPDATE games SET title='Neon Protocol',
+                description='A sci-fi adventure in a neon-lit metropolis.',
+                image='/images/neon-protocol.svg', platform='PC' WHERE id=1001""")
+            db.execute("""UPDATE games SET title='Void Runner',
+                description='Custom description', image='/images/void-runner.svg',
+                platform='PC' WHERE id=1002""")
+            db.execute("UPDATE order_items SET title='Neon Protocol' WHERE game_id=1001")
+            db.execute("UPDATE order_items SET title='Void Runner' WHERE game_id=1002")
+            db.commit()
+        initialize_database(path, seed_demo_data=True)
+        initialize_database(path, seed_demo_data=True)
+        with sqlite3.connect(path) as db:
+            db.row_factory = sqlite3.Row
+            catalog = db.execute("SELECT * FROM games ORDER BY id").fetchall()
+            assert [row["title"] for row in catalog] == [g[1] for g in GAMES]
+            assert catalog[0]["description"] == GAMES[0][2]
+            assert catalog[0]["image"] == GAMES[0][5]
+            assert catalog[1]["description"] == "Custom description"
+            assert catalog[1]["platform"] == "PS5"
+            assert [(r["id"], r["total_cents"]) for r in db.execute(
+                "SELECT id,total_cents FROM orders ORDER BY id"
+            )] == [(5001,7990),(5002,10980),(5003,8990),(5004,8980)]
+            items = db.execute("SELECT game_id,title,license_key FROM order_items").fetchall()
+            assert len(items) == 6
+            assert all(r["title"] == GAMES[r["game_id"]-1001][1] for r in items)
+            assert all(r["license_key"].startswith("SIMA-") for r in items)
+        with TestClient(create_app(db_path=path,jwt_secret=SECRET,seed_demo_data=True)) as client:
+            data = client.get("/api/library",headers=login(client)).json()
+            assert {x["title"] for x in data} == {
+                "Grand Theft Auto VI", "Call of Duty: Modern Warfare 4",
+                "Resident Evil Requiem"}

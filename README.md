@@ -37,7 +37,7 @@ Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca
 - Autenticación mediante **JWT HS256**, expiración de 24 h y clave de laboratorio fija en `app/main.py`. Hashes de contraseña **scrypt**.
 - **Swagger UI autogenerado** desde los tipos Pydantic y las mismas rutas de FastAPI.
 - **Un contenedor Docker**, base persistente en volumen; `restart: "no"`.
-- Puerto `8100`. Portadas originales de videojuegos ficticios en archivos SVG.
+- Puerto `8100`. Portadas SVG de demostración, originales y no oficiales, para grandes títulos comerciales.
 
 ### Ejecutar en Kali Linux
 
@@ -79,7 +79,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8100
 | `POST` | `/api/auth/register` | No | Crear cuenta de cliente |
 | `POST` | `/api/auth/login` | No | Iniciar sesión y devolver JWT |
 | `GET` | `/api/me` | Sí | Consultar perfil propio |
-| `GET` | `/api/games` | Opcional; validar si se envía | Listar juegos; búsqueda opcional `?q=neon` |
+| `GET` | `/api/games` | Opcional; validar si se envía | Listar juegos; búsqueda opcional `?q=grand` |
 | `GET` | `/api/games/{id}` | Opcional; validar si se envía | Consultar detalle |
 | `POST` | `/api/orders` | Sí | Compra ficticia, con IDs de videojuegos |
 | `GET` | `/api/orders` | Sí | Historial propio |
@@ -105,7 +105,8 @@ El backend obtiene los precios desde SQLite y realiza una transacción atómica.
 
 ## Datos iniciales
 
-- **5 juegos:** IDs `1001`–`1005`, con portadas SVG y precios en USD.
+- **5 títulos conocidos de 2026:** Grand Theft Auto VI, Call of Duty: Modern Warfare 4, Resident Evil Requiem, Marvel's Wolverine y EA SPORTS FC 27. IDs `1001`–`1005`; edición ficticia PS5 y precios de laboratorio en USD.
+- **Solo demostración:** las portadas SVG son ilustraciones originales no oficiales, no existe afiliación con los editores y las claves entregadas no activan juegos reales.
 ### Credenciales de demostración
 
 | Usuario | ID | Correo | Contraseña |
@@ -119,7 +120,7 @@ Las cuentas se crean automáticamente al iniciar el laboratorio por primera vez 
 
 Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los pedidos.
 
-Los precios de demostración mantienen sus valores numéricos y se expresan en USD; **no se realizó conversión cambiaria** porque el catálogo es ficticio. Las descripciones españolas de juegos precargados se traducen automáticamente en bases existentes sin sobrescribir personalizaciones.
+Los precios de demostración mantienen sus valores numéricos y se expresan en USD; **no se realizó conversión cambiaria** porque el catálogo es ficticio. Los títulos de muestra anteriores se sustituyen automáticamente al arrancar con el volumen existente, sin borrar pedidos ni licencias y conservando descripciones personalizadas.
 
 La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. En instalaciones anteriores migra la contraseña predeterminada antigua de las cuentas demo al nuevo valor, sin sobrescribir contraseñas personalizadas. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
 

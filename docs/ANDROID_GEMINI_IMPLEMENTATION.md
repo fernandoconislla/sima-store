@@ -31,6 +31,7 @@ Ante discrepancias, informa el conflicto y preserva los contratos que ya funcion
 - Interfaz vertical, responsive para móviles Android, Roboto/sistema, blancos sobre fondos oscuros, controles táctiles >=48dp, etiquetas legibles, estados loading/error/empty/success.
 - Navegación principal: **Store / Biblioteca / Pedidos / Cuenta**; carrito accesible desde cabecera.
 - Evitar filtros por género, ordenamiento, banners superfluos, suscripciones o funcionalidades inexistentes en API.
+- **Juegos iniciales para el cliente Android:** Grand Theft Auto VI (1001), Call of Duty: Modern Warfare 4 (1002), Resident Evil Requiem (1003), Marvel's Wolverine (1004), EA SPORTS FC 27 (1005). Todos en inglés, edición ficticia PS5, con imágenes originales de demostración desde `/images/`. No insinuar claves genuinas ni afiliación editorial.
 - Referencias: `public/brand/home-android.svg`, `public/brand/board.svg`, `public/brand/icon.svg`.
 
 ## 3. Stack y estructura Android
@@ -127,6 +128,7 @@ Ante discrepancias, informa el conflicto y preserva los contratos que ya funcion
 - Interfaz vertical, responsive para móviles Android, Roboto/sistema, blancos sobre fondos oscuros, controles táctiles >=48dp, etiquetas legibles, estados loading/error/empty/success.
 - Navegación principal: **Store / Biblioteca / Pedidos / Cuenta**; carrito accesible desde cabecera.
 - Evitar filtros por género, ordenamiento, banners superfluos, suscripciones o funcionalidades inexistentes en API.
+- **Juegos iniciales para el cliente Android:** Grand Theft Auto VI (1001), Call of Duty: Modern Warfare 4 (1002), Resident Evil Requiem (1003), Marvel's Wolverine (1004), EA SPORTS FC 27 (1005). Todos en inglés, edición ficticia PS5, con imágenes originales de demostración desde `/images/`. No insinuar claves genuinas ni afiliación editorial.
 - Referencias: `public/brand/home-android.svg`, `public/brand/board.svg`, `public/brand/icon.svg`.
 
 ## 3. Stack y estructura Android

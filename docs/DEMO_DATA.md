@@ -2,13 +2,13 @@
 
 ## Five-game catalog
 
-| ID | Title | Platform | Price USD | SVG cover |
+| ID | Title | Platform | Demo price USD | Original demo SVG |
 |---:|---|---|---:|---|
-| 1001 | Neon Protocol | PC | 79.90 | `/images/neon-protocol.svg` |
-| 1002 | Void Runner | PC | 49.90 | `/images/void-runner.svg` |
-| 1003 | Arcane Frontier | PC | 59.90 | `/images/arcane-frontier.svg` |
-| 1004 | Echoes of Titan | PC | 89.90 | `/images/echoes-of-titan.svg` |
-| 1005 | Pixel Odyssey | PC | 29.90 | `/images/pixel-odyssey.svg` |
+| 1001 | Grand Theft Auto VI | PS5 | 79.90 | `/images/gta-vi.svg` |
+| 1002 | Call of Duty: Modern Warfare 4 | PS5 | 49.90 | `/images/modern-warfare-4.svg` |
+| 1003 | Resident Evil Requiem | PS5 | 59.90 | `/images/resident-evil-requiem.svg` |
+| 1004 | Marvel's Wolverine | PS5 | 89.90 | `/images/marvels-wolverine.svg` |
+| 1005 | EA SPORTS FC 27 | PS5 | 29.90 | `/images/ea-sports-fc-27.svg` |
 
 ## Demo accounts
 
@@ -31,3 +31,5 @@ Alice's library includes `[1002,1003,1001]`; Bob's library includes `[1003,1005,
 The database is initialized on FastAPI startup without duplicating existing records. If an existing SQLite file contains conflicting IDs, demo account IDs may differ. Use a new database for the original IDs.
 
 Existing installations automatically migrate the old default demo password, without modifying custom passwords or orders. Previously seeded Spanish game descriptions are translated to English only when the existing values match the original demo text. Prices are fictional USD amounts, not converted exchange rates.
+
+These are real commercial game titles included only as demo catalog entries. Prices are illustrative, covers are original sample artwork and the activation keys are nonfunctional. SIMA Store is not affiliated with game publishers. Upgrading an existing database renames the legacy sample products and their order-item titles without deleting orders, accounts, license keys or customized descriptions.
