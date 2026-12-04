@@ -1,4 +1,4 @@
-"""Modelos compartidos por validación de FastAPI y especificación Swagger."""
+"""Shared models for FastAPI validation and Swagger/OpenAPI."""
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from email_validator import validate_email, EmailNotValidError
@@ -19,7 +19,7 @@ class RegisterRequest(StrictModel):
         try:
             return validate_email(email, check_deliverability=False, test_environment=True).normalized.lower()
         except EmailNotValidError as exc:
-            raise ValueError("Correo electrónico inválido") from exc
+            raise ValueError("Invalid email address") from exc
 
 
 class LoginRequest(StrictModel):
@@ -48,7 +48,7 @@ class Game(StrictModel):
     id: int
     title: str
     price: float
-    currency: Literal["PEN"] = "PEN"
+    currency: Literal["USD"] = "USD"
     image: str
 
 
@@ -66,7 +66,7 @@ class OrderItem(StrictModel):
 class Order(StrictModel):
     id: int
     total: float
-    currency: Literal["PEN"] = "PEN"
+    currency: Literal["USD"] = "USD"
     created_at: str
     items: list[OrderItem]
 
@@ -88,9 +88,9 @@ class CreateOrderRequest(StrictModel):
     @classmethod
     def unique_positive_ids(cls, ids: list[int]) -> list[int]:
         if any(isinstance(gid, bool) or gid <= 0 for gid in ids):
-            raise ValueError("Los IDs deben ser enteros positivos")
+            raise ValueError("Game IDs must be positive integers")
         if len(ids) != len(set(ids)):
-            raise ValueError("No repitas videojuegos en una compra")
+            raise ValueError("Do not include the same game more than once in an order")
         return ids
 
 

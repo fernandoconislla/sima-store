@@ -1,4 +1,4 @@
-"""Persistencia SQLite estándar, sin ORM ni segundo proceso de base de datos."""
+"""SQLite persistence, no ORM or separate database server."""
 from __future__ import annotations
 
 import sqlite3
@@ -84,13 +84,25 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
             db.execute("""INSERT OR IGNORE INTO games
                 (id,title,description,platform,price_cents,image) VALUES (?,?,?,?,?,?)""", game)
         db.execute("UPDATE games SET active=0 WHERE id=1006 AND title='Iron Circuit'")
+        # Translate existing demo descriptions only when they still match the original Spanish.
+        original_copy = (
+            (1001, "Una aventura de ciencia ficción en una metrópolis iluminada por neones."),
+            (1002, "Explora estaciones espaciales y completa misiones de supervivencia."),
+            (1003, "Aventuras de fantasía en un mundo de ruinas y misterios."),
+            (1004, "Descubre secretos en una colonia remota del sistema solar."),
+            (1005, "Plataformas y exploración en un universo de estilo retro."),
+        )
+        for game, (_, previous) in zip(GAMES, original_copy):
+            db.execute("UPDATE games SET description=? WHERE id=? AND description=?",
+                       (game[2], game[0], previous))
+
 
     if seed_demo_data:
         seed_demo(path)
 
 
 def seed_demo(path: str) -> None:
-    """Idempotente: conserva compras y contraseñas personalizadas; migra el hash demo antiguo."""
+    """Idempotent: preserves orders and custom passwords, and migrates legacy demo hashes."""
     user_ids = {}
     with transaction(path) as db:
         for preferred_id, name, email in DEMO_USERS:
@@ -119,13 +131,13 @@ def seed_demo(path: str) -> None:
             existing = db.execute("SELECT user_id FROM orders WHERE id=?", (order_id,)).fetchone()
             if existing:
                 if existing["user_id"] != user_id:
-                    raise RuntimeError(f"Conflicto con pedido demo {order_id}")
+                    raise RuntimeError(f"Conflicting demo order {order_id}")
                 continue
             rows = []
             for game_id in game_ids:
                 game = db.execute("SELECT id,title,price_cents,active FROM games WHERE id=?", (game_id,)).fetchone()
                 if not game or not game["active"]:
-                    raise RuntimeError(f"Videojuego demo no disponible: {game_id}")
+                    raise RuntimeError(f"Demo game unavailable: {game_id}")
                 rows.append(game)
             total = sum(game["price_cents"] for game in rows)
             db.execute("INSERT INTO orders (id,user_id,total_cents,created_at) VALUES (?,?,?,?)",
