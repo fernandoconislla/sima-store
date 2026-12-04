@@ -138,6 +138,10 @@ public class GameDetailActivity extends AppCompatActivity {
         apiClient.getGameDetail(gameId, new ApiCallback<>() {
             @Override public void onSuccess(GameDetail result) {
                 if (isFinishing() || isDestroyed()) return;
+                if (new CatalogConnectionState(GameDetailActivity.this).isManuallyOffline()) {
+                    loadOfflineDetail();
+                    return;
+                }
                 showingOfflineDetail = false;
                 new CatalogConnectionState(GameDetailActivity.this).setOffline(false);
                 CatalogCacheAsync.saveDetail(getApplicationContext(), result);
