@@ -21,9 +21,9 @@ def test_brand_tokens_and_svgs():
     blue_master = (BASE / "controller-v2.svg").read_text(encoding="utf-8")
     white_master = (BASE / "controller-white-v2.svg").read_text(encoding="utf-8")
     android_icon = (BASE / "icon.svg").read_text(encoding="utf-8")
-    assert set(re.findall(r"#[0-9A-Fa-f]{6}\\b", blue_master)) == {"#2672E8"}
-    assert set(re.findall(r"#[0-9A-Fa-f]{6}\\b", white_master)) == {"#FFFFFF"}
-    assert set(re.findall(r"#[0-9A-Fa-f]{6}\\b", android_icon)) == {"#2672E8", "#10131B"}
+    assert set(re.findall(r"#[0-9A-Fa-f]{6}\b", blue_master)) == {"#2672E8"}
+    assert set(re.findall(r"#[0-9A-Fa-f]{6}\b", white_master)) == {"#FFFFFF"}
+    assert set(re.findall(r"#[0-9A-Fa-f]{6}\b", android_icon)) == {"#2672E8", "#10131B"}
     assert 'fill-rule="evenodd"' in blue_master and 'fill-rule="evenodd"' in android_icon
     drawable = (BASE.parent.parent / "design" / "android" / "res" / "drawable" / "ic_sima_controller.xml").read_text(encoding="utf-8")
     assert 'android:fillType="evenOdd"' in drawable and "#2672E8" in drawable
