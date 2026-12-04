@@ -55,7 +55,7 @@ Newly registered users keep their existing three-field registration response and
 | 5001 | Alice | 1001 | 79.90 | 2026-12-01T15:00:00Z |
 | 5003 | Bob | 1004 | 89.90 | 2026-12-01T17:00:00Z |
 
-Alice's initial library includes `[1001]`; Bob's initial library includes `[1004]`. Each fictional activation key follows the format `SIMA-XXXXXXXX-XXXXXXXX-XXXXXXXX`.
+The default state contains exactly **one order with one game and one license per user**: Alice has order `5001` (game `1001`) and Bob has order `5003` (game `1004`). Reset Lab Data restores this state even if either account bought additional games during a previous training session. Alice's initial library includes `[1001]`; Bob's initial library includes `[1004]`. Each fictional activation key follows the format `SIMA-XXXXXXXX-XXXXXXXX-XXXXXXXX`.
 
 The clean baseline is restored with **Reset Lab Data**. After reset, there are exactly two seeded orders (5001 for Alice, 5003 for Bob), each with one license. No extra migration or import of previous purchases is required for this training workflow. If an existing SQLite file contains conflicting IDs, demo account IDs may differ. Use a new database for the original IDs.
 

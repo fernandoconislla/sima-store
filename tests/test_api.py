@@ -649,8 +649,26 @@ def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
                 "email": "eva@example.com", "password": "Password!123456"
             }).status_code == 401
             alice = login(c)
-            assert [o["id"] for o in c.get("/api/orders", headers=alice).json()] == [5001]
-            assert len(c.get("/api/library", headers=alice).json()) == 1
+            bob = login(c, "bob@sima-store.test")
+            # Reset Lab Data must restore exactly one order containing one game
+            # and one license for each of the two seeded customers.
+            expected = (
+                (alice, 5001, 1001),
+                (bob, 5003, 1004),
+            )
+            for auth, expected_order_id, expected_game_id in expected:
+                orders = c.get("/api/orders", headers=auth).json()
+                licenses = c.get("/api/library", headers=auth).json()
+                assert len(orders) == len(licenses) == 1
+                assert orders[0]["id"] == expected_order_id
+                assert len(orders[0]["items"]) == 1
+                assert orders[0]["items"][0]["game_id"] == expected_game_id
+                assert licenses[0]["game_id"] == expected_game_id
+            with sqlite3.connect(path) as db:
+                assert db.execute(
+                    "SELECT user_id, COUNT(*) FROM orders GROUP BY user_id ORDER BY user_id"
+                ).fetchall() == [(101, 1), (102, 1)]
+                assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 2
             assert c.get("/api/games/1001",headers=alice).json()["purchased"] is True
             assert c.get("/api/games/1002",headers=alice).json()["purchased"] is False
             assert c.get("/api/games/1001").json()["purchased"] is False
@@ -662,4 +680,5 @@ def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
             again = c.post("/api/lab/reset", headers={"X-Lab-Reset-Code": app.state.lab_reset_code})
             assert again.status_code == 200
             assert [o["id"] for o in c.get("/api/orders", headers=login(c)).json()] == [5001]
+            assert [o["id"] for o in c.get("/api/orders", headers=login(c, "bob@sima-store.test")).json()] == [5003]
             assert c.get("/api/games/1001").json()["offers"][0]["available"] == 9
