@@ -1,16 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="180" viewBox="0 0 680 180" role="img" aria-labelledby="title">
-<title id="title">SIMA Store - logotipo horizontal claro</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="180" viewBox="0 0 680 180" role="img" aria-label="SIMA Store — logotipo oficial V2">
+<title>SIMA Store — logotipo sobre fondo claro</title>
 <rect width="680" height="180" rx="18" fill="#FFFFFF"/>
-<g transform="translate(26,15) scale(.62)">
- <rect width="240" height="240" rx="54" fill="#10131B"/>
- <path d="M35 114 C39 90 56 84 78 88 L102 92 Q120 95 138 92 L162 88 C184 84 201 90 205 114 L218 160 C221 176 210 187 195 183 L159 166 C150 162 141 160 132 160 H108 C99 160 90 162 81 166 L45 183 C30 187 19 176 22 160Z" fill="#2672E8"/>
- <path d="M70 118 V152 M53 135 H87" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
- <circle cx="170" cy="118" r="8" fill="#FFFFFF"/><circle cx="187" cy="135" r="8" fill="#FFFFFF"/><circle cx="153" cy="135" r="8" fill="#FFFFFF"/><circle cx="170" cy="152" r="8" fill="#FFFFFF"/>
- <circle cx="106" cy="141" r="8" fill="#10131B"/><circle cx="134" cy="141" r="8" fill="#10131B"/>
- <rect x="111" y="111" width="18" height="6" rx="3" fill="#886AFF"/>
-</g>
-<text x="206" y="103" font-family="Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="1" fill="#10131B">SIMA</text>
-<text x="435" y="103" font-family="Arial, sans-serif" font-size="64" font-weight="700" fill="#2672E8">Store</text>
-<rect x="210" y="119" width="308" height="5" rx="2.5" fill="#886AFF"/>
-<text x="210" y="149" font-family="Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="3" fill="#10131B">JUEGOS DIGITALES</text>
+<g transform="translate(15 5) scale(.67)"><path fill="#2672E8" fill-rule="evenodd" d="M 43,102 C 49,87 64,82 82,85 L 105,91 Q 128,97 151,91 L 174,85 C 192,82 207,87 213,102 L 229,160 C 235,180 219,198 199,189 L 162,173 Q 147,166 134,166 H 122 Q 107,166 92,173 L 55,189 C 35,198 19,180 25,160 Z
+M 75,107 H 88 V 120 H 101 V 133 H 88 V 146 H 75 V 133 H 62 V 120 H 75 Z
+M 185,108 A 7,7 0 1,0 171,108 A 7,7 0 1,0 185,108 Z
+M 201,125 A 7,7 0 1,0 187,125 A 7,7 0 1,0 201,125 Z
+M 185,142 A 7,7 0 1,0 171,142 A 7,7 0 1,0 185,142 Z
+M 169,125 A 7,7 0 1,0 155,125 A 7,7 0 1,0 169,125 Z"/></g>
+<text x="188" y="108" font-family="Arial,sans-serif" font-size="62" font-weight="800" fill="#10131B">SIMA</text>
+<text x="375" y="108" font-family="Arial,sans-serif" font-size="62" font-weight="800" fill="#2672E8">Store</text>
+<text x="190" y="145" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2" fill="#10131B">VIDEOJUEGOS DIGITALES</text>
 </svg>
