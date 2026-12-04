@@ -17,7 +17,7 @@
 
 | ID | Categoría | Escenario | Objetivo de ataque | Estado de diseño |
 |---|---|---|---|---|
-| M1 | Improper Credential Usage | API key de servicio hardcodeada en Android | Extraer la credencial del APK y usarla con un servicio demo | Acordado; servicio todavía no implementado |
+| M1 | Improper Credential Usage | API key de servicio hardcodeada en Android | Extraer la credencial del APK y usarla con un servicio demo | Backend del validador implementado; integración en APK pendiente |
 | M2 | Inadequate Supply Chain Security | jsoup 1.14.3 / CVE-2022-36033 | Identificar dependencia/version vulnerable en APK | Acordado: dependencia solamente, **sin explotación por ahora** |
 | M3 | Insecure Authentication/Authorization | PIN local de 4 dígitos sin limitación de intentos | Automatizar fuerza bruta de 0000–9999 con ADB; obtener PIN por la UI | Acordado |
 | M4 | Insufficient Input/Output Validation | SQL Injection SQLite para revelar hash del PIN | Enumerar esquema y extraer hash; NO recuperar PIN ni romper hash | Objetivo acordado; falta entrada realista |
@@ -36,7 +36,7 @@
 - Defecto: credencial de autenticación de **servicio** incorporada en APK, común a instalaciones.
 - Ataque: decompilar APK, recuperar credencial y demostrar acceso a un endpoint de laboratorio que requiera esa misma credencial.
 - Evidencia: petición autorizada con credencial recuperada, petición 401/403 sin ella. Mantener entidad de servicio separada de credenciales de sesión y claves AES.
-- Dependencia arquitectónica pendiente: **el backend existente todavía no tiene endpoint de servicio de M1**. Diseñar un endpoint mínimo y actualizar Swagger/tests cuando se implemente.
+- **Backend M1 implementado:** `POST /license-validator/api/licenses/validate` con `X-API-Key`, Swagger separado en `/license-validator/api/docs`. La credencial demo `SIMA_LICENSE_VALIDATOR_KEY` es pública intencionalmente; **aún falta integrarla en Android y validar extracción del APK**. El servicio comparte SQLite y contenedor, pero no la identidad JWT del cliente.
 
 ### M2 — Vulnerable Third-Party Dependency
 - Incluir `org.jsoup:jsoup:1.14.3` en el APK principal cuando corresponda; conservar evidencia de versión en build y probar presencia real en DEX/APK.

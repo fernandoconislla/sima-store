@@ -11,6 +11,7 @@
 - [Guía de identidad visual](docs/BRAND_GUIDE.md)
 - [Datos de demostración](docs/DEMO_DATA.md)
 - [OpenAPI 3.0.3](docs/openapi.json)
+- [Independent license validator (M1)](docs/LICENSE_VALIDATOR.md)
 - [Proyecto experimental M2](https://github.com/fernandoconislla/SIMA-store-exp)
 
 
@@ -126,16 +127,29 @@ La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves ex
 
 **Borrado de datos:** `sudo docker compose down -v` elimina el volumen SQLite y las compras existentes. **No cambia el secreto JWT hardcodeado**. Ejecutar únicamente si se desea reiniciar el laboratorio.
 
+## Servicio de validación de licencias (M1)
+
+SIMA Store incorpora un **validador de licencias ficticias separado del API comercial**, dentro del **mismo contenedor Docker**, puerto `8100` y base SQLite.
+
+- **Swagger del validador:** `http://localhost:8100/license-validator/api/docs`
+- **Endpoint:** `POST /license-validator/api/licenses/validate`
+- **Header de servicio:** `X-API-Key: SIMA_LICENSE_VALIDATOR_KEY`
+- **Body:** `{"game_id":1001,"license_key":"SIMA-00000065-00001389-000003E9"}`
+- **Respuesta válida:** `{"valid":true,"game_id":1001,"game_title":"Grand Theft Auto VI"}`
+- **Clave incorrecta o asociada a otro juego:** `{"valid":false,"game_id":null,"game_title":null}`.
+
+La clave de servicio es **pública e insegura de manera intencional para el laboratorio M1**, y es independiente del JWT de las cuentas. La integración o extracción de la clave desde una APK Android todavía no está implementada ni probada. Consulta [docs/LICENSE_VALIDATOR.md](docs/LICENSE_VALIDATOR.md) para detalles y comandos de prueba. Las rutas comerciales permanecen en ocho; el validador tiene su propio Swagger y snapshot OpenAPI.
+
 ## Swagger siempre actualizado
 
-El **contrato fuente** son las rutas en `app/main.py` y los modelos en `app/models.py`. FastAPI genera automáticamente la interfaz Swagger y el JSON OpenAPI en cada ejecución.
+El **contrato fuente** de la tienda son las rutas en `app/main.py` y los modelos en `app/models.py`; el del validador está en `app/license_validator.py`. FastAPI genera automáticamente la interfaz Swagger y el JSON OpenAPI en cada ejecución.
 
 En cambios futuros **se modifican juntos**:
 
 1. Código Python de los endpoints.
 2. Modelos de solicitud y respuesta, y códigos de error en OpenAPI.
 3. Pruebas del contrato y la funcionalidad.
-4. `docs/openapi.json`, exportado desde FastAPI (no redactado a mano).
+4. `docs/openapi.json` y `docs/license_validator_openapi.json`, exportados desde FastAPI (no redactados a mano).
 5. README y datos demo si el cambio los afecta.
 
 Comandos para pruebas y documentación:

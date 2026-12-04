@@ -52,3 +52,10 @@ FastAPI / Python 3.13   :8100
    |- recursos estáticos /brand y /images
    \- SQLite en volumen /data
 ```
+
+
+## License validator (separate Swagger)
+
+The educational license validation service is mounted at `/license-validator` in the **same Docker container**, using the same SQLite database. It has one endpoint, `POST /license-validator/api/licenses/validate`, and a separate Swagger UI at `http://localhost:8100/license-validator/api/docs`. Authentication uses the fixed `X-API-Key` header, not the customer JWT. See `docs/LICENSE_VALIDATOR.md`.
+
+`python -m app.export_openapi` now generates **both** `docs/openapi.json` and `docs/license_validator_openapi.json`. The `--check` mode validates both snapshots. Never add validator operations to the eight main-store business routes.

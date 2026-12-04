@@ -11,6 +11,7 @@ Fecha de consolidación: 3 de diciembre de 2026.
 - Checkout ficticio, historial de compras y biblioteca independiente por usuario.
 - Catálogo público con autenticación opcional: un JWT recibido se valida antes de servir el catálogo o el detalle; sin token el acceso sigue siendo público.
 - Swagger `/api/docs` y OpenAPI `/api/openapi.json` derivados de los modelos FastAPI.
+- Validador de licencias ficticias M1, autenticación independiente `X-API-Key`, endpoint `/license-validator/api/licenses/validate`, Swagger propio `/license-validator/api/docs`; **mismo contenedor** y misma SQLite.
 - Snapshot `docs/openapi.json` y prueba que verifica su sincronización.
 - Guía de marca accesible en `/brand/`, isotipo de mando **V2 monocromático aprobado**, logotipos y mockup Android vectorial.
 - Pruebas automatizadas Python/OpenAPI y Docker Compose real con comprobaciones HTTP (catálogo, Swagger, autenticación, historial, biblioteca y compras); se valida también la persistencia de JWT entre reinicios.
@@ -19,7 +20,7 @@ Fecha de consolidación: 3 de diciembre de 2026.
 
 - APK / pantallas Android Java + XML. Se dispone de identidad, tokens y mockup para implementar el cliente.
 - Pasarela de pagos real (la compra es ficticia, deliberadamente).
-- Proveedor externo de licencias, Swagger del proveedor y vulnerabilidad M1.
+- Integración Android de la credencial del validador y prueba de explotación M1 desde APK (pendiente); el servicio backend y su Swagger ya están disponibles.
 - Escenarios OWASP Mobile Top 10 restantes (la clave JWT hardcodeada constituye una debilidad deliberada ya incluida).
 - Incorporación del experimento M2 al producto SIMA Store.
 - Verificación de la construcción Docker en Kali / instalación en Genymotion.

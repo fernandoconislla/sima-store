@@ -106,6 +106,41 @@ jobs:
 
           print("Docker HTTP smoke tests: OK")
           PY
+      - name: Validate isolated license service over real HTTP
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+
+          BASE = "http://127.0.0.1:8100/license-validator"
+          with urlopen(BASE + "/api/docs", timeout=10) as resp:
+              assert b"Swagger UI" in resp.read()
+          with urlopen(BASE + "/api/openapi.json", timeout=10) as resp:
+              spec = json.load(resp)
+          assert set(spec["paths"]) == {"/api/licenses/validate"}
+          assert spec["components"]["securitySchemes"]["APIKeyHeader"]["name"] == "X-API-Key"
+
+          body = json.dumps({"game_id":1001, "license_key":"SIMA-00000065-00001389-000003E9"}).encode()
+          def validate(headers):
+              req = Request(BASE + "/api/licenses/validate", data=body, method="POST", headers={
+                  "Content-Type": "application/json", **headers
+              })
+              try:
+                  with urlopen(req, timeout=10) as resp:
+                      return resp.status, json.load(resp)
+              except HTTPError as exc:
+                  return exc.code, json.load(exc)
+
+          assert validate({})[0] == 401
+          assert validate({"X-API-Key":"wrong"})[0] == 403
+          code, data = validate({"X-API-Key":"SIMA_LICENSE_VALIDATOR_KEY"})
+          assert code == 200 and data == {
+              "valid": True, "game_id": 1001, "game_title": "Grand Theft Auto VI"
+          }, (code, data)
+          print("Independent validator: Swagger, 401, 403, and demo license validated")
+          PY
       - name: Verify hardcoded JWT signing key survives a container restart
         shell: bash
         run: |
