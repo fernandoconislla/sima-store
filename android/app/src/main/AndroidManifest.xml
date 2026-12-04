@@ -63,6 +63,11 @@
             android:name=".ui.ActivationKeyActivity"
             android:exported="true" />
 
+        <!-- M8.2: intentionally exported, session-only gate; no PIN evidence required. -->
+        <activity
+            android:name=".ui.ProtectedLibraryActivity"
+            android:exported="true" />
+
         <activity
             android:name=".ui.ProfileActivity"
             android:exported="false" />

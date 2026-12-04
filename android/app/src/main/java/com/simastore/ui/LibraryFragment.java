@@ -1,7 +1,5 @@
 package com.simastore.ui;
 
-import android.app.Activity;
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -12,8 +10,6 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -29,7 +25,6 @@ import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
 import com.simastore.data.api.ApiException;
 import com.simastore.data.local.LicenseSync;
-import com.simastore.data.local.PinRepository;
 import com.simastore.data.local.ServerConfigStore;
 import com.simastore.data.local.SessionStore;
 import com.simastore.data.model.LibraryItem;
@@ -58,23 +53,9 @@ public class LibraryFragment extends Fragment {
     private ApiClient apiClient;
     private SessionStore sessionStore;
     private ServerConfigStore serverConfigStore;
-    private PinRepository pinRepository;
-    private LibraryItem pendingKeyItem;
     private boolean hasLocalSnapshot;
     private int activeSearch;
     private int activeLoad;
-
-    private final ActivityResultLauncher<Intent> loginLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
-                    result -> { if (getView() != null) loadLibrary(true); });
-
-    private final ActivityResultLauncher<Intent> pinVerifyLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == Activity.RESULT_OK && pendingKeyItem != null) {
-                    openActivationKey(pendingKeyItem);
-                }
-                pendingKeyItem = null;
-            });
 
     @Nullable
     @Override
@@ -89,7 +70,6 @@ public class LibraryFragment extends Fragment {
         apiClient = new ApiClient(requireContext());
         sessionStore = new SessionStore(requireContext());
         serverConfigStore = new ServerConfigStore(requireContext());
-        pinRepository = new PinRepository(requireContext());
 
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
         rvLibrary = view.findViewById(R.id.rvLibrary);
@@ -130,28 +110,11 @@ public class LibraryFragment extends Fragment {
     }
 
     private void handleViewKeyClick(LibraryItem item) {
-        int userId = sessionStore.getUserId();
-        if (userId <= 0) {
-            loginLauncher.launch(new Intent(requireContext(), LoginActivity.class));
-            return;
-        }
-        if (item.getGameId() <= 0) return; // M4 synthetic result has no real license.
-        pendingKeyItem = item;
-        Intent pinIntent = new Intent(requireContext(), PinActivity.class);
-        pinIntent.putExtra(PinActivity.EXTRA_USER_ID, userId);
-        pinIntent.putExtra(PinActivity.EXTRA_MODE,
-                pinRepository.hasPin(userId) ? PinActivity.MODE_VERIFY : PinActivity.MODE_SETUP);
-        pinVerifyLauncher.launch(pinIntent);
-    }
-
-    private void openActivationKey(LibraryItem item) {
-        Intent intent = new Intent(requireContext(), ActivationKeyActivity.class);
-        intent.putExtra(ActivationKeyActivity.EXTRA_GAME_ID, item.getGameId());
-        intent.putExtra(ActivationKeyActivity.EXTRA_TITLE, item.getTitle());
-        intent.putExtra(ActivationKeyActivity.EXTRA_PLATFORM, item.getPlatform());
-        intent.putExtra(ActivationKeyActivity.EXTRA_IMAGE, item.getImage());
-        intent.putExtra(ActivationKeyActivity.EXTRA_ORDER_ID, item.getOrderId());
-        startActivity(intent);
+        // Only ProtectedLibraryActivity hosts this Fragment in normal navigation.
+        // Its entry point requires session but deliberately skips PIN (M8.2).
+        if (!sessionStore.isLoggedIn() || item.getGameId() <= 0) return;
+        if (!(requireActivity() instanceof ProtectedLibraryActivity)) return;
+        ((ProtectedLibraryActivity) requireActivity()).openPurchasedKey(item);
     }
 
     private void showState(int title, int body, int action, View.OnClickListener click) {
@@ -223,8 +186,8 @@ public class LibraryFragment extends Fragment {
 
         if (!sessionStore.isLoggedIn()) {
             progressBar.setVisibility(View.GONE);
-            showState(R.string.library_guest_title, R.string.library_guest_body, R.string.action_login,
-                    v -> loginLauncher.launch(new Intent(requireContext(), LoginActivity.class)));
+            // No login prompt or guest library inside the protected Activity.
+            requireActivity().finish();
             return;
         }
 
@@ -283,9 +246,9 @@ public class LibraryFragment extends Fragment {
                     hasLocalSnapshot = false;
                     librarySearchContainer.setVisibility(View.GONE);
                     tvLibraryOfflineNotice.setVisibility(View.GONE);
-                    showState(R.string.session_expired, R.string.library_guest_body,
-                            R.string.action_login, v -> loginLauncher.launch(
-                                    new Intent(requireContext(), LoginActivity.class)));
+                    // End the protected session on invalid JWT; do not reveal
+                    // the previous user's local cached library under a new login.
+                    requireActivity().finish();
                 } else if (!hasLocalSnapshot) {
                     // The local read may still be running: it can display the cache later.
                     showNoCacheError(error.getMessage());

@@ -83,7 +83,7 @@ El ejemplo positivo presupone la base demo original. Ante base alterada, usar un
 
 ## M3 — Insecure Authentication/Authorization: fuerza bruta del PIN desde ADB
 
-**Estado: VALIDADO FUNCIONALMENTE EN EMULADOR, con evidencia aportada por el usuario el 4 de diciembre de 2026.** Se encontraron `1234` y se abrió la pantalla de activación. La sesión de prueba ejecutó **35 intentos**, del `1200` al `1234`, no un barrido completo de 10 000. Este tramo acotado sirvió para confirmar técnicamente el ataque, pero **no es el script general correcto para el walkthrough**.
+**Estado histórico del flujo anterior: VALIDADO FUNCIONALMENTE EN EMULADOR, con evidencia aportada por el usuario el 4 de diciembre de 2026.** Se encontraron `1234` y se abrió la pantalla de activación en el flujo ANTERIOR a Protected Library. La sesión de prueba ejecutó **35 intentos**, del `1200` al `1234`, no un barrido completo de 10 000. Este tramo acotado sirvió para confirmar técnicamente el ataque, pero **no es el script general correcto para el walkthrough**.
 
 ### Causa raíz y alcance
 
@@ -92,7 +92,7 @@ El PIN consta de cuatro cifras (10 000 combinaciones posibles). `PinActivity` en
 ### Preparación normal
 
 1. Instalar la app original y abrir sesión demo en el emulador Android.
-2. En **Library → View Key**, configurar un PIN si es la primera vez (modo SETUP); volver a la biblioteca y abrir **View Key** de nuevo (modo VERIFY).
+2. Desde la navegación inferior, pulsar **Library**. Si falta PIN, completar SETUP; salir y volver a pulsar Library para entrar en VERIFY. El botón y campo mantienen los mismos IDs ADB.
 3. En Windows PowerShell, ubicarse en `C:\Users\FERNANDO\AppData\Local\Android\Sdk\platform-tools` y comprobar la conexión con `.\adb.exe devices -l`.
 4. Confirmar el envío del PIN `.\adb.exe shell input text 0000`. No confiar en `keyevent 66` para este formulario: durante la prueba no accionó el botón **Continue**.
 
@@ -151,7 +151,7 @@ for ($i = 0; $i -le 9999; $i++) {
 }
 ```
 
-**Importante:** el script completo se ofrece como procedimiento general; el experimento confirmado por el usuario utilizó un rango acotado. La detección de salida de Activity **no prueba por sí misma** éxito: verificar visualmente que se abrió `ActivationKeyActivity` y la licencia. Un cierre inesperado puede producir una transición semejante.
+**Importante:** el script completo se ofrece como procedimiento general; el experimento confirmado por el usuario utilizó un rango acotado. La detección de salida de Activity **no prueba por sí misma** éxito: verificar visualmente que se abrió `ActivationKeyActivity` y **Protected Library**. Un cierre inesperado puede producir una transición semejante.
 
 ### Evidencia histórica realmente observada
 
@@ -159,6 +159,10 @@ for ($i = 0; $i -le 9999; $i++) {
 - La salida compartida terminó con `Posible PIN encontrado: 1234`.
 - El usuario confirmó que **se abrió la pantalla de activación del juego**. Son **35 intentos** y una verificación positiva del acceso, suficientes para confirmar funcionalmente la fuerza bruta sin límite en ese tramo.
 - Para documentación de rigor adicional: conservar captura/vídeo y hash del APK; probar `0042` (ceros iniciales), aislamiento Alice/Bob, persistencia tras reinicio y un barrido más amplio. **No se afirma haber realizado esos controles.**
+
+### Nuevo criterio de éxito tras el rediseño (pendiente de revalidación)
+
+La fuerza bruta de M3 sigue siendo local (PIN 4 dígitos, SHA-256 en `pin_security`, sin limitación de intentos). El mismo `etPin` y `btnPinSubmit` conservan sus resource IDs. **Cuando el PIN correcto se introduce desde la pestaña Library de MainActivity, PinActivity termina con RESULT_OK y se abre ProtectedLibraryActivity**, no una ficha de licencia. La evidencia observada en el APK anterior (35 intentos, PIN 1234, pantalla de clave) es histórica y **no constituye validación del nuevo flujo**. Volver a ejecutar el script `scripts/m3-bruteforce.ps1` y verificar la pantalla Protected Library y la presencia de compras del usuario.
 
 **Fuente:** `android/app/src/main/java/com/simastore/ui/PinActivity.java`, `android/app/src/main/java/com/simastore/data/local/PinRepository.java` y `PinHasher.java`.
 
@@ -321,17 +325,31 @@ Esto acredita solo el comportamiento histórico de **tres campos**. La actualiza
 
 **Control:** una compilación Android `debug` estándar no es evidencia suficiente del fallo.
 
-## M8.2 — Security Misconfiguration: Activity exportada sin PIN
+## M8.2 — Security Misconfiguration: exported Protected Library without PIN
 
-**Estado:** **PROPUESTA NO APROBADA**.
+**Status:** implemented in Android source; **not dynamically validated** against rebuilt Android APK.
 
-1. Alice debe iniciar sesión y disponer legítimamente de una clave comprada.
-2. Confirmar el flujo normal Biblioteca → verificación PIN → `ActivationKeyActivity`.
-3. Desde ADB, iniciar la Activity exportada directamente, por ejemplo:
-   `adb shell am start -n com.simastore/.ActivationKeyActivity --ei game_id 1001`
-4. Comprobar si la Activity revela la clave sin una verificación reciente del PIN.
+### New legitimate navigation
 
-**Controles:** una Activity exportada no es vulnerable por sí sola. La evidencia exige mostrar operación sensible sin revalidación y sin aprovechar M10. Confirmar nombre del componente y manifest final antes de ejecutar el comando.
+- Bottom navigation **Library** is an action, not a selected tab. Current Store/Orders/Account tab remains selected in the background.
+- Without session: Library starts LoginActivity; after login, launches PinActivity SETUP or VERIFY. LoginActivity suppresses its usual eager PIN setup **only** when launched for Library, to avoid duplicate prompts.
+- With session: Library starts PinActivity directly. `etPin` and `btnPinSubmit` IDs remain unchanged; invalid PIN has unlimited retries (M3).
+- PIN success calls back to MainActivity, which launches fullscreen `ProtectedLibraryActivity`. PIN cancellation leaves the previous tab. The full-screen Activity has no bottom navigation and hosts the existing `LibraryFragment`, retaining the M4 SQLite search and M10 encrypted storage.
+- Within Protected Library, tapping **View key** opens ActivationKeyActivity immediately: no repeat PIN. Copy key and **Validate License** remain unchanged. Back from key returns to Protected Library; back from library returns to the previous tab and requires a fresh PIN to reenter.
+
+### M8.2 attack via ADB
+
+Preconditions: login as Alice or Bob in the normal app, and sync the account's own purchased game licenses at least once. Do not clear app storage or log out. No PIN input is necessary for the attack.
+
+```powershell
+.\adb.exe shell am start -n com.simastore/.ui.ProtectedLibraryActivity
+```
+
+**Expected (not observed yet):** exported ProtectedLibraryActivity checks only `SessionStore.isLoggedIn()`, not the PIN or an authorization token from PinActivity. It loads the current account's owned games. Open any purchased game and see/copy its existing synced activation key without PIN. It cannot change user ID because neither the Activity nor its library content accepts an Intent-supplied user ID. User isolation comes from the logged-in user's account-specific encrypted license file and `GET /api/library` JWT.
+
+**Negative controls:** clear session/log out then repeat ADB start (Activity should finish); switch from Alice to Bob, sync Bob and verify Alice's keys are not shown; try an offline run with a previously synchronized account; navigate normally and cancel PIN (no library); back out and revisit Library (PIN requested again). Confirm **M1** Validate License, **M4** search/UNION SELECT, **M6** seven demo Logcat fields, **M7** profile-only root block, **M8.1** debuggable build, **M9** JWT preferences, and **M10** AES-GCM JSON remain unchanged.
+
+**Security lesson:** exporting a sensitive component creates a bypass of navigation-only PIN controls when the component itself performs no PIN validation. This is intentionally unsafe, for the owned SIMA Store education lab.
 
 ## M9 — Insecure Data Storage: JWT en SharedPreferences
 
@@ -362,13 +380,13 @@ Esto acredita solo el comportamiento histórico de **tres campos**. La actualiza
 |---|---|---|
 | M1 | Android y backend implementados en fuente; explotación no acreditada | APK, extracción real, petición con clave extraída y controles 401/403 |
 | M2 | Experimento separado documentado | Presencia en APK principal y, si se reclama, exploit real |
-| M3 | **Validado funcionalmente en emulador (4-dic-2026): 35 intentos 1200–1234 y pantalla de activación abierta** | Script general 0000–9999 publicado; no se afirma su ejecución completa. Captura/registro de APK y controles adicionales opcionales |
+| M3 | Previously validated on old APK (35 attempts); new Protected Library outcome not tested | Re-run ADB brute force against new APK, confirm Protected Library opens |
 | M4 | Bloqueado por diseño | Entrada SQL local explotable, salida y control |
 | M5 | Diseño acordado | HTTPS + comparación con/sin pinning |
 | M6 | **Nuevo código con 7 campos implementado; validación dinámica pendiente** (prueba anterior de 3 campos se conserva como evidencia histórica) | Captura nueva de los 7 valores y comparación con GET /api/me, control de login fallido |
 | M7 | Diseño acordado | Root/no root/bypass probado |
 | M8.1 | Diseño seleccionado | APK release-like depurable probado |
-| M8.2 | Propuesta no aprobada | Aprobación, manifest y bypass probado |
+| M8.2 | Exported ProtectedLibraryActivity implemented in source; real ADB bypass pending | APK build, ADB launch with no extras, verify key access and Alice/Bob isolation |
 | M9 | Diseño acordado | Preferencias y reproducción válida |
 | M10 | Diseño aprobado | JSON cifrado y descifrado offline |
 

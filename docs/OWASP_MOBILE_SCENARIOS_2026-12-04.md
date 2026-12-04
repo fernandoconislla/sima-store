@@ -103,15 +103,13 @@
 
 **Prueba.** Compilar una variante release-like, examinar manifiesto final/propiedad debuggable y adjuntar depurador usando dispositivo autorizado. Control: release correcto no depurable. **Estado:** Gradle configurado; APK final no inspeccionado.
 
-## M8.2 — Security Misconfiguration: Activity exportada sin PIN
+## M8.2 — Security Misconfiguration: exported Protected Library
 
-**Flujo legítimo.** Biblioteca → Ver clave → PinActivity VERIFY → ActivationKeyActivity, que muestra la clave ficticia comprada del usuario autenticado.
+**Updated flow:** selecting Library from MainActivity triggers login if needed, then PinActivity SETUP/VERIFY and a fullscreen ProtectedLibraryActivity. The existing LibraryFragment is hosted there and no per-game PIN is required. Cancel/back does not select Library tab. MainActivity keeps the last tab selected.
 
-**Defecto específico.** Manifest declara ActivationKeyActivity exportada; PinActivity no exportada. ActivationKeyActivity acepta extra_game_id y comprueba que existe sesión activa, pero **no** exige demostrar que el PIN fue verificado. Busca la licencia del juego dentro de la caché cifrada perteneciente al usuario actual. No expone, por definición, una licencia de otro usuario.
+**Deliberate issue:** AndroidManifest.xml exports `com.simastore.ui.ProtectedLibraryActivity`; it checks `SessionStore` only, **not PIN or authorization issued by PinActivity**. From an authenticated session, `adb shell am start -n com.simastore/.ui.ProtectedLibraryActivity` opens the entire owned library without parameters or Frida. License keys are still resolved only from the current account's AES-GCM vault. No other accounts are accessible without their valid session.
 
-**Prueba externa.** Con Alice autenticada y licencias ya sincronizadas mediante la app, usar:
-    adb shell am start -n com.simastore/.ui.ActivationKeyActivity --ei extra_game_id 1001
-Esperado: abre clave sin pasar por PIN. Control: desde navegación ordinaria exige PIN. La prueba no necesita extraer ni descifrar JSON de M10; la Activity utiliza su propia función de lectura. **Estado:** código y manifest presentes; invocación real ADB pendiente.
+**M3:** four-digit SHA-256 local PIN and unlimited attempts remain; success is now Protected Library, not a game key screen; historical exploit evidence for old APK does not validate the new destination. **M1/M4/M6/M7/M8.1/M9/M10** unchanged. **Status:** implemented in source, not verified on emulator. See [WALKTHROUGH](../WALKTHROUGH.md).
 
 ## M9 — Insecure Data Storage
 

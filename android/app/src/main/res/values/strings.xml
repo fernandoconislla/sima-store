@@ -80,6 +80,7 @@
 
     <!-- Library & Activation Key -->
     <string name="library_title">My library</string>
+    <string name="protected_library_title">Protected Library</string>
     <string name="library_search_hint">Search purchased games</string>
     <string name="library_search_empty">No purchased games match your search.</string>
     <string name="library_offline_notice">Offline — showing your last synced library</string>

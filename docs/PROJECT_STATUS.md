@@ -20,17 +20,26 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 |---|---|
 | M1 credencial de validador hardcodeada | Android + FastAPI + Swagger implementados |
 | M2 jsoup 1.14.3 | Dependencia Gradle declarada; exploit no implementado por decisión |
-| M3 brute force PIN local | PIN/UI/verificador implementados; prueba UI-ADB pendiente |
+| M3 brute force PIN local | Existing PIN/ADB IDs retained; previous exploitation is historical and new Protected Library outcome awaits emulator re-test |
 | M4 SQLi local extracción de hash PIN | **Implementado en fuente**: búsqueda local de biblioteca SQLite con UNION SELECT; prueba ADB/UI pendiente |
 | M5 HTTPS sin certificate pinning | Configuración Android parcialmente preparada; TLS/Burp/comparación pendientes |
 | M6 PII demo en Logcat | Backend: perfil JWT ampliado a siete campos con migración SQLite. Android: modelo, parser, pantalla Mi perfil y siete líneas Log.d SIMA_LOGIN implementados en fuente; nuevos campos PII no se persisten en preferencias; validación dinámica de siete campos pendiente (la evidencia histórica cubre tres). |
 | M7 root detection bypass solo en perfil | RootBeer 0.1.2 + ADB-root signal + single hookable isRooted(Context) implemented; build and emulator/Frida checks pending |
 | M8.1 release-like debuggable | Configurado; inspección APK pendiente |
-| M8.2 Activity exportada sin comprobación de PIN | Implementado en fuente; prueba ADB pendiente |
+| M8.2 Activity exportada sin comprobación de PIN | New full-screen exported ProtectedLibraryActivity checks session only; ADB bypass without parameters implemented; device validation pending |
 | M9 JWT en SharedPreferences sin cifrar | Implementado en fuente; extracción/replay pendiente |
 | M10 frase AES hardcodeada con JSON local AES-GCM | Implementado en fuente y script offline; prueba dispositivo pendiente |
 
 **Sin validación afirmada:** no se ha comprobado compilación Android limpia en este entorno, ni las 11 demostraciones end-to-end en Genymotion. Presencia de código ≠ evidencia de explotación. Backend y documentación técnica deben validarse por sus propias pruebas CI.
+
+## Protected Library — M3/M8.2 navigation
+
+- MainActivity Library bottom-navigation item launches authentication (if needed) and then PinActivity. It is not selected as the active tab; cancellation keeps the previous page.
+- PinActivity keeps 4-digit local storage/verification, unlimited attempts, `etPin`, and `btnPinSubmit`. Success in this new flow launches fullscreen ProtectedLibraryActivity; another entry requires a new PIN.
+- M8.2 deliberately exports ProtectedLibraryActivity. Its direct ADB entry checks existing session but does NOT check PIN evidence or any one-time grant; this is the intended lab flaw.
+- ProtectedLibraryActivity hosts the original LibraryFragment for SQLite M4, synchronization and offline M10; its cards open ActivationKeyActivity without rechecking PIN, preserving M1 and encrypted licenses.
+- Exported Activity and direct license detail remain bound to the session user; no Intent-supplied user override.
+- Full Android build and emulator test of M3, M8.2 and user switching pending.
 
 ## Arquitectura de biblioteca híbrida y M4
 

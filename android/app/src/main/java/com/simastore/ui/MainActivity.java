@@ -34,6 +34,46 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
+    // Library is not a tab/Fragment in the main activity anymore.
+    // Both launchers are lifecycle-registered and keep the previous tab selected.
+    private final ActivityResultLauncher<Intent> libraryLoginLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && sessionStore.isLoggedIn()) {
+                    requestLibraryPin();
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> libraryPinLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && sessionStore.isLoggedIn()) {
+                    startActivity(new Intent(this, ProtectedLibraryActivity.class));
+                }
+            });
+
+    private void requestLibraryPin() {
+        if (!sessionStore.isLoggedIn()) return;
+        int userId = sessionStore.getUserId();
+        com.simastore.data.local.PinRepository pins =
+                new com.simastore.data.local.PinRepository(this);
+        Intent pin = new Intent(this, PinActivity.class);
+        pin.putExtra(PinActivity.EXTRA_USER_ID, userId);
+        pin.putExtra(PinActivity.EXTRA_MODE,
+                pins.hasPin(userId) ? PinActivity.MODE_VERIFY : PinActivity.MODE_SETUP);
+        libraryPinLauncher.launch(pin);
+    }
+
+    private void openProtectedLibrary() {
+        if (!sessionStore.isLoggedIn()) {
+            // This login does not create a PIN behind the scenes. MainActivity
+            // handles setup/verification and then opens ProtectedLibrary.
+            Intent login = new Intent(this, LoginActivity.class);
+            login.putExtra(LoginActivity.EXTRA_SKIP_PIN_SETUP, true);
+            libraryLoginLauncher.launch(login);
+        } else {
+            requestLibraryPin();
+        }
+    }
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,8 +101,8 @@ public class MainActivity extends AppCompatActivity {
                 showFragment(new StoreFragment());
                 return true;
             } else if (itemId == R.id.nav_library) {
-                showFragment(new LibraryFragment());
-                return true;
+                openProtectedLibrary();
+                return false;
             } else if (itemId == R.id.nav_orders) {
                 showFragment(new OrdersFragment());
                 return true;
@@ -80,7 +120,12 @@ public class MainActivity extends AppCompatActivity {
         });
 
         int initialTab = getIntent().getIntExtra(EXTRA_TARGET_TAB, R.id.nav_store);
-        bottomNavigation.setSelectedItemId(initialTab);
+        if (initialTab == R.id.nav_library) {
+            bottomNavigation.setSelectedItemId(R.id.nav_store);
+            openProtectedLibrary();
+        } else {
+            bottomNavigation.setSelectedItemId(initialTab);
+        }
     }
 
     @Override
@@ -88,7 +133,9 @@ public class MainActivity extends AppCompatActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         int targetTab = intent.getIntExtra(EXTRA_TARGET_TAB, -1);
-        if (targetTab != -1) {
+        if (targetTab == R.id.nav_library) {
+            openProtectedLibrary();
+        } else if (targetTab != -1) {
             bottomNavigation.setSelectedItemId(targetTab);
         }
     }
@@ -117,8 +164,6 @@ public class MainActivity extends AppCompatActivity {
         Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
         if (current instanceof StoreFragment) {
             ((StoreFragment) current).reloadFromServerChange();
-        } else if (current instanceof LibraryFragment) {
-            ((LibraryFragment) current).reloadFromServerChange();
         } else if (current instanceof OrdersFragment) {
             ((OrdersFragment) current).reloadFromServerChange();
         } else if (current instanceof AccountFragment) {

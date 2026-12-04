@@ -26,6 +26,7 @@ import com.simastore.data.model.User;
 
 public class LoginActivity extends AppCompatActivity {
     public static final String EXTRA_PREFILL_EMAIL = "extra_prefill_email";
+    public static final String EXTRA_SKIP_PIN_SETUP = "extra_skip_pin_setup";
 
     private TextInputEditText etEmail;
     private TextInputEditText etPassword;
@@ -106,7 +107,8 @@ public class LoginActivity extends AppCompatActivity {
                 // M6: intentional privacy leak of fictional profile data into Logcat.
                 com.simastore.security.M6PrivacyLogger.logProfile(user);
                 LicenseSync.fetch(LoginActivity.this, apiClient, token, user.getId());
-                if (!pinRepository.hasPin(user.getId())) {
+                if (!getIntent().getBooleanExtra(EXTRA_SKIP_PIN_SETUP, false)
+                        && !pinRepository.hasPin(user.getId())) {
                     Intent pinIntent = new Intent(LoginActivity.this, PinActivity.class);
                     pinIntent.putExtra(PinActivity.EXTRA_USER_ID, user.getId());
                     pinIntent.putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_SETUP);
