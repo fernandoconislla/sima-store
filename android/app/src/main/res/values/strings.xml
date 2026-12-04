@@ -20,9 +20,9 @@
     <string name="lab_server_address_format">Server: %1$s</string>
     <string name="lab_server_connecting">Checking server connection…</string>
     <string name="lab_connection_mode_title">Connection Mode</string>
-    <string name="lab_connection_mode_description">Disconnect from the backend to practice using saved games and license keys. Your server address, PIN and local data are kept. Reconnect here to resume online features.</string>
-    <string name="lab_go_offline">Work Offline</string>
-    <string name="lab_reconnect">Reconnect to Server</string>
+    <string name="lab_connection_mode_description">Use saved data without connecting to the server.</string>
+    <string name="lab_go_offline">Go Offline</string>
+    <string name="lab_reconnect">Reconnect</string>
     <string name="lab_server_connection_failed">Could not connect. Verify the server address and backend availability.</string>
 
     <!-- Header & Server Config -->
