@@ -1,4 +1,6 @@
 # SIMA Store — Proyecto principal (MVP V1.3)
+
+> **Implementación con Gemini en Android Studio:** [Especificación técnica Android](docs/ANDROID_GEMINI_IMPLEMENTATION.md) · [Matriz OWASP y pruebas independientes](docs/OWASP_MOBILE_LAB_SPEC.md). Documentos de diseño; aún no implican APK implementado.
 **Estado del repositorio:** backend funcional y guía de diseño; el cliente Android todavía no se ha implementado. Este proyecto es independiente de [SIMA-store-exp](https://github.com/fernandoconislla/SIMA-store-exp), que contiene el experimento M2.
 
 ### Navegación del repositorio
