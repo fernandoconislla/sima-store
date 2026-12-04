@@ -409,6 +409,17 @@ Preconditions: login as Alice or Bob in the normal app, and sync the account's o
 
 **Control:** la vulnerabilidad es **gestión de claves**, no ruptura de AES-GCM. No reutilizar nonces ni usar M8.2 o M4 para obtener los datos.
 
+### Deliberately reused IV (M10)
+
+**Updated Android implementation:** `LicenseCrypto.encrypt()` now uses the 12-byte constant `SIMA-IV-0001`, hardcoded in the APK, instead of `SecureRandom`. It is intentionally reused for every license-file encryption under the APK-derived AES-256 key. **Nonce reuse with AES-GCM compromises its confidentiality and authentication properties; never use this design outside the lab.**
+
+The `iv` field in `licenses_<user_id>.json` holds the Base64-encoded fixed IV. The `algorithm: "AES-256-GCM"` field is **non-secret format metadata** checked by the decryptor; it is not a key, and the actual cipher remains AES/GCM/NoPadding. The `ciphertext` contains the whole user's JSON license array plus the GCM authentication tag, not one IV per license.
+
+**Backward compatibility:** `LicenseCrypto.decrypt()` deliberately continues to read the recorded `iv` from each envelope, so older saved files with a random IV remain decryptable. New files use the constant IV. The separate offline Python decryption lab still works because it reads the IV from each envelope and derives the key from the recoverable APK phrase.
+
+**Verification:** a new Android instrumentation test checks two encryptions reuse the same IV, that the old random-IV format remains readable, and that account AAD still binds the envelope to the user. Run it on the Android emulator; no dynamic confirmation is claimed here.
+
+
 ## Registro de validación
 
 | Caso | Estado verificable al crear esta guía | Evidencia que falta |

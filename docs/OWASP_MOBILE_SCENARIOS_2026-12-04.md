@@ -119,6 +119,8 @@
 
 **Defecto:** administración de clave insegura, no debilidad de AES-GCM. **Prueba:** ingeniería inversa para obtener frase, extracción local autorizada del JSON, descifrado offline con android/labs/m10/decrypt_licenses.py y verificación de al menos una licencia demo. Controles: clave falsa o ciphertext modificado debe fallar por autenticación GCM. Sin explotar M3, M4 o M8.2. **Estado:** fuente Android y script presentes; descifrado en dispositivo real pendiente.
 
+**M10 IV update:** new encryptions deliberately use a hardcoded 12-byte IV `SIMA-IV-0001` repeatedly with the recoverable AES-256-GCM key. Both key management and nonce reuse are intentional vulnerabilities. Old files still decrypt because the reader uses each file's embedded IV. The `algorithm` string is public envelope metadata, not the key. Not yet dynamically validated on emulator.
+
 ## Auditoría de independencia y criterios de aceptación
 
 - M1 y M10: credencial de integración versus clave criptográfica de almacenamiento; valores y objetivos distintos.

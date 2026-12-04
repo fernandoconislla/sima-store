@@ -5,18 +5,19 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
-import java.security.SecureRandom;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** AES-GCM is sound; the deliberately extractable key in LabCryptoKey is not. */
+/** M10 lab: deliberately reused fixed IV AND APK-recoverable AES key. Never use for real data. */
 public final class LicenseCrypto {
     private static final int NONCE_LENGTH = 12;
+    // INTENTIONAL M10 VULNERABILITY: repeated nonce with the same AES-GCM key.
+    // Twelve ASCII bytes, visible when reversing the APK; use is confined to this lab.
+    public static final String HARDCODED_IV = "SIMA-IV-0001";
     private LicenseCrypto() {}
 
     public static JSONObject encrypt(int userId, String plaintext) throws GeneralSecurityException, JSONException {
-        byte[] iv = new byte[NONCE_LENGTH];
-        new SecureRandom().nextBytes(iv);
+        byte[] iv = HARDCODED_IV.getBytes(StandardCharsets.UTF_8);
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.ENCRYPT_MODE, LabCryptoKey.aes256Key(), new GCMParameterSpec(128, iv));
         cipher.updateAAD(Integer.toString(userId).getBytes(StandardCharsets.UTF_8));
