@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from collections.abc import Iterator
 from .demo_data import (DEMO_ORDERS, DEMO_PASSWORD, DEMO_PROFILES, DEMO_USERS,
-                        GAMES, LEGACY_EXTRA_DEMO_ORDERS)
+                        GAMES, GAME_OFFERS, LEGACY_EXTRA_DEMO_ORDERS)
 from .security import hash_password, check_password
 
 SCHEMA = """
@@ -31,6 +31,13 @@ CREATE TABLE IF NOT EXISTS games (
     image TEXT NOT NULL,
     active INTEGER NOT NULL DEFAULT 1
 );
+CREATE TABLE IF NOT EXISTS game_offers (
+    game_id INTEGER NOT NULL REFERENCES games(id),
+    platform TEXT NOT NULL,
+    price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
+    stock_total INTEGER NOT NULL CHECK (stock_total >= 0),
+    PRIMARY KEY (game_id, platform)
+);
 CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id),
@@ -41,10 +48,10 @@ CREATE TABLE IF NOT EXISTS order_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL REFERENCES orders(id),
     game_id INTEGER NOT NULL REFERENCES games(id),
+    platform TEXT NOT NULL DEFAULT 'PS5',
     title TEXT NOT NULL,
     price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
-    license_key TEXT NOT NULL UNIQUE,
-    UNIQUE (order_id, game_id)
+    license_key TEXT NOT NULL UNIQUE
 );
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_items_game ON order_items(game_id);
@@ -80,6 +87,7 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
         if path != ":memory:":
             conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
+        conn.execute("BEGIN IMMEDIATE")
         # SQLite CREATE TABLE IF NOT EXISTS does not add columns to old volumes.
         # Add only missing nullable columns, leaving pre-existing rows intact.
         existing_columns = {
@@ -88,6 +96,35 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
         for column in ("phone", "billing_address", "date_of_birth", "last_login_ip"):
             if column not in existing_columns:
                 conn.execute(f"ALTER TABLE users ADD COLUMN {column} TEXT")
+        # SQLite cannot DROP a UNIQUE table constraint. Rebuild only old
+        # order_items tables, preserving IDs and issued license keys.
+        items_sql = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='order_items'"
+        ).fetchone()["sql"]
+        item_columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(order_items)")
+        }
+        if "platform" not in item_columns or "UNIQUE (order_id, game_id)" in items_sql:
+            old_has_platform = "platform" in item_columns
+            conn.execute("ALTER TABLE order_items RENAME TO order_items_legacy")
+            conn.execute("""CREATE TABLE order_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_id INTEGER NOT NULL REFERENCES orders(id),
+                game_id INTEGER NOT NULL REFERENCES games(id),
+                platform TEXT NOT NULL DEFAULT 'PS5',
+                title TEXT NOT NULL,
+                price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
+                license_key TEXT NOT NULL UNIQUE
+            )""")
+            source_platform = "platform" if old_has_platform else "'PS5'"
+            conn.execute(
+                "INSERT INTO order_items "
+                "(id,order_id,game_id,platform,title,price_cents,license_key) "
+                f"SELECT id,order_id,game_id,{source_platform},title,price_cents,"
+                "license_key FROM order_items_legacy"
+            )
+            conn.execute("DROP TABLE order_items_legacy")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_items_game ON order_items(game_id)")
         conn.commit()
     finally:
         conn.close()
@@ -96,6 +133,9 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
         for game in GAMES:
             db.execute("""INSERT OR IGNORE INTO games
                 (id,title,description,platform,price_cents,image) VALUES (?,?,?,?,?,?)""", game)
+        for offer in GAME_OFFERS:
+            db.execute("""INSERT OR IGNORE INTO game_offers
+                (game_id,platform,price_cents,stock_total) VALUES (?,?,?,?)""", offer)
         db.execute("UPDATE games SET active=0 WHERE id=1006 AND title='Iron Circuit'")
         # Replace only known legacy demo titles; retain IDs and prices.
         legacy_games = (

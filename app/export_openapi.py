@@ -15,7 +15,7 @@ def main():
     output = Path("docs/openapi.json")
     rendered = json.dumps(create_app().openapi(), ensure_ascii=False, indent=2) + "\n"
     if args.check:
-        if not output.is_file() or output.read_text(encoding="utf-8") != rendered:
+        if not output.is_file() or json.loads(output.read_text(encoding="utf-8")) != json.loads(rendered):
             raise SystemExit(f"Outdated OpenAPI: run python -m app.export_openapi ({output})")
         print(f"Swagger/OpenAPI synchronized: {output}")
     else:

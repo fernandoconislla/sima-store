@@ -1,6 +1,6 @@
 """Shared models for FastAPI validation and Swagger/OpenAPI."""
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from email_validator import validate_email, EmailNotValidError
 
 
@@ -60,15 +60,24 @@ class Game(StrictModel):
     image: str
 
 
+class GameOffer(StrictModel):
+    platform: str
+    price: float
+    currency: Literal["USD"] = "USD"
+    available: int
+
+
 class GameDetail(Game):
     description: str
     platform: str
+    offers: list[GameOffer]
 
 
 class OrderItem(StrictModel):
     game_id: int
     title: str
     price: float
+    platform: str
 
 
 class Order(StrictModel):
@@ -89,17 +98,28 @@ class LibraryItem(StrictModel):
     purchased_at: str
 
 
-class CreateOrderRequest(StrictModel):
-    game_ids: list[int] = Field(min_length=1, max_length=20, examples=[[1005]])
+class PurchaseLine(StrictModel):
+    game_id: int = Field(gt=0)
+    platform: Literal["PS5", "Xbox Series X|S", "PC"] = "PS5"
+    quantity: int = Field(ge=1, le=20)
 
-    @field_validator("game_ids")
-    @classmethod
-    def unique_positive_ids(cls, ids: list[int]) -> list[int]:
-        if any(isinstance(gid, bool) or gid <= 0 for gid in ids):
-            raise ValueError("Game IDs must be positive integers")
-        if len(ids) != len(set(ids)):
-            raise ValueError("Do not include the same game more than once in an order")
-        return ids
+
+class CreateOrderRequest(StrictModel):
+    # Legacy Android contract: repeated IDs buy repeated PS5 licenses.
+    game_ids: list[int] | None = Field(default=None, min_length=1, max_length=20, examples=[[1005]])
+    # Reseller contract: quantity and platform for each line item.
+    items: list[PurchaseLine] | None = Field(default=None, min_length=1, max_length=20)
+
+    @model_validator(mode="after")
+    def validate_cart(self):
+        if (self.game_ids is None) == (self.items is None):
+            raise ValueError("Supply exactly one of game_ids or items")
+        if self.game_ids is not None:
+            if any(isinstance(gid, bool) or gid <= 0 for gid in self.game_ids):
+                raise ValueError("Game IDs must be positive integers")
+        elif sum(line.quantity for line in self.items) > 20:
+            raise ValueError("Maximum 20 licenses per order")
+        return self
 
 
 class Error(StrictModel):

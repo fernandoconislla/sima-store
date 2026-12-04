@@ -48,6 +48,8 @@ def test_openapi_exactly_nine_operations(client):
     assert info["paths"]["/api/orders"]["post"]["security"]
     assert any(p["name"] == "q" for p in info["paths"]["/api/games"]["get"]["parameters"])
     assert client.get("/api/docs").status_code == 200
+    assert "PurchaseLine" in info["components"]["schemas"]
+    assert "GameOffer" in info["components"]["schemas"]
 
 
 def test_registration_auth_catalog_and_checkout(client):
@@ -69,6 +71,7 @@ def test_registration_auth_catalog_and_checkout(client):
     assert client.get("/api/games?q=%25").json() == []
     assert client.get("/api/games/99999").status_code == 404
     assert client.get("/api/games/1001").json()["platform"] == "PS5"
+    assert client.get("/api/games/1001").json()["offers"][0]["available"] == 10
     assert client.get("/images/gta-vi.svg").status_code == 200
     assert client.post("/api/orders",json={"game_ids":[1001],"total":0.01},headers=auth).status_code == 400
     order = client.post("/api/orders",json={"game_ids":[1001,1002]},headers=auth)
@@ -82,7 +85,11 @@ def test_registration_auth_catalog_and_checkout(client):
     library=client.get("/api/library",headers=auth).json()
     assert len(library) == 2
     assert re.fullmatch(r"SIMA-[A-F0-9]{8}-[A-F0-9]{8}-[A-F0-9]{8}",library[0]["license_key"])
-    assert client.post("/api/orders",json={"game_ids":[1001]},headers=auth).status_code == 409
+    repeat = client.post("/api/orders",json={"game_ids":[1001]},headers=auth)
+    assert repeat.status_code == 201
+    assert repeat.json()["items"][0]["game_id"] == 1001
+    assert repeat.json()["items"][0]["platform"] == "PS5"
+    assert len({x["license_key"] for x in client.get("/api/library",headers=auth).json()}) == 3
     assert client.post("/api/orders",json={"game_ids":[1001,1002]},headers={"Authorization":"Bearer invalid"}).status_code == 401
     assert client.post("/api/auth/register",json={"name":"Bob","email":"bob@example.com","password":"Password!123456"}).status_code == 201
     other=login(client,"bob@example.com","Password!123456")
@@ -173,6 +180,70 @@ def test_legacy_extra_demo_orders_are_removed_without_touching_custom_purchases(
             bob_orders = c.get("/api/orders", headers=login(c, "bob@sima-store.test")).json()
             assert [o["id"] for o in alice_orders] == [6001, 5001]
             assert [o["id"] for o in bob_orders] == [5003]
+
+
+def test_reseller_bulk_checkout_platform_inventory_and_atomicity():
+    from app.license_validator import LAB_LICENSE_SERVICE_API_KEY
+    with TemporaryDirectory() as directory:
+        path = str(Path(directory) / "sima.sqlite")
+        with TestClient(create_app(db_path=path, jwt_secret=SECRET, seed_demo_data=True)) as c:
+            alice = login(c)
+            offers = {x["platform"]: x for x in c.get("/api/games/1001").json()["offers"]}
+            assert offers["PS5"]["available"] == 9
+            assert offers["Xbox Series X|S"]["available"] == 10
+            assert "PC" not in offers
+
+            body = {"items": [
+                {"game_id": 1001, "platform": "PS5", "quantity": 3},
+                {"game_id": 1001, "platform": "Xbox Series X|S", "quantity": 2},
+            ]}
+            order = c.post("/api/orders", headers=alice, json=body)
+            assert order.status_code == 201, order.text
+            assert order.json()["total"] == 399.5
+            assert len(order.json()["items"]) == 5
+            assert [i["platform"] for i in order.json()["items"]] == ["PS5"]*3+["Xbox Series X|S"]*2
+            owned = [x for x in c.get("/api/library",headers=alice).json() if x["order_id"] == order.json()["id"]]
+            assert len(owned) == 5
+            assert len({x["license_key"] for x in owned}) == 5
+            for lic in owned:
+                validated = c.post("/license-validator/api/licenses/validate",
+                                   headers={"X-API-Key": LAB_LICENSE_SERVICE_API_KEY},
+                                   json={"game_id": 1001, "license_key": lic["license_key"]})
+                assert validated.status_code == 200 and validated.json()["valid"] is True
+
+            updated = {x["platform"]: x for x in c.get("/api/games/1001").json()["offers"]}
+            assert updated["PS5"]["available"] == 6
+            assert updated["Xbox Series X|S"]["available"] == 8
+            before_orders = len(c.get("/api/orders",headers=alice).json())
+            rejected = c.post("/api/orders",headers=alice,json={"items":[
+                {"game_id":1001,"platform":"PS5","quantity":7},
+                {"game_id":1001,"platform":"Xbox Series X|S","quantity":1},
+            ]})
+            assert rejected.status_code == 409
+            assert rejected.json()["error"] == "INSUFFICIENT_LICENSE_STOCK"
+            assert len(c.get("/api/orders",headers=alice).json()) == before_orders
+            assert {x["platform"]: x["available"] for x in c.get("/api/games/1001").json()["offers"]} == {
+                x["platform"]: x["available"] for x in updated.values()
+            }
+            assert c.post("/api/orders",headers=alice,json={"items":[
+                {"game_id":1001,"platform":"PC","quantity":1}
+            ]}).status_code == 404
+            assert c.post("/api/orders",headers=alice,json={"items":[
+                {"game_id":1001,"platform":"PS5","quantity":21}
+            ]}).status_code == 422
+            assert c.post("/api/orders",headers=alice,json={
+                "game_ids":[1001], "items":[{"game_id":1001,"quantity":1}]
+            }).status_code == 422
+
+            repeated = c.post("/api/orders", headers=alice, json={"game_ids":[1001,1001,1001]})
+            assert repeated.status_code == 201
+            assert len(repeated.json()["items"]) == 3
+            assert all(x["platform"] == "PS5" for x in repeated.json()["items"])
+            assert c.get("/api/games/1001").json()["offers"][0]["available"] == 3
+            assert c.post("/api/orders",headers=alice,json={"game_ids":[1001]*4}).status_code == 409
+        with TestClient(create_app(db_path=path,jwt_secret=SECRET,seed_demo_data=True)) as c:
+            assert c.get("/api/games/1001").json()["offers"][0]["available"] == 3
+            assert len([x for x in c.get("/api/library",headers=login(c)).json() if x["game_id"]==1001]) == 7
 
 
 def test_scrypt_roundtrip_compatible_format():
@@ -368,9 +439,9 @@ def test_alice_swagger_examples_match_fresh_seeded_responses():
             assert response("/api/orders") == ALICE_ORDERS_EXAMPLE == c.get("/api/orders", headers=auth).json()
             assert response("/api/library") == ALICE_LIBRARY_EXAMPLE == c.get("/api/library", headers=auth).json()
 
-            assert request("/api/orders") == ALICE_NEW_ORDER_EXAMPLE == {"game_ids": [1005]}
-            assert all(gid not in [item["game_id"] for item in ALICE_LIBRARY_EXAMPLE]
-                       for gid in ALICE_NEW_ORDER_EXAMPLE["game_ids"])
+            assert request("/api/orders") == ALICE_NEW_ORDER_EXAMPLE == {
+                "items": [{"game_id": 1001, "platform": "PS5", "quantity": 3}]
+            }
             validator = "/license-validator/api/licenses/validate"
             assert request(validator) == ALICE_LICENSE_REQUEST_EXAMPLE
             assert response(validator, method="post") == ALICE_LICENSE_RESULT_EXAMPLE
@@ -381,7 +452,8 @@ def test_alice_swagger_examples_match_fresh_seeded_responses():
             # The seeded records must stay valid and a sample checkout must work.
             purchase = c.post("/api/orders", headers=auth, json=ALICE_NEW_ORDER_EXAMPLE)
             assert purchase.status_code == 201
-            assert purchase.json()["items"][0]["game_id"] == 1005
+            assert [item["game_id"] for item in purchase.json()["items"]] == [1001] * 3
+            assert len({x["license_key"] for x in c.get("/api/library",headers=auth).json()}) == 4
 
 
 def test_m6_profile_owner_isolation_and_exact_seven_fields():

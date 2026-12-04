@@ -141,6 +141,7 @@ La frase M10 procede del diseño del cliente Android y se documenta como paráme
 
 - **2 pedidos iniciales:** `5001` de Alice y `5003` de Bob, cada uno con un solo videojuego.
 - **Bibliotecas iniciales:** un videojuego y una licencia ficticia por usuario.
+- **Reseller multiplataforma:** el catálogo ofrece combinaciones de juego y plataforma con stock independiente. El backend permite repetir compras del mismo juego y entregar una clave única por unidad.
 
 Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los pedidos.
 
@@ -162,6 +163,20 @@ SIMA Store incorpora un **validador de licencias ficticias separado del API come
 - **Clave incorrecta o asociada a otro juego:** `{"valid":false,"game_id":null,"game_title":null}`.
 
 La clave de servicio es **pública e insegura de manera intencional para el laboratorio M1**, y es independiente del JWT de las cuentas. La integración o extracción de la clave desde una APK Android todavía no está implementada ni probada. Consulta [docs/LICENSE_VALIDATOR.md](docs/LICENSE_VALIDATOR.md) para detalles y comandos de prueba. **Los nueve endpoints aparecen en el mismo Swagger**; las ocho rutas comerciales conservan su comportamiento. Los antiguos enlaces al Swagger/OpenAPI del validador redirigen al contrato unificado.
+
+### Compras de varias licencias (reseller)
+
+El endpoint `POST /api/orders` admite los `game_ids` originales del cliente Android (cada repetición es una licencia PS5 independiente) y el nuevo formato con líneas, plataforma y cantidad:
+
+```json
+{
+  "items": [
+    {"game_id": 1001, "platform": "PS5", "quantity": 3}
+  ]
+}
+```
+
+La respuesta registra **una orden, tres unidades y tres claves diferentes** en `GET /api/library`. El stock disponible por plataforma aparece en `GET /api/games/{id}` dentro de `offers`. Cada oferta dispone inicialmente de diez licencias ficticias; las ventas preinstaladas consumen una unidad. La API comprueba el stock en una transacción SQLite y responde `409 INSUFFICIENT_LICENSE_STOCK` sin compras parciales si no alcanza. `404 PLATFORM_NOT_AVAILABLE` indica una combinación inexistente. Las compras previas y sus claves se conservan al migrar SQLite.
 
 ### M6 — Datos personales ficticios de /api/me
 

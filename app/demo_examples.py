@@ -3,7 +3,7 @@
 Examples describe a fresh demo installation. Responses may change after
 additional orders are placed or records are customized; no live data is leaked.
 """
-from .demo_data import DEMO_ORDERS, DEMO_PASSWORD, DEMO_PROFILES, DEMO_USERS, GAMES
+from .demo_data import DEMO_ORDERS, DEMO_PASSWORD, DEMO_PROFILES, DEMO_USERS, GAMES, GAME_OFFERS
 
 ALICE_ID, ALICE_NAME, ALICE_EMAIL = DEMO_USERS[0]
 ALICE_LOGIN_EXAMPLE = {"email": ALICE_EMAIL, "password": DEMO_PASSWORD}
@@ -23,6 +23,11 @@ ALICE_GAME_DETAIL_EXAMPLE = {
     **_CATALOG[1001],
     "description": next(row[2] for row in GAMES if row[0] == 1001),
     "platform": next(row[3] for row in GAMES if row[0] == 1001),
+    "offers": [
+        {"platform": platform, "price": price / 100, "currency": "USD",
+         "available": stock - (1 if platform == "PS5" else 0)}
+        for gid, platform, price, stock in GAME_OFFERS if gid == 1001
+    ],
 }
 
 _alice_seed_orders = [
@@ -40,6 +45,7 @@ ALICE_ORDERS_EXAMPLE = [
                 "game_id": game_id,
                 "title": _CATALOG[game_id]["title"],
                 "price": _CATALOG[game_id]["price"],
+                "platform": "PS5",
             }
             for game_id in game_ids
         ],
@@ -59,9 +65,10 @@ ALICE_LIBRARY_EXAMPLE = [
     for order_id, game_ids, placed_at in reversed(_alice_seed_orders)
     for game_id in game_ids
 ]
-# Choose a real listed title that Alice does not yet own in a fresh demo.
-_owned = {game_id for _, game_ids, _ in _alice_seed_orders for game_id in game_ids}
-ALICE_NEW_ORDER_EXAMPLE = {"game_ids": [next(game_id for game_id in reversed(_CATALOG) if game_id not in _owned)]}
+# Legacy clients can still send game_ids; new buyers can use items + quantity.
+ALICE_NEW_ORDER_EXAMPLE = {
+    "items": [{"game_id": 1001, "platform": "PS5", "quantity": 3}]
+}
 ALICE_LICENSE_REQUEST_EXAMPLE = {
     "game_id": ALICE_LIBRARY_EXAMPLE[-1]["game_id"],
     "license_key": ALICE_LIBRARY_EXAMPLE[-1]["license_key"],

@@ -47,11 +47,12 @@ def card(row: sqlite3.Row) -> dict:
 
 def read_order(db: sqlite3.Connection, order_id: int) -> dict:
     order = db.execute("SELECT id,total_cents,created_at FROM orders WHERE id=?", (order_id,)).fetchone()
-    rows = db.execute("SELECT game_id,title,price_cents FROM order_items WHERE order_id=? ORDER BY id",
+    rows = db.execute("SELECT game_id,title,price_cents,platform FROM order_items WHERE order_id=? ORDER BY id",
                       (order_id,)).fetchall()
     return dict(id=order["id"], total=order["total_cents"]/100, currency="USD",
                 created_at=order["created_at"],
-                items=[dict(game_id=x["game_id"],title=x["title"],price=x["price_cents"]/100) for x in rows])
+                items=[dict(game_id=x["game_id"],title=x["title"],price=x["price_cents"]/100,
+                            platform=x["platform"]) for x in rows])
 
 
 def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
@@ -193,34 +194,75 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
             row = db.execute("SELECT * FROM games WHERE id=? AND active=1",(id,)).fetchone()
         if not row:
             fail(404, "GAME_NOT_FOUND", "Game not found")
-        return {**card(row), "description": row["description"], "platform": row["platform"]}
+            offers = db.execute("""
+                SELECT ofr.platform,ofr.price_cents,ofr.stock_total-COUNT(oi.id) AS available
+                FROM game_offers ofr
+                LEFT JOIN order_items oi ON oi.game_id=ofr.game_id
+                                        AND oi.platform=ofr.platform
+                WHERE ofr.game_id=?
+                GROUP BY ofr.game_id,ofr.platform
+                ORDER BY CASE WHEN ofr.platform='PS5' THEN 0
+                              WHEN ofr.platform='Xbox Series X|S' THEN 1 ELSE 2 END
+            """, (id,)).fetchall()
+        return {**card(row), "description": row["description"], "platform": row["platform"],
+                "offers": [dict(platform=x["platform"], price=x["price_cents"]/100,
+                                currency="USD", available=max(0,x["available"])) for x in offers]}
 
     @app.post("/api/orders", response_model=Order, status_code=201,
               tags=["Orders"], summary="Place demo order",
-              description="Prices come from the database. Orders issue fictional activation keys; duplicate purchases by the same user are rejected. In the initial demo, Alice already owns 1001; buy 1005 to try a new order.",
+              description="Reseller checkout: repeat game_ids to purchase multiple PS5 keys (legacy clients), or use items with game_id, platform and quantity to purchase up to 20 licenses. Every unit has a unique activation key. Stock is checked atomically for each game/platform; previously purchased titles can be bought again.",
               responses=ERRORS,
               openapi_extra={"requestBody": {"content": {"application/json": {
                   "example": ALICE_NEW_ORDER_EXAMPLE}}}})
     def create_order(data: CreateOrderRequest, user: Annotated[sqlite3.Row, Depends(get_user)]):
         user_id = user["id"]
+        if data.game_ids is not None:
+            lines = [(gid, "PS5", 1) for gid in data.game_ids]
+        else:
+            lines = [(line.game_id, line.platform, line.quantity) for line in data.items]
+        demand = {}
+        for game_id, platform, quantity in lines:
+            key = (game_id, platform)
+            demand[key] = demand.get(key, 0) + quantity
         with transaction(db_file) as db:
-            games = []
-            for game_id in data.game_ids:
-                g = db.execute("SELECT * FROM games WHERE id=? AND active=1", (game_id,)).fetchone()
-                if not g:
+            offers = {}
+            for (game_id, platform), quantity in demand.items():
+                game = db.execute(
+                    "SELECT id,title,active FROM games WHERE id=?", (game_id,)
+                ).fetchone()
+                if not game or not game["active"]:
                     fail(404, "GAME_NOT_FOUND", f"Game not found: {game_id}")
-                owns = db.execute("""SELECT 1 FROM order_items oi JOIN orders o ON o.id=oi.order_id
-                    WHERE o.user_id=? AND oi.game_id=? LIMIT 1""", (user_id,game_id)).fetchone()
-                if owns:
-                    fail(409,"GAME_ALREADY_OWNED",f"You already own game {game_id}")
-                games.append(g)
-            total = sum(g["price_cents"] for g in games)
-            cursor = db.execute("INSERT INTO orders (user_id,total_cents,created_at) VALUES (?,?,?)",
-                                (user_id,total,datetime.now(timezone.utc).isoformat().replace("+00:00","Z")))
+                offer = db.execute(
+                    "SELECT price_cents,stock_total FROM game_offers "
+                    "WHERE game_id=? AND platform=?", (game_id, platform)
+                ).fetchone()
+                if not offer:
+                    fail(404, "PLATFORM_NOT_AVAILABLE",
+                         f"Game {game_id} is not offered for {platform}")
+                issued = db.execute(
+                    "SELECT COUNT(*) FROM order_items WHERE game_id=? AND platform=?",
+                    (game_id, platform)
+                ).fetchone()[0]
+                if issued + quantity > offer["stock_total"]:
+                    fail(409, "INSUFFICIENT_LICENSE_STOCK",
+                         f"Only {max(0,offer['stock_total']-issued)} licenses left "
+                         f"for game {game_id} on {platform}")
+                offers[(game_id, platform)] = (game["title"], offer["price_cents"])
+            total = sum(offers[key][1] * quantity for key, quantity in demand.items())
+            cursor = db.execute(
+                "INSERT INTO orders (user_id,total_cents,created_at) VALUES (?,?,?)",
+                (user_id,total,datetime.now(timezone.utc).isoformat().replace("+00:00","Z"))
+            )
             order_id = cursor.lastrowid
-            for g in games:
-                db.execute("INSERT INTO order_items (order_id,game_id,title,price_cents,license_key) VALUES (?,?,?,?,?)",
-                           (order_id,g["id"],g["title"],g["price_cents"],make_license_key()))
+            for game_id, platform, quantity in lines:
+                title, price = offers[(game_id,platform)]
+                for _ in range(quantity):
+                    db.execute(
+                        "INSERT INTO order_items "
+                        "(order_id,game_id,platform,title,price_cents,license_key) "
+                        "VALUES (?,?,?,?,?,?)",
+                        (order_id,game_id,platform,title,price,make_license_key())
+                    )
             result = read_order(db, order_id)
         return result
 
@@ -236,12 +278,12 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     @app.get("/api/library", response_model=list[LibraryItem], tags=["Library"],
              summary="Owned games and activation keys", responses={401: ERRORS[401]},
-             description="Returns only the demo activation keys owned by the authenticated user. The example shows Alice's one seeded license.",
+             description="Returns one entry per issued activation key, including duplicate game IDs purchased in separate quantities and their actual platforms.",
              openapi_extra={"responses": {"200": {"content": {"application/json": {
                  "example": ALICE_LIBRARY_EXAMPLE}}}}})
     def library(user: Annotated[sqlite3.Row, Depends(get_user)]):
         with closing(connect(db_file)) as db:
-            rows = db.execute("""SELECT oi.game_id,oi.title,g.platform,g.image,oi.license_key,
+            rows = db.execute("""SELECT oi.game_id,oi.title,oi.platform,g.image,oi.license_key,
                 o.id AS order_id,o.created_at AS purchased_at FROM order_items oi
                 JOIN orders o ON o.id=oi.order_id JOIN games g ON g.id=oi.game_id
                 WHERE o.user_id=? ORDER BY o.id DESC,oi.id""",(user["id"],)).fetchall()

@@ -28,6 +28,23 @@ GAMES = (
     (1005, "EA SPORTS FC 27", "Take the pitch with world-class football clubs, players and competitive game modes.", "PS5", 2990, "/images/ea-sports-fc-27.svg"),
 )
 
+# Inventory capacities are fictional units per platform, not pre-activated keys.
+# Stock available is capacity minus the number of issued licenses in SQLite.
+GAME_OFFERS = (
+    (1001, "PS5", 7990, 10),
+    (1001, "Xbox Series X|S", 7990, 10),
+    (1002, "PS5", 4990, 10),
+    (1002, "Xbox Series X|S", 4990, 10),
+    (1002, "PC", 4990, 10),
+    (1003, "PS5", 5990, 10),
+    (1003, "Xbox Series X|S", 5990, 10),
+    (1003, "PC", 5990, 10),
+    (1004, "PS5", 8990, 10),
+    (1005, "PS5", 2990, 10),
+    (1005, "Xbox Series X|S", 2990, 10),
+    (1005, "PC", 2990, 10),
+)
+
 # One initial purchase and one owned game per demo account.
 DEMO_ORDERS = (
     (5001, "alice@sima-store.test", (1001,), "2026-12-01T15:00:00.000Z"),

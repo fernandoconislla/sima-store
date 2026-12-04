@@ -347,7 +347,21 @@
                   "currency": "USD",
                   "image": "/images/gta-vi.svg",
                   "description": "Explore Vice City and the state of Leonida in Rockstar's open-world crime adventure.",
-                  "platform": "PS5"
+                  "platform": "PS5",
+                  "offers": [
+                    {
+                      "platform": "PS5",
+                      "price": 79.9,
+                      "currency": "USD",
+                      "available": 9
+                    },
+                    {
+                      "platform": "Xbox Series X|S",
+                      "price": 79.9,
+                      "currency": "USD",
+                      "available": 10
+                    }
+                  ]
                 }
               }
             }
@@ -362,16 +376,6 @@
             },
             "description": "Bad Request"
           },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
           "401": {
             "content": {
               "application/json": {
@@ -381,6 +385,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
           },
           "422": {
             "description": "Validation Error",
@@ -425,7 +439,8 @@
                       {
                         "game_id": 1001,
                         "title": "Grand Theft Auto VI",
-                        "price": 79.9
+                        "price": 79.9,
+                        "platform": "PS5"
                       }
                     ]
                   }
@@ -455,7 +470,7 @@
           "Orders"
         ],
         "summary": "Place demo order",
-        "description": "Prices come from the database. Orders issue fictional activation keys; duplicate purchases by the same user are rejected. In the initial demo, Alice already owns 1001; buy 1005 to try a new order.",
+        "description": "Reseller checkout: repeat game_ids to purchase multiple PS5 keys (legacy clients), or use items with game_id, platform and quantity to purchase up to 20 licenses. Every unit has a unique activation key. Stock is checked atomically for each game/platform; previously purchased titles can be bought again.",
         "operationId": "create_order_api_orders_post",
         "requestBody": {
           "content": {
@@ -464,8 +479,12 @@
                 "$ref": "#/components/schemas/CreateOrderRequest"
               },
               "example": {
-                "game_ids": [
-                  1005
+                "items": [
+                  {
+                    "game_id": 1001,
+                    "platform": "PS5",
+                    "quantity": 3
+                  }
                 ]
               }
             }
@@ -547,7 +566,7 @@
           "Library"
         ],
         "summary": "Owned games and activation keys",
-        "description": "Returns only the demo activation keys owned by the authenticated user. The example shows Alice's one seeded license.",
+        "description": "Returns one entry per issued activation key, including duplicate game IDs purchased in separate quantities and their actual platforms.",
         "operationId": "library_api_library_get",
         "responses": {
           "200": {
@@ -675,25 +694,47 @@
       "CreateOrderRequest": {
         "properties": {
           "game_ids": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "minItems": 1,
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array",
+                "maxItems": 20,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Game Ids",
+            "default": null,
             "examples": [
               [
                 1005
               ]
             ]
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PurchaseLine"
+                },
+                "type": "array",
+                "maxItems": 20,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items",
+            "default": null
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "game_ids"
-        ],
         "title": "CreateOrderRequest"
       },
       "Error": {
@@ -781,6 +822,13 @@
           "platform": {
             "type": "string",
             "title": "Platform"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/GameOffer"
+            },
+            "type": "array",
+            "title": "Offers"
           }
         },
         "additionalProperties": false,
@@ -791,7 +839,8 @@
           "price",
           "image",
           "description",
-          "platform"
+          "platform",
+          "offers"
         ],
         "title": "GameDetail"
       },
@@ -856,7 +905,7 @@
         "properties": {
           "game_id": {
             "type": "integer",
-            "exclusiveMinimum": 0.0,
+            "exclusiveMinimum": 0,
             "title": "Game Id",
             "examples": [
               1001
@@ -997,6 +1046,10 @@
           "price": {
             "type": "number",
             "title": "Price"
+          },
+          "platform": {
+            "type": "string",
+            "title": "Platform"
           }
         },
         "additionalProperties": false,
@@ -1004,7 +1057,8 @@
         "required": [
           "game_id",
           "title",
-          "price"
+          "price",
+          "platform"
         ],
         "title": "OrderItem"
       },
@@ -1207,6 +1261,68 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "PurchaseLine": {
+        "properties": {
+          "game_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "title": "Game Id"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "PS5",
+              "Xbox Series X|S",
+              "PC"
+            ],
+            "title": "Platform",
+            "default": "PS5"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 20,
+            "minimum": 1,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "game_id",
+          "quantity"
+        ],
+        "title": "PurchaseLine"
+      },
+      "GameOffer": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "title": "Platform"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD",
+            "title": "Currency",
+            "default": "USD"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "price",
+          "available"
+        ],
+        "title": "GameOffer"
       }
     },
     "securitySchemes": {
