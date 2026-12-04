@@ -1,5 +1,8 @@
 # SIMA Store Android — estado y guía de implementación
 
+> **Estado real del cliente recibido (4-dic-2026):** [CURRENT_STATE.md](CURRENT_STATE.md) documenta la inspección del ZIP de Android Studio, sus clases Java/XML, configuración `com.simastore`, `minSdk 26`, `targetSdk/compileSdk 37` y las brechas OWASP. **La documentación no implica que el código completo del ZIP se haya subido a GitHub.**
+
+
 > **Guía actual de trabajo con Gemini:** [ANDROID_GEMINI_IMPLEMENTATION.md](../docs/ANDROID_GEMINI_IMPLEMENTATION.md) · [OWASP_MOBILE_LAB_SPEC.md](../docs/OWASP_MOBILE_LAB_SPEC.md). Las decisiones de seguridad posteriores prevalecen sobre las pantallas mínimas resumidas aquí.
 
 **Idioma definido para la futura aplicación Android: inglés (en-US), precios en USD ($).** No mostrar `S/` ni textos comerciales en español.
