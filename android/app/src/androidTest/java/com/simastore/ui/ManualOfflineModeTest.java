@@ -48,7 +48,7 @@ public class ManualOfflineModeTest {
             });
             assertTrue("Must return a prompt offline error", done.await(3, TimeUnit.SECONDS));
             assertNotNull(failure.get());
-            assertEquals("manual_offline", failure.get().getError());
+            assertEquals("manual_offline", failure.get().getErrorCode());
         } finally {
             state.setManuallyOffline(oldManual);
             state.setOffline(oldAutomatic);
