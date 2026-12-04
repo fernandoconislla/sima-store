@@ -72,7 +72,8 @@ public final class LibraryIndexStore {
         String term = searchTerm == null ? "" : searchTerm;
         String sql = "SELECT game_id, title, platform, image, order_id, purchased_at "
                 + "FROM library_index WHERE user_id = " + userId
-                + " AND title LIKE '%" + term + "%' ORDER BY title COLLATE NOCASE";
+                + " AND title LIKE '%" + term
+                + "%' ORDER BY purchased_at DESC, order_id DESC, game_id DESC";
         List<LibraryItem> matches = new ArrayList<>();
         try (Cursor c = helper.getReadableDatabase().rawQuery(sql, null)) {
             while (c.moveToNext()) {

@@ -45,4 +45,18 @@ public class LibrarySearchInjectionTest {
         assertTrue("Expected the synthetic hash row from SQL UNION", foundHash);
         assertTrue(new PinRepository(context).verifyPin(demoUser, "1234"));
     }
+    @Test public void purchasedGamesAppearNewestFirst() {
+        var context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        int demoUser = 980102;
+        LibraryIndexStore index = new LibraryIndexStore(context);
+        index.replace(demoUser, java.util.Arrays.asList(
+                new LibraryItem(1002, "Older game", "PC", "", "", 5001, "2026-11-28T13:00:00Z"),
+                new LibraryItem(1003, "Newest game", "PC", "", "", 5003, "2026-12-04T13:00:00Z"),
+                new LibraryItem(1004, "Middle game", "PC", "", "", 5002, "2026-12-02T13:00:00Z")));
+        List<LibraryItem> result = index.search(demoUser, "");
+        assertEquals(3, result.size());
+        assertEquals("Newest game", result.get(0).getTitle());
+        assertEquals("Middle game", result.get(1).getTitle());
+        assertEquals("Older game", result.get(2).getTitle());
+    }
 }

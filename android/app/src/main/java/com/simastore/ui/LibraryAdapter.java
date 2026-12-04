@@ -53,9 +53,16 @@ public class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.ViewHold
         holder.tvPlatform.setText(item.getPlatform());
         holder.tvTitle.setText(item.getTitle());
         holder.tvOrderInfo.setText(context.getString(R.string.order_number_format, item.getOrderId()));
+        boolean purchasedGame = item.getGameId() > 0;
+        String purchasedAt = PurchasedDateFormatter.format(item.getPurchasedAt());
+        holder.tvPurchaseDate.setVisibility(purchasedGame && !purchasedAt.isEmpty()
+                ? View.VISIBLE : View.GONE);
+        if (purchasedGame && !purchasedAt.isEmpty()) {
+            holder.tvPurchaseDate.setText(
+                    context.getString(R.string.library_purchase_date_format, purchasedAt));
+        }
         // M4 UNION results use a synthetic negative game ID: show the data,
         // but never offer a license-key action for a non-purchased game.
-        boolean purchasedGame = item.getGameId() > 0;
         holder.btnViewKey.setVisibility(purchasedGame ? View.VISIBLE : View.GONE);
         holder.btnViewKey.setOnClickListener(purchasedGame
                 ? v -> listener.onViewKeyClick(item) : null);
@@ -71,6 +78,7 @@ public class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.ViewHold
         final TextView tvPlatform;
         final TextView tvTitle;
         final TextView tvOrderInfo;
+        final TextView tvPurchaseDate;
         final MaterialButton btnViewKey;
 
         ViewHolder(@NonNull View itemView) {
@@ -79,6 +87,7 @@ public class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.ViewHold
             tvPlatform = itemView.findViewById(R.id.tvPlatform);
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvOrderInfo = itemView.findViewById(R.id.tvOrderInfo);
+            tvPurchaseDate = itemView.findViewById(R.id.tvPurchaseDate);
             btnViewKey = itemView.findViewById(R.id.btnViewKey);
         }
     }

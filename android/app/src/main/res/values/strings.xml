@@ -90,6 +90,7 @@
     <string name="library_empty_body">Buy a game in the store to receive your fictional license.</string>
     <string name="view_key">View key</string>
     <string name="order_number_format">Order #%1$d</string>
+    <string name="library_purchase_date_format">Purchased: %1$s</string>
     <string name="activation_key_title">Activation key</string>
     <string name="activation_key_label">Digital license</string>
     <string name="activation_key_copy">Copy key</string>

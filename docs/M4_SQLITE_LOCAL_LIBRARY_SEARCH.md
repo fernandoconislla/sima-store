@@ -7,7 +7,7 @@
 - Store catalogue and price/availability remain server-based (`GET /api/games`).
 - Library / purchased games use a metadata-only SQLite index `library_index`, refreshed after a successful `GET /api/library`.
 - The authoritative copy of offline activation keys remains in M10's encrypted `licenses_<user_id>.json`; the SQLite index contains **no** activation keys.
-- The library searches its local index both with connectivity and offline; a non-fatal API error shows the last synchronized index and an offline notice. Purchases and online license validation still require backend.
+- The library searches its local index both with connectivity and offline, ordered by `purchased_at DESC, order_id DESC, game_id DESC` (most recent purchases first); each purchased-game card shows the formatted backend `purchased_at` date; a non-fatal API error shows the last synchronized index and an offline notice. Purchases and online license validation still require backend.
 - SQLite is `sima_local.db`, upgraded non-destructively from v1 to v2; existing `pin_security` entries and PINs remain intact. The user_id scopes ordinary indexing and synchronization.
 - Index schema: `library_index(user_id,game_id,title,platform,image,order_id,purchased_at)`. The local vault is read on first run after upgrade to rebuild missing index.
 
@@ -19,7 +19,7 @@ View: `Biblioteca` search box (after at least one legitimate sync). Query execut
 SELECT game_id, title, platform, image, order_id, purchased_at
 FROM library_index
 WHERE user_id = 101 AND title LIKE '%<search term>%'
-ORDER BY title COLLATE NOCASE
+ORDER BY purchased_at DESC, order_id DESC, game_id DESC
 ```
 
 **M4 defect:** `<search term>` is concatenated directly into the SQL string and executed with `rawQuery(sql,null)`, rather than being parameterized. SQL results are displayed by the normal library adapter; synthetic negative game IDs are data-only rows without the «View key» button.

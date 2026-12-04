@@ -54,6 +54,15 @@
             android:textColor="@color/sima_white_70"
             android:textSize="13sp" />
 
+        <TextView
+            android:id="@+id/tvPurchaseDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/sima_white_70"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnViewKey"
             style="@style/Widget.SIMA.PrimaryButton"
