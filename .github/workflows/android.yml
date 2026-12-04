@@ -26,7 +26,7 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n1)
           test -n "$SDKMANAGER"
-          "$SDKMANAGER" --install "platforms;android-37"
+          "$SDKMANAGER" --install "platforms;android-37.0"
           "$SDKMANAGER" --list_installed
       - name: Build Android and execute JVM unit tests
         working-directory: android
