@@ -18,14 +18,11 @@ import com.simastore.data.api.ApiClient;
 import com.simastore.data.api.ApiException;
 import com.simastore.data.local.LabResetLocalStore;
 import com.simastore.data.local.ServerConfigStore;
-import com.simastore.data.model.Game;
-import java.util.List;
 
 public class LabFragment extends Fragment {
     private TextView serverAddress;
     private TextView connectionStatus;
     private boolean resetInProgress;
-    private int connectionRequest;
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
             @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -48,25 +45,17 @@ public class LabFragment extends Fragment {
         String address = new ServerConfigStore(requireContext()).getDisplayAddress();
         serverAddress.setText(address.isEmpty() ? getString(R.string.lab_server_address_missing)
                 : getString(R.string.lab_server_address_format, address));
+        connectionStatus.setVisibility(address.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!address.isEmpty()) connectionStatus.setText(R.string.lab_server_saved_status);
     }
 
     public void openServerConfiguration() {
         if (!isAdded()) return;
+        // ServerConfigDialog validates the candidate before storing it.
+        // Failed checks leave the dialog open and preserve the last working address.
         ServerConfigDialog.show(requireContext(), () -> {
             refreshServerAddress();
-            int request = ++connectionRequest;
-            connectionStatus.setVisibility(View.VISIBLE);
-            connectionStatus.setText(R.string.lab_server_connecting);
-            new ApiClient(requireContext()).getGames("", new ApiCallback<List<Game>>() {
-                @Override public void onSuccess(List<Game> games) {
-                    if (!isAdded() || getView() == null || request != connectionRequest) return;
-                    ((MainActivity) requireActivity()).showStoreAfterServerConnected();
-                }
-                @Override public void onError(ApiException error) {
-                    if (!isAdded() || getView() == null || request != connectionRequest) return;
-                    connectionStatus.setText(R.string.lab_server_connection_failed);
-                }
-            });
+            ((MainActivity) requireActivity()).showStoreAfterServerConnected();
         });
     }
 
@@ -130,7 +119,6 @@ public class LabFragment extends Fragment {
     }
 
     @Override public void onDestroyView() {
-        ++connectionRequest;
         serverAddress = null;
         connectionStatus = null;
         super.onDestroyView();
