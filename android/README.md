@@ -1,5 +1,7 @@
 # SIMA Store Android — estado y guía de implementación
 
+> **Guía actual de trabajo con Gemini:** [ANDROID_GEMINI_IMPLEMENTATION.md](../docs/ANDROID_GEMINI_IMPLEMENTATION.md) · [OWASP_MOBILE_LAB_SPEC.md](../docs/OWASP_MOBILE_LAB_SPEC.md). Las decisiones de seguridad posteriores prevalecen sobre las pantallas mínimas resumidas aquí.
+
 **Todavía no existe un cliente Android funcional ni un APK definitivo.** La interfaz se implementará nativamente en **Java + XML**, sobre la API Python incluida en este repositorio.
 
 ## Identidad aprobada
