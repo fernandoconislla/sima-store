@@ -114,7 +114,7 @@ jobs:
           python3 - <<'PY'
           import json, time
           from urllib.request import Request, urlopen
-          from urllib.error import URLError
+          from urllib.error import HTTPError
           token = open("/tmp/sima-token-ci", encoding="utf-8").read()
           req = Request("http://localhost:8100/api/me", headers={"Authorization": "Bearer " + token})
           for attempt in range(45):
@@ -124,7 +124,10 @@ jobs:
                   assert user["email"] == "bob@sima-store.test", user
                   print("JWT remains valid after container restart")
                   break
-              except URLError:
+              except HTTPError as exc:
+                  raise AssertionError(f"JWT rejected after restart: HTTP {exc.code}") from exc
+              except OSError:
+                  # Compose can mark a container started before HTTP is ready.
                   time.sleep(2)
           else:
               raise AssertionError("Server did not accept existing JWT after restart")
