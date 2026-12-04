@@ -67,15 +67,23 @@ public class ProfileActivity extends AppCompatActivity {
         tvError = findViewById(R.id.tvError);
 
         btnBack.setOnClickListener(v -> finish());
-        if (RootDetector.isRooted()) {
-            // M7: bypassable local check, limited to the profile screen.
-            profileCard.setVisibility(View.GONE);
-            progressBar.setVisibility(View.GONE);
-            tvError.setText(R.string.m7_root_blocked);
-            tvError.setVisibility(View.VISIBLE);
-            return;
-        }
-        loadProfile();
+        // All M7 checks are inside one interceptable gate; run off the UI thread.
+        profileCard.setVisibility(View.GONE);
+        tvError.setVisibility(View.GONE);
+        progressBar.setVisibility(View.VISIBLE);
+        new Thread(() -> {
+            boolean rooted = RootDetector.isRooted(getApplicationContext());
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                progressBar.setVisibility(View.GONE);
+                if (rooted) {
+                    tvError.setText(R.string.m7_root_blocked);
+                    tvError.setVisibility(View.VISIBLE);
+                } else {
+                    loadProfile();
+                }
+            });
+        }, "SIMA-M7-RootCheck").start();
     }
 
     private void loadProfile() {

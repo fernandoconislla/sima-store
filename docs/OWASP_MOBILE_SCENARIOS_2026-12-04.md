@@ -91,11 +91,11 @@
 
 ## M7 — Insufficient Binary Protections
 
-**Función.** Mi perfil aplica RootDetector.isRooted() con búsqueda local de rutas de su y muestra advertencia/bloqueo si detecta root.
+**Implemented in Android source:** RootBeer 0.1.2 public detection methods for known root app packages, binaries su/Magisk/BusyBox, PATH su, unsafe properties, RW system paths, test keys and native su; complementary explicit ADB-root signal when `service.adb.root=1` on userdebug/eng/debuggable build. `ro.debuggable=1` alone does not prove root. Individual diagnostic outcomes use `SIMA_M7`.
 
-**Defecto:** decisión enteramente en cliente, alterable con Frida o parche Smali. **Alcance obligatorio:** bloquear solo Mi perfil; Store, autenticación, PIN, carrito, pedidos, biblioteca y escenarios restantes deben seguir funcionales.
+**Intentional weakness:** all root evaluation returns through the single `public static boolean RootDetector.isRooted(Context)` call; `ProfileActivity` is the only consumer, running it off the UI thread. A single Frida hook returning `false` bypasses all probes. Authentication, API, PIN and other challenges remain unaffected.
 
-**Prueba de tres estados:** sin root permite perfil; Genymotion rooteado lo bloquea; con root y bypass instrumentado la pantalla vuelve a abrir. La detección local no sustituye autorización del servidor. **Estado:** código presente; validación dinámica pendiente.
+**Validation:** tests were added, not executed in an Android emulator; root/unrooted/Frida device reproduction and build are pending. See [M7 walkthrough](../WALKTHROUGH.md).
 
 ## M8.1 — Security Misconfiguration: debuggable
 

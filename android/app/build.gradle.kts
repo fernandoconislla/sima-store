@@ -41,6 +41,8 @@ android {
 dependencies {
     // M2: deliberately vulnerable dependency; no exploit flow wired yet.
     implementation("org.jsoup:jsoup:1.14.3")
+    // M7: app-level bypassable root diagnostics.
+    implementation("com.scottyab:rootbeer-lib:0.1.2")
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.recyclerview)

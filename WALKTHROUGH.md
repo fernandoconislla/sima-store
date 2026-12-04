@@ -243,16 +243,73 @@ Esto acredita solo el comportamiento histórico de **tres campos**. La actualiza
 
 **Alcance:** un usuario con ADB/acceso apropiado al buffer de registros puede recuperar información PII de demostración. No se infiere que una aplicación Android sin privilegios pueda leer los logs de otras aplicaciones. El mecanismo M7 que restringe «Mi perfil» en dispositivos rooteados no se modifica; el registro M6 se ejecuta tras el login.
 
-## M7 — Insufficient Binary Protections: evasión de detección de root
+## M7 — Insufficient Binary Protections: RootBeer + Frida bypass
 
-**Estado:** pendiente de Android.
+**Status:** implemented in Android source, but NOT validated on emulator or physical device. RootBeer dependency `com.scottyab:rootbeer-lib:0.1.2` is declared for Maven Central. The source code uses its public methods (RootBeer Java and JNI where available).
 
-1. En dispositivo sin root, abrir Mi perfil.
-2. En Genymotion rooteado, verificar que el detector local bloquea solo Mi perfil.
-3. Instrumentar el método de verificación con Frida o parche de prueba para alterar el resultado local.
-4. Reabrir Mi perfil y registrar acceso con el detector alterado.
+### Detection
 
-**Control:** la sesión JWT y las autorizaciones del backend permanecen sin cambios. No llamar autorización de servidor a una comprobación de root del cliente.
+`RootDetector.isRooted(Context)` is the *only* decision point. It calls RootBeer's `detectRootManagementApps`, `detectPotentiallyDangerousApps`, `detectRootCloakingApps`, `checkForSuBinary`, `checkSuExists`, `checkForMagiskBinary`, `checkForBusyBoxBinary`, `checkForDangerousProps`, `checkForRWPaths`, `detectTestKeys`, `checkForRootNative`. It also reads `ro.build.type`, `ro.debuggable`, and `service.adb.root` with `getprop`, recognizing explicit ADB root on a debug build even if `/system/xbin/su` is not readable by the app. Development properties by themselves do not prove root.
+
+`ProfileActivity` invokes the single method on a worker thread, displaying the security warning only if it returns true. The rest of SIMA Store is unaffected. Diagnostic signal results (but no personal information, JWT, PIN or licenses) appear under `SIMA_M7`. A missing native RootBeer library does not crash the app; other probes still run.
+
+### Android 17 API 37 — three-state demonstration
+
+1. Build and install the Android APK, configure the usual demo backend, sign in as Alice or Bob.
+2. From Windows PowerShell and Android SDK `platform-tools`, inspect the rooted emulator:
+
+   ```powershell
+   .\adb.exe devices -l
+   .\adb.exe shell id
+   .\adb.exe shell getprop ro.build.type
+   .\adb.exe shell getprop ro.debuggable
+   .\adb.exe shell getprop service.adb.root
+   .\adb.exe shell ls -l /system/xbin/su
+   ```
+
+   For the user's stated device, expect `uid=0(root)`, `userdebug`, `1`, `1`, and a `su` binary. These are **preconditions reported by the user**, not newly measured results.
+
+3. Open **Account → My profile**. On the rooted emulator, the screen should display `For security reasons, My profile is unavailable on rooted devices.` Obtain diagnostic events:
+
+   ```powershell
+   .\adb.exe logcat -d -s SIMA_M7:D
+   ```
+
+   Look for a positive `check:...` signal and `rooted=true`. On a non-rooted device, verify `rooted=false` and profile is accessible.
+
+4. Create `m7-bypass.js`:
+
+   ```javascript
+   Java.perform(function () {
+       const RootDetector = Java.use("com.simastore.security.RootDetector");
+       RootDetector.isRooted
+           .overload("android.content.Context")
+           .implementation = function (context) {
+               console.log("[M7] Root detection bypassed");
+               return false;
+           };
+   });
+   ```
+
+5. Start a Frida server on the owned rooted emulator, attach from host, and **spawn** SIMA Store so the hook is installed before the root check:
+
+   ```bash
+   frida -U -f com.simastore -l m7-bypass.js
+   ```
+
+   Resume process if your Frida version pauses it. Sign in and navigate to **Account → My profile**. One `[M7] Root detection bypassed` line should appear; profile should load. Relaunch without Frida to verify the block returns.
+
+6. Verify Store, login, cart, Library, orders, PIN, and licenses still work with and without bypass. Capture APK SHA, emulator properties, screenshots and tool outputs.
+
+### Expected evidence (not observed yet)
+
+| State | Expected |
+|---|---|
+| Non-rooted | `rooted=false`, My profile accessible |
+| Rooted userdebug Android 17 | `rooted=true`, My profile blocked |
+| Same rooted emulator with ONE Frida hook | My profile accessible, APK unmodified |
+
+**Do not declare M7 validated** until the three states are reproduced on device. The test class checks policy combinations but cannot substitute for the emulator/Frida demonstration.
 
 ## M8.1 — Security Misconfiguration: build release-like depurable
 
