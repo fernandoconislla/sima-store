@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><plurals name="cart_added_count">
+<item quantity="one">%d game in your cart</item>
+<item quantity="other">%d games in your cart</item>
+</plurals></resources>

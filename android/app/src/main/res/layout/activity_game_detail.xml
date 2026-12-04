@@ -35,14 +35,29 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-        <ImageButton
-            android:id="@+id/btnCart"
+        <FrameLayout
             android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_circle_action"
-            android:contentDescription="@string/cd_cart"
-            android:padding="12dp"
-            android:src="@drawable/ic_cart" />
+            android:layout_height="48dp">
+            <ImageButton
+                android:id="@+id/btnCart"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_circle_action"
+                android:contentDescription="@string/cd_cart"
+                android:padding="12dp"
+                android:src="@drawable/ic_cart" />
+            <TextView
+                android:id="@+id/tvCartBadge"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_badge_violet"
+                android:gravity="center"
+                android:textColor="@color/sima_navy"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 
     <ScrollView

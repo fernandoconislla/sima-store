@@ -8,11 +8,11 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.simastore.R;
 import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
@@ -35,6 +35,7 @@ public class GameDetailActivity extends AppCompatActivity {
     private TextView tvTitle;
     private TextView tvDescription;
     private MaterialButton btnAddToCart;
+    private TextView tvCartBadge;
 
     private ApiClient apiClient;
     private CartStore cartStore;
@@ -73,6 +74,7 @@ public class GameDetailActivity extends AppCompatActivity {
         tvTitle = findViewById(R.id.tvTitle);
         tvDescription = findViewById(R.id.tvDescription);
         btnAddToCart = findViewById(R.id.btnAddToCart);
+        tvCartBadge = findViewById(R.id.tvCartBadge);
 
         btnBack.setOnClickListener(v -> finish());
         btnCart.setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class)));
@@ -85,9 +87,13 @@ public class GameDetailActivity extends AppCompatActivity {
             if (cartStore.contains(loadedGame.getId())) {
                 startActivity(new Intent(this, CartActivity.class));
             } else {
-                cartStore.addItem(loadedGame);
-                Toast.makeText(this, R.string.added_to_cart_msg, Toast.LENGTH_SHORT).show();
-                updateCartButton();
+                if (cartStore.addItem(loadedGame)) {
+                    updateCartButton();
+                    showAddedToCartSheet();
+                } else {
+                    updateCartButton();
+                    startActivity(new Intent(this, CartActivity.class));
+                }
             }
         });
 
@@ -131,7 +137,39 @@ public class GameDetailActivity extends AppCompatActivity {
         });
     }
 
+    /** Only this sheet's actions are interactive until dismissed. */
+    private void showAddedToCartSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        dialog.setContentView(R.layout.bottom_sheet_cart_added);
+        dialog.setCancelable(true);
+        dialog.setCanceledOnTouchOutside(true);
+
+        MaterialButton viewCart = dialog.findViewById(R.id.btnSheetViewCart);
+        MaterialButton continueShopping = dialog.findViewById(R.id.btnSheetContinueShopping);
+        TextView count = dialog.findViewById(R.id.tvSheetCartCount);
+        if (viewCart == null || continueShopping == null || count == null) {
+            dialog.dismiss();
+            return;
+        }
+        int total = cartStore.getCount();
+        count.setText(getResources().getQuantityString(R.plurals.cart_added_count, total, total));
+        viewCart.setOnClickListener(v -> {
+            dialog.dismiss();
+            startActivity(new Intent(this, CartActivity.class));
+        });
+        continueShopping.setOnClickListener(v -> {
+            dialog.dismiss();
+            finish(); // Return to Store.
+        });
+        dialog.show();
+        View sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        if (sheet != null) sheet.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+    }
+
     private void updateCartButton() {
+        int count = cartStore.getCount();
+        tvCartBadge.setText(String.valueOf(count));
+        tvCartBadge.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
         if (loadedGame == null) {
             return;
         }

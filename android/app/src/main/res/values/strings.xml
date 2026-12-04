@@ -40,9 +40,12 @@
     <string name="detail_title">Detalle del juego</string>
     <string name="detail_description_label">Descripción</string>
     <string name="detail_key_note">Entrega inmediata de clave digital ficticia en tu Biblioteca tras confirmar la compra.</string>
-    <string name="add_to_cart">Añadir al carrito</string>
-    <string name="in_cart_view">En el carrito · Ver carrito</string>
-    <string name="added_to_cart_msg">Añadido al carrito</string>
+    <string name="add_to_cart">Add to cart</string>
+    <string name="in_cart_view">View cart</string>
+    <string name="added_to_cart_msg">Added to cart!</string>
+    <string name="cart_added_subtitle">Your game is ready for checkout.</string>
+    <string name="cart_added_view">View cart</string>
+    <string name="cart_added_continue">Continue shopping</string>
 
     <!-- Cart -->
     <string name="cart_title">Tu carrito</string>
