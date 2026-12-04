@@ -14,6 +14,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 
 from .db import connect, initialize_database, transaction
+from .license_validator import create_license_validator_app
 from .models import (CreateOrderRequest, Error, Game, GameDetail, LibraryItem,
                      LoginRequest, Order, RegisterRequest, Token, User)
 from .security import check_password, hash_password, make_license_key, make_token, parse_token
@@ -108,6 +109,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     app.mount("/images", StaticFiles(directory=IMAGES_PATH), name="images")
     app.mount("/brand", StaticFiles(directory=BRAND_PATH, html=True), name="brand")
+    app.mount("/license-validator", create_license_validator_app(db_path=db_file), name="license-validator")
 
     @app.post("/api/auth/register", response_model=User, status_code=201,
               tags=["Authentication"], summary="Register account",
