@@ -57,7 +57,15 @@ public class EncryptedLicenseStoreTest {
                     new LibraryItem(1001, "Game", "PS5", "", "KEY-A", 5001, "date"),
                     new LibraryItem(1001, "Game", "PS5", "", "KEY-B", 5001, "date"),
                     new LibraryItem(1001, "Game", "PC", "", "KEY-C", 5002, "date")));
-            assertEquals(3, store.read(demoUser).size());
+            java.util.List<LibraryItem> cards = store.read(demoUser);
+            assertEquals(3, cards.size());
+            for (int i = 0; i < cards.size(); i++) {
+                LibraryItem card = cards.get(i);
+                assertEquals("Library card must reference its encrypted slot", i, card.getLicenseSlot());
+                assertEquals(card.getLicenseKey(),
+                        store.findAt(demoUser, card.getLicenseSlot(),
+                                card.getGameId(), card.getOrderId()).getLicenseKey());
+            }
             assertEquals("KEY-A", store.findAt(demoUser, 0, 1001, 5001).getLicenseKey());
             assertEquals("KEY-B", store.findAt(demoUser, 1, 1001, 5001).getLicenseKey());
             assertEquals("KEY-C", store.findAt(demoUser, 2, 1001, 5002).getLicenseKey());
