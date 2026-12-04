@@ -21,10 +21,11 @@ jobs:
           java-version: '17'
           cache: gradle
           cache-dependency-path: android/**/*.gradle.kts
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install API 37
-        run: sdkmanager "platforms;android-37"
+      - name: Install Android API 37 from runner SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          sdkmanager --install "platforms;android-37"
+          sdkmanager --list_installed
       - name: Build Android and execute JVM unit tests
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
