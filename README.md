@@ -108,13 +108,13 @@ El backend obtiene los precios desde SQLite y realiza una transacción atómica.
 - **5 juegos:** IDs `1001`–`1005`, con portadas SVG y precios en PEN.
 - **Alice:** ID `101`, correo `alice@sima-store.test`.
 - **Bob:** ID `102`, correo `bob@sima-store.test`.
-- **Contraseña demo de ambos:** `SimaDemo2026!`.
+- **Contraseña demo de ambos:** `SimaStoreDemo!`.
 - **4 pedidos:** `5001` y `5002` de Alice; `5003` y `5004` de Bob.
 - **Bibliotecas:** tres videojuegos/licencias ficticias por usuario.
 
 Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los pedidos.
 
-La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
+La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. En instalaciones anteriores migra la contraseña predeterminada antigua de las cuentas demo al nuevo valor, sin sobrescribir contraseñas personalizadas. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
 
 **Borrado de datos:** `sudo docker compose down -v` elimina el volumen SQLite y las compras existentes. **No cambia el secreto JWT hardcodeado**. Ejecutar únicamente si se desea reiniciar el laboratorio.
 

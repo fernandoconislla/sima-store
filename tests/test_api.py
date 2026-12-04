@@ -25,7 +25,7 @@ def client():
             yield c
 
 
-def login(client, email="alice@sima-store.test", password="SimaDemo2026!"):
+def login(client, email="alice@sima-store.test", password="SimaStoreDemo!"):
     response = client.post("/api/auth/login",json={"email":email,"password":password})
     assert response.status_code == 200, response.text
     return {"Authorization": "Bearer " + response.json()["token"]}
@@ -125,7 +125,7 @@ def test_hardcoded_lab_jwt_secret_is_used_by_default():
         with TestClient(app) as c:
             response = c.post("/api/auth/login", json={
                 "email": "alice@sima-store.test",
-                "password": "SimaDemo2026!",
+                "password": "SimaStoreDemo!",
             })
             assert response.status_code == 200
             token = response.json()["token"]
@@ -168,3 +168,37 @@ def test_openapi_marks_catalog_authorization_optional(client):
         assert {"HTTPBearer": []} in operation["security"]
         assert {} in operation["security"]
         assert "401" in operation["responses"]
+
+
+def test_migrate_legacy_demo_password_without_resetting_custom_password():
+    from app.demo_data import DEMO_PASSWORD
+    from app.db import initialize_database
+    assert DEMO_PASSWORD == "SimaStoreDemo!"
+    with TemporaryDirectory() as temp:
+        filename = str(Path(temp) / "sima.sqlite")
+        initialize_database(filename, seed_demo_data=True)
+        # Simulate an existing installation with Alice's old demo credential
+        # and a different password deliberately assigned to Bob.
+        with sqlite3.connect(filename) as db:
+            db.execute("UPDATE users SET password_hash=? WHERE email=?",
+                       (hash_password("SimaDemo2026!"), "alice@sima-store.test"))
+            db.execute("UPDATE users SET password_hash=? WHERE email=?",
+                       (hash_password("BobCustomDemo!"), "bob@sima-store.test"))
+            db.commit()
+        initialize_database(filename, seed_demo_data=True)
+        initialize_database(filename, seed_demo_data=True)
+        with TestClient(create_app(db_path=filename, jwt_secret=SECRET,
+                                   seed_demo_data=True)) as c:
+            assert c.post("/api/auth/login", json={
+                "email": "alice@sima-store.test", "password": "SimaStoreDemo!"
+            }).status_code == 200
+            assert c.post("/api/auth/login", json={
+                "email": "alice@sima-store.test", "password": "SimaDemo2026!"
+            }).status_code == 401
+            assert c.post("/api/auth/login", json={
+                "email": "bob@sima-store.test", "password": "BobCustomDemo!"
+            }).status_code == 200
+            assert c.post("/api/auth/login", json={
+                "email": "bob@sima-store.test", "password": "SimaStoreDemo!"
+            }).status_code == 401
+            assert len(c.get("/api/games").json()) == 5

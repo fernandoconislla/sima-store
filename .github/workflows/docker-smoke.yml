@@ -72,7 +72,7 @@ jobs:
           )
           for email, expected_orders, expected_games in users:
               login = call("POST", "/api/auth/login",
-                           {"email":email,"password":"SimaDemo2026!"})
+                           {"email":email,"password":"SimaStoreDemo!"})
               token = login["token"]
               assert len(call("GET", "/api/games", token=token)) == 5
               assert call("GET", "/api/games/1001", token=token)["id"] == 1001
@@ -106,7 +106,7 @@ jobs:
           from urllib.request import Request, urlopen
           req = Request(
               "http://localhost:8100/api/auth/login",
-              data=json.dumps({"email":"bob@sima-store.test","password":"SimaDemo2026!"}).encode(),
+              data=json.dumps({"email":"bob@sima-store.test","password":"SimaStoreDemo!"}).encode(),
               headers={"Content-Type":"application/json"},
               method="POST",
           )

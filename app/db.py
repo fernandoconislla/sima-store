@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from collections.abc import Iterator
 from .demo_data import DEMO_ORDERS, DEMO_PASSWORD, DEMO_USERS, GAMES
-from .security import hash_password
+from .security import hash_password, check_password
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -90,13 +90,18 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
 
 
 def seed_demo(path: str) -> None:
-    """Idempotente: no reemplaza hashes ni licencias; tolera IDs ocupados."""
+    """Idempotente: conserva compras y contraseñas personalizadas; migra el hash demo antiguo."""
     user_ids = {}
     with transaction(path) as db:
         for preferred_id, name, email in DEMO_USERS:
-            row = db.execute("SELECT id FROM users WHERE email=?", (email,)).fetchone()
+            row = db.execute("SELECT id,password_hash FROM users WHERE email=?", (email,)).fetchone()
             if row:
                 user_ids[email] = row["id"]
+                # Migrate only the known original demo credential.
+                # Do not overwrite a custom password set by the user.
+                if check_password("SimaDemo2026!", row["password_hash"]):
+                    db.execute("UPDATE users SET password_hash=? WHERE id=?",
+                               (hash_password(DEMO_PASSWORD), row["id"]))
                 continue
             desired_id_used = db.execute("SELECT 1 FROM users WHERE id=?", (preferred_id,)).fetchone()
             now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")

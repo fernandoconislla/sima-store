@@ -14,8 +14,8 @@
 
 | ID | Nombre | Correo | Contraseña |
 |---:|---|---|---|
-| 101 | Alice | `alice@sima-store.test` | `SimaDemo2026!` |
-| 102 | Bob | `bob@sima-store.test` | `SimaDemo2026!` |
+| 101 | Alice | `alice@sima-store.test` | `SimaStoreDemo!` |
+| 102 | Bob | `bob@sima-store.test` | `SimaStoreDemo!` |
 
 ## Pedidos precargados
 
@@ -29,3 +29,5 @@
 La biblioteca de Alice contiene `[1002,1003,1001]`; la de Bob, `[1003,1005,1004]`. Cada licencia ficticia sigue el formato `SIMA-XXXXXXXX-XXXXXXXX-XXXXXXXX`.
 
 La base se inicializa al iniciar FastAPI, sin duplicar datos existentes. Si el archivo SQLite ya contiene otros registros, los identificadores demo podrían diferir cuando exista un conflicto previo. Para reproducir los IDs exactos, utiliza una base nueva.
+
+Las instalaciones anteriores con el volumen SQLite conservado migran automáticamente la contraseña demo antigua al nuevo valor, sin modificar las contraseñas personalizadas ni los pedidos.

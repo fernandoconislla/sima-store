@@ -1,5 +1,5 @@
 """Datos fijos de la tienda ficticia: importes en centavos de PEN."""
-DEMO_PASSWORD = "SimaDemo2026!"
+DEMO_PASSWORD = "SimaStoreDemo!"
 DEMO_USERS = (
     (101, "Alice", "alice@sima-store.test"),
     (102, "Bob", "bob@sima-store.test"),
