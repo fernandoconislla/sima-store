@@ -6,7 +6,6 @@
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-export JWT_SECRET="$(openssl rand -hex 32)"
 python -m pytest -q
 python -m app.export_openapi --check
 ```
@@ -31,9 +30,9 @@ cd sima-store
 sudo docker compose up --build
 ```
 
-**Sin preparación manual de `.env`:** el script `scripts/start.sh` genera `JWT_SECRET` mediante `secrets.token_hex(32)` y lo conserva en `/data/.jwt-secret` dentro del volumen `sima_data`. El arranque posterior usa esa misma clave. Una variable `JWT_SECRET` suministrada expresamente puede sobrescribirla. `.env.example` es una plantilla **opcional**, no un requisito.
+**Inicio preconfigurado:** la clave JWT educativa está hardcodeada como `LAB_JWT_SECRET` en `app/main.py`. Su valor público es `SIMA_STORE_LAB_JWT_2026_FIXED_KEY_ONLY_FOR_DEMOS`. No se usa `.env`, ni generación automática de secretos, ni un script de arranque. Solo `SEED_DEMO_DATA` es configurable opcionalmente.
 
-`sudo docker compose down` conserva datos y clave. `sudo docker compose down -v` destruye ambos y genera una clave nueva en el próximo arranque.
+`sudo docker compose down` mantiene SQLite. `sudo docker compose down -v` destruye los datos del volumen, pero la clave de firma permanece idéntica porque está en el código.
 
 - API: http://localhost:8100
 - Swagger: http://localhost:8100/api/docs

@@ -15,7 +15,7 @@
 
 
 
-Backend REST funcional para la aplicación **SIMA Store Android (Java + XML)**. Es una tienda ficticia de **claves digitales de videojuegos**; no ejecuta ni instala juegos. Esta primera etapa **no incluye vulnerabilidades intencionales**. Los escenarios OWASP Mobile Top 10 se agregarán después, sobre funcionalidades ya verificadas.
+Backend REST funcional para la aplicación **SIMA Store Android (Java + XML)**. Es una tienda ficticia de **claves digitales de videojuegos**; no ejecuta ni instala juegos. Esta primera etapa mantiene el flujo comercial funcional; por decisión educativa, **la clave JWT está fija y es pública**. Las demás vulnerabilidades OWASP Mobile Top 10 se agregarán después.
 
 ## Identidad visual (Android)
 
@@ -34,7 +34,7 @@ Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca
 
 - **Python 3.13 + FastAPI**, Pydantic y Uvicorn.
 - **SQLite** mediante `sqlite3` de la biblioteca estándar; sin servidor adicional.
-- Autenticación mediante **JWT HS256**, expiración de 24 h. Hashes de contraseña **scrypt**.
+- Autenticación mediante **JWT HS256**, expiración de 24 h y clave de laboratorio fija en `app/main.py`. Hashes de contraseña **scrypt**.
 - **Swagger UI autogenerado** desde los tipos Pydantic y las mismas rutas de FastAPI.
 - **Un contenedor Docker**, base persistente en volumen; `restart: "no"`.
 - Puerto `8100`. Portadas originales de videojuegos ficticios en archivos SVG.
@@ -47,9 +47,9 @@ cd sima-store
 sudo docker compose up --build
 ```
 
-**Inicio automático sin configuración:** no es necesario crear `.env`, generar una clave JWT ni ejecutar scripts preparatorios. La primera vez, el contenedor genera una clave criptográfica aleatoria y la guarda como `/data/.jwt-secret` en el volumen Docker `sima_data`, junto a SQLite. En reinicios posteriores reutiliza la misma clave para mantener válidos los JWT emitidos mientras no expiren.
+**Clave JWT fija, sin configuración:** el backend utiliza `SIMA_STORE_LAB_JWT_2026_FIXED_KEY_ONLY_FOR_DEMOS`, directamente en `app/main.py`. No se necesita generar ni guardar secretos, ni crear `.env`. La clave es pública e intencionalmente insegura; **uso exclusivo del laboratorio**.
 
-**Configuración opcional avanzada:** puedes copiar `.env.example` a `.env` si deseas cambiar `SEED_DEMO_DATA` o proporcionar un `JWT_SECRET` propio. No subas el archivo `.env` al repositorio.
+Para cambiar opcionalmente la carga de usuarios demo puedes utilizar `.env.example` como referencia de `SEED_DEMO_DATA`.
 
 - **API:** `http://localhost:8100`
 - **Swagger UI:** `http://localhost:8100/api/docs`
@@ -67,7 +67,6 @@ sudo docker compose up --build
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-export JWT_SECRET="$(openssl rand -hex 32)"
 export SQLITE_PATH="./data/sima.sqlite"
 export SEED_DEMO_DATA=true
 uvicorn app.main:app --host 0.0.0.0 --port 8100
@@ -115,7 +114,7 @@ Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los
 
 La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
 
-**Borrado de datos:** `sudo docker compose down -v` elimina el volumen, las compras existentes **y la clave JWT autogenerada** de este proyecto Compose. La siguiente ejecución crea una clave nueva e invalida los JWT anteriores. Ejecutar únicamente si se desea reiniciar el laboratorio.
+**Borrado de datos:** `sudo docker compose down -v` elimina el volumen SQLite y las compras existentes. **No cambia el secreto JWT hardcodeado**. Ejecutar únicamente si se desea reiniciar el laboratorio.
 
 ## Swagger siempre actualizado
 

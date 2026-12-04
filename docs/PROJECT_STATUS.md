@@ -5,7 +5,7 @@ Fecha de consolidación: 3 de diciembre de 2026.
 ## Implementado y comprobado
 
 - Backend **Python 3.13 + FastAPI** (8 operaciones REST, no Node.js).
-- Autenticación JWT, contraseñas con hash scrypt, SQLite persistente. Arranque Docker sin .env; secreto JWT autogenerado y persistente en el volumen.
+- Autenticación JWT, contraseñas con hash scrypt, SQLite persistente. Arranque Docker sin .env; **secreto JWT hardcodeado, fijo y público**, específico del laboratorio.
 - Cinco videojuegos ficticios, con portadas SVG originales.
 - Usuarios demo Alice (101) y Bob (102); **2 pedidos para cada uno** y claves de activación ficticias.
 - Checkout ficticio, historial de compras y biblioteca independiente por usuario.
@@ -19,7 +19,7 @@ Fecha de consolidación: 3 de diciembre de 2026.
 - APK / pantallas Android Java + XML. Se dispone de identidad, tokens y mockup para implementar el cliente.
 - Pasarela de pagos real (la compra es ficticia, deliberadamente).
 - Proveedor externo de licencias, Swagger del proveedor y vulnerabilidad M1.
-- Vulnerabilidades intencionales OWASP Mobile Top 10 en el backend principal.
+- Escenarios OWASP Mobile Top 10 restantes (la clave JWT hardcodeada constituye una debilidad deliberada ya incluida).
 - Incorporación del experimento M2 al producto SIMA Store.
 - Verificación de la construcción Docker en Kali / instalación en Genymotion.
 
