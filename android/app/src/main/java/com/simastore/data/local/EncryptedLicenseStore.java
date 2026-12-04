@@ -83,7 +83,7 @@ public final class EncryptedLicenseStore {
             items.add(new LibraryItem(item.getInt("game_id"), item.getString("title"),
                     item.optString("platform", ""), item.optString("image", ""),
                     item.getString("license_key"), item.getInt("order_id"),
-                    item.optString("purchased_at", "")));
+                    item.optString("purchased_at", ""), i));
         }
         // Once successfully decrypted and parsed, rewrite older snapshots as
         // the ciphertext-only format. The temporary file also contains ONLY
