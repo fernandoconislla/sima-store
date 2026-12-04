@@ -192,8 +192,8 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
                     user: Annotated[sqlite3.Row | None, Depends(optional_user)]):
         with closing(connect(db_file)) as db:
             row = db.execute("SELECT * FROM games WHERE id=? AND active=1",(id,)).fetchone()
-        if not row:
-            fail(404, "GAME_NOT_FOUND", "Game not found")
+            if not row:
+                fail(404, "GAME_NOT_FOUND", "Game not found")
             offers = db.execute("""
                 SELECT ofr.platform,ofr.price_cents,ofr.stock_total-COUNT(oi.id) AS available
                 FROM game_offers ofr

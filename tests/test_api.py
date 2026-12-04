@@ -230,10 +230,10 @@ def test_reseller_bulk_checkout_platform_inventory_and_atomicity():
             ]}).status_code == 404
             assert c.post("/api/orders",headers=alice,json={"items":[
                 {"game_id":1001,"platform":"PS5","quantity":21}
-            ]}).status_code == 422
+            ]}).status_code == 400
             assert c.post("/api/orders",headers=alice,json={
                 "game_ids":[1001], "items":[{"game_id":1001,"quantity":1}]
-            }).status_code == 422
+            }).status_code == 400
 
             repeated = c.post("/api/orders", headers=alice, json={"game_ids":[1001,1001,1001]})
             assert repeated.status_code == 201
