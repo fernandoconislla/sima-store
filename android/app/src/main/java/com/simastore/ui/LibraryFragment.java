@@ -178,9 +178,21 @@ public class LibraryFragment extends Fragment {
                         if (!hasLocalSnapshot) showNoCacheError(getString(R.string.m10_cache_save_failed));
                         return;
                     }
-                    hasLocalSnapshot = true;
-                    tvLibraryOfflineNotice.setVisibility(View.GONE);
-                    displayLibrary(result);
+                    // Display the exact persisted snapshot, with stable licenseSlot
+                    // indices assigned by EncryptedLicenseStore.read(). API models
+                    // have licenseSlot=-1 and must never be passed to View key.
+                    LicenseSync.load(requireContext(), userId, persisted -> {
+                        if (!isCurrent(request, userId)) return;
+                        if (persisted == null) {
+                            if (!hasLocalSnapshot) {
+                                showNoCacheError(getString(R.string.m10_cache_save_failed));
+                            }
+                            return;
+                        }
+                        hasLocalSnapshot = true;
+                        tvLibraryOfflineNotice.setVisibility(View.GONE);
+                        displayLibrary(persisted);
+                    });
                 });
             }
 
