@@ -51,12 +51,8 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.ViewHolder> {
         Game game = items.get(position);
         Context context = holder.itemView.getContext();
         holder.ivCover.setImageResource(CoverDrawableResolver.resolve(game.getId(), game.getImage()));
-        holder.tvBadge.setText(game.isPurchased() ? R.string.purchased
-                : position == 0 ? R.string.store_featured_badge : R.string.platform_pc);
-        holder.tvBadge.setBackgroundResource(game.isPurchased()
-                ? R.drawable.bg_badge_purchased : R.drawable.bg_badge_violet);
-        holder.tvBadge.setTextColor(androidx.core.content.ContextCompat.getColor(context,
-                game.isPurchased() ? R.color.sima_success : R.color.sima_navy));
+        holder.tvBadge.setText(position == 0 ? R.string.store_featured_badge : R.string.platform_pc);
+        holder.tvPurchased.setVisibility(game.isPurchased() ? View.VISIBLE : View.GONE);
         holder.tvTitle.setText(game.getTitle());
         holder.tvPrice.setText(PriceFormatter.format(game.getCurrency(), game.getPrice()));
         // An M4 UNION row has a synthetic negative ID, not a purchasable game.
@@ -77,6 +73,7 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.ViewHolder> {
     static class ViewHolder extends RecyclerView.ViewHolder {
         final ImageView ivCover;
         final TextView tvBadge;
+        final TextView tvPurchased;
         final TextView tvTitle;
         final TextView tvPrice;
         final MaterialButton btnViewGame;
@@ -85,6 +82,7 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.ViewHolder> {
             super(itemView);
             ivCover = itemView.findViewById(R.id.ivCover);
             tvBadge = itemView.findViewById(R.id.tvBadge);
+            tvPurchased = itemView.findViewById(R.id.tvPurchased);
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvPrice = itemView.findViewById(R.id.tvPrice);
             btnViewGame = itemView.findViewById(R.id.btnViewGame);
