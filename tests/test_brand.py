@@ -33,7 +33,13 @@ def test_brand_static_route_and_no_extra_business_endpoints(tmp_path):
     app = create_app(db_path=str(tmp_path / "db.sqlite"), jwt_secret=SECRET, seed_demo_data=False)
     with TestClient(app) as client:
         page = client.get("/brand/")
-        assert page.status_code == 200 and "Identidad visual" in page.text
+        assert page.status_code == 200 and "Visual identity" in page.text
+        assert '<html lang="en">' in page.text
+        assert "Premium gaming." in page.text
+        mockup = client.get("/brand/home-android.svg")
+        assert mockup.status_code == 200
+        assert "Search games..." in mockup.text
+        assert "$79.90" in mockup.text and "S/ " not in mockup.text
         assert client.get("/brand/board.svg").status_code == 200
         assert client.get("/brand/logo-dark.svg").status_code == 200
         assert client.get("/brand/tokens.json").json()["brandColors"]["blue"] == "#2672E8"
