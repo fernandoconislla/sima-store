@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import com.google.android.material.switchmaterial.SwitchMaterial;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -24,7 +25,7 @@ public class LabFragment extends Fragment {
     private TextView serverAddress;
     private TextView connectionStatus;
     private boolean resetInProgress;
-    private MaterialButton offlineButton;
+    private SwitchMaterial offlineSwitch;
     private TextView modeStatus;
     private MaterialButton configureButton;
     private MaterialButton resetButton;
@@ -41,8 +42,18 @@ public class LabFragment extends Fragment {
         configureButton = view.findViewById(R.id.btnLabConfigureServer);
         configureButton.setOnClickListener(v -> openServerConfiguration());
         modeStatus = view.findViewById(R.id.tvLabModeStatus);
-        offlineButton = view.findViewById(R.id.btnLabOfflineMode);
-        offlineButton.setOnClickListener(v -> toggleOfflineMode());
+        offlineSwitch = view.findViewById(R.id.switchLabOfflineMode);
+        offlineSwitch.setOnCheckedChangeListener((button, checked) -> {
+            if (resetInProgress) {
+                refreshOfflineControl();
+                return;
+            }
+            CatalogConnectionState network = new CatalogConnectionState(requireContext());
+            if (network.isManuallyOffline() == checked) return;
+            network.setManuallyOffline(checked);
+            if (!checked) network.setOffline(false);
+            refreshOfflineControl();
+        });
         resetButton = view.findViewById(R.id.btnResetLabData);
         resetButton.setOnClickListener(v -> showResetConfirmation());
         refreshServerAddress();
@@ -59,25 +70,15 @@ public class LabFragment extends Fragment {
     }
 
     private void refreshOfflineControl() {
-        if (!isAdded() || offlineButton == null || resetButton == null) return;
+        if (!isAdded() || offlineSwitch == null || resetButton == null) return;
         boolean offline = new CatalogConnectionState(requireContext()).isManuallyOffline();
-        offlineButton.setText(offline ? R.string.lab_reconnect : R.string.lab_go_offline);
+        if (offlineSwitch.isChecked() != offline) offlineSwitch.setChecked(offline);
+        offlineSwitch.setEnabled(!resetInProgress);
         modeStatus.setText(offline ? R.string.lab_disconnected : R.string.lab_connected);
+        modeStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
+                requireContext(), offline ? R.color.sima_error : R.color.sima_success));
         resetButton.setEnabled(!offline && !resetInProgress);
         configureButton.setEnabled(!offline && !resetInProgress);
-    }
-
-    private void toggleOfflineMode() {
-        if (resetInProgress) return;
-        CatalogConnectionState state = new CatalogConnectionState(requireContext());
-        if (state.isManuallyOffline()) {
-            state.setManuallyOffline(false);
-            state.setOffline(false);
-        } else {
-            state.setManuallyOffline(true);
-        }
-        refreshOfflineControl();
-        ((MainActivity) requireActivity()).showStoreAfterServerConnected();
     }
 
     public void openServerConfiguration() {
@@ -152,7 +153,7 @@ public class LabFragment extends Fragment {
     @Override public void onDestroyView() {
         serverAddress = null;
         connectionStatus = null;
-        offlineButton = null;
+        offlineSwitch = null;
         modeStatus = null;
         configureButton = null;
         resetButton = null;
