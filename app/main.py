@@ -20,6 +20,7 @@ from .security import check_password, hash_password, make_license_key, make_toke
 
 IMAGES_PATH = Path(__file__).resolve().parent.parent / "public" / "images"
 BRAND_PATH = Path(__file__).resolve().parent.parent / "public" / "brand"
+LAB_JWT_SECRET = "SIMA_STORE_LAB_JWT_2026_FIXED_KEY_ONLY_FOR_DEMOS"  # Public fixed signing key: educational lab only.
 BEARER = HTTPBearer(auto_error=False, bearerFormat="JWT")
 ERRORS = {400: {"model": Error}, 401: {"model": Error}, 404: {"model": Error}, 409: {"model": Error}}
 
@@ -50,13 +51,13 @@ def read_order(db: sqlite3.Connection, order_id: int) -> dict:
 def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
                seed_demo_data: bool | None = None) -> FastAPI:
     db_file = db_path or os.environ.get("SQLITE_PATH", "./data/sima.sqlite")
-    secret = jwt_secret if jwt_secret is not None else os.environ.get("JWT_SECRET", "")
+    secret = jwt_secret if jwt_secret is not None else LAB_JWT_SECRET
     seed = seed_demo_data if seed_demo_data is not None else os.environ.get("SEED_DEMO_DATA", "true").lower() != "false"
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         if len(secret) < 32 or secret.startswith("REPLACE_WITH_"):
-            raise RuntimeError("Configura JWT_SECRET con al menos 32 caracteres aleatorios")
+            raise RuntimeError("La clave JWT debe tener al menos 32 caracteres")
         initialize_database(db_file, seed_demo_data=seed)
         yield
 
