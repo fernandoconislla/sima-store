@@ -10,6 +10,8 @@ import com.simastore.data.model.GameDetail;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * Last complete online catalog, stored beside pin_security in sima_local.db.
@@ -29,6 +31,15 @@ public final class CatalogCacheStore {
         SQLiteDatabase db = helper.getWritableDatabase();
         db.beginTransaction();
         try {
+            // Retain previously fetched descriptions while refreshing metadata.
+            Map<Integer, String[]> detailCache = new HashMap<>();
+            try (Cursor previous = db.rawQuery(
+                    "SELECT game_id,description,platform FROM games_catalog", null)) {
+                while (previous.moveToNext()) {
+                    detailCache.put(previous.getInt(0),
+                            new String[]{previous.getString(1), previous.getString(2)});
+                }
+            }
             db.delete(PinDatabaseHelper.TABLE_GAMES_CATALOG, null, null);
             for (Game game : games) {
                 ContentValues values = new ContentValues();
@@ -37,6 +48,11 @@ public final class CatalogCacheStore {
                 values.put("price", game.getPrice());
                 values.put("currency", game.getCurrency());
                 values.put("image", game.getImage());
+                String[] existingDetail = detailCache.get(game.getId());
+                if (existingDetail != null) {
+                    values.put("description", existingDetail[0]);
+                    values.put("platform", existingDetail[1]);
+                }
                 db.insertOrThrow(PinDatabaseHelper.TABLE_GAMES_CATALOG, null, values);
             }
             db.setTransactionSuccessful();

@@ -54,8 +54,13 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.ViewHolder> {
         holder.tvBadge.setText(position == 0 ? R.string.store_featured_badge : R.string.platform_pc);
         holder.tvTitle.setText(game.getTitle());
         holder.tvPrice.setText(PriceFormatter.format(game.getCurrency(), game.getPrice()));
-        holder.itemView.setOnClickListener(v -> listener.onGameClick(game));
-        holder.btnViewGame.setOnClickListener(v -> listener.onGameClick(game));
+        // An M4 UNION row has a synthetic negative ID, not a purchasable game.
+        boolean realGame = game.getId() > 0;
+        holder.btnViewGame.setVisibility(realGame ? View.VISIBLE : View.GONE);
+        holder.itemView.setOnClickListener(realGame
+                ? v -> listener.onGameClick(game) : null);
+        holder.btnViewGame.setOnClickListener(realGame
+                ? v -> listener.onGameClick(game) : null);
         holder.ivCover.setContentDescription(context.getString(R.string.detail_title) + ": " + game.getTitle());
     }
 

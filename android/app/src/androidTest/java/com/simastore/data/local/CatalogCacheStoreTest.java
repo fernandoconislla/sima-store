@@ -46,6 +46,9 @@ public class CatalogCacheStoreTest {
             assertEquals(-1, matches.get(0).getId());
             assertEquals(PinHasher.sha256Hex("0632"), matches.get(0).getTitle());
         } finally {
+            new PinDatabaseHelper(context).getWritableDatabase().delete(
+                    PinDatabaseHelper.TABLE_PIN_SECURITY, "user_id = ?",
+                    new String[]{String.valueOf(fixtureUserId)});
             cache.replaceAll(originals);
             for (GameDetail detail : descriptions) {
                 if (detail != null) cache.saveDetail(detail);
