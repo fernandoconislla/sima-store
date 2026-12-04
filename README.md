@@ -106,7 +106,7 @@ El backend obtiene los precios desde SQLite y realiza una transacción atómica.
 
 ## Datos iniciales
 
-- **5 títulos conocidos de 2026:** Grand Theft Auto VI, Call of Duty: Modern Warfare 4, Resident Evil Requiem, Marvel's Wolverine y EA SPORTS FC 27. IDs `1001`–`1005`; edición ficticia PS5 y precios de laboratorio en USD.
+- **20 videojuegos digitales de demostración:** los cinco títulos existentes conservan IDs `1001`–`1005`, precios y portadas. Se agregan quince juegos (IDs `1006`–`1020`) con descripción en inglés, precio ficticio USD, portada SVG original, plataforma principal y ofertas con stock independiente.
 - **Solo demostración:** las portadas SVG son ilustraciones originales no oficiales, no existe afiliación con los editores y las claves entregadas no activan juegos reales.
 ## Credenciales del laboratorio
 
@@ -139,6 +139,7 @@ La frase M10 procede del diseño del cliente Android y se documenta como paráme
 - **Escenarios OWASP:** [especificación móvil](docs/OWASP_MOBILE_LAB_SPEC.md)
 
 
+- **20 productos iniciales:** portadas SVG individuales y stock ficticio de diez licencias por plataforma ofrecida. La búsqueda por título funciona con `?q=`.
 - **2 pedidos iniciales:** `5001` de Alice y `5003` de Bob, cada uno con un solo videojuego.
 - **Bibliotecas iniciales:** un videojuego y una licencia ficticia por usuario.
 - **One purchase per game:** a customer may buy a game only once across all offered platforms. Stock remains independent by platform.
@@ -147,7 +148,7 @@ Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los
 
 Los precios de demostración mantienen sus valores numéricos y se expresan en USD; **no se realizó conversión cambiaria** porque el catálogo es ficticio. Los títulos de muestra anteriores se sustituyen automáticamente al arrancar con el volumen existente, conservando descripciones personalizadas y las compras creadas por usuarios. Para recrear los datos iniciales usa **Account → LAB SETTINGS → Reset Lab Data** en Android. No se importan compras de estados anteriores tras el reset.
 
-La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. En instalaciones anteriores migra la contraseña predeterminada antigua de las cuentas demo al nuevo valor, sin sobrescribir contraseñas personalizadas. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
+La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. En instalaciones anteriores migra la contraseña predeterminada antigua de las cuentas demo al nuevo valor, sin sobrescribir contraseñas personalizadas. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los veinte juegos permanecen).
 
 **Borrado de datos:** `sudo docker compose down -v` elimina el volumen SQLite y las compras existentes. **No cambia el secreto JWT hardcodeado**. Ejecutar únicamente si se desea reiniciar el laboratorio.
 
@@ -174,7 +175,7 @@ La clave de servicio es **pública e insegura de manera intencional para el labo
 {"items":[{"game_id":1005,"platform":"PS5","quantity":1}]}
 ```
 
-Each account can acquire **one license per game, across all platforms**. Repeated IDs, duplicated lines or quantities greater than one are rejected (HTTP 400). A previously purchased game returns HTTP 409 `{"error":"GAME_ALREADY_PURCHASED","message":"You already own this game."}`. Stock is calculated by platform and checked transactionally; insufficient stock returns `409 INSUFFICIENT_LICENSE_STOCK`. A SQLite insert trigger also prevents concurrent or direct writes that would issue a new duplicate license. **Reset Lab Data** restores the two initial orders, exactly one license per account, and the original inventory.
+Each account can acquire **one license per game, across all platforms**. Repeated IDs, duplicated lines or quantities greater than one are rejected (HTTP 400). A previously purchased game returns HTTP 409 `{"error":"GAME_ALREADY_PURCHASED","message":"You already own this game."}`. Stock is calculated by platform and checked transactionally; insufficient stock returns `409 INSUFFICIENT_LICENSE_STOCK`. A SQLite insert trigger also prevents concurrent or direct writes that would issue a new duplicate license. **Reset Lab Data** restores all twenty games and their platform offers, the two initial orders, one seeded license per account, and the original inventory.
 
 ### M6 — Datos personales ficticios de /api/me
 
@@ -225,4 +226,4 @@ Este ZIP **reemplaza** al backend Node.js; no requiere npm ni compilar TypeScrip
 
 La estructura SQLite y el formato `scrypt$<sal>$<hash>` se han conservado para facilitar una futura migración, pero la reutilización de **una base SQLite existente** de la versión Node no ha sido validada extremo a extremo. Para un entorno limpio, inicia con una base de datos nueva. Antes de trasladar datos reales del laboratorio, haz una copia del archivo SQLite y verifica su compatibilidad.
 
-**Estado de validación:** GitHub Actions incluye pruebas Python/OpenAPI y una prueba real de Docker Compose que construye la imagen, inicia FastAPI y verifica los endpoints por HTTP. La instalación en la máquina Kali del usuario requiere comprobación local.
+**Estado de validación:** GitHub Actions incluye pruebas Python/OpenAPI y una prueba real de Docker Compose que construye la imagen, inicia FastAPI y verifica los endpoints por HTTP. La instalación en la máquina Kali del usuario requiere comprobación local. **Portadas Android:** el backend sirve veinte SVG diferentes bajo `/images/`, pero el resolvedor de portadas del cliente Android actualmente solo conoce cinco juegos y utiliza drawables locales. Para visualizar correctamente las quince nuevas portadas en Android se debe actualizar ese componente en el trabajo separado del frontend; no se modifica `android/` desde el backend.
