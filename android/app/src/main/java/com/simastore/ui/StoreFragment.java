@@ -292,7 +292,11 @@ public class StoreFragment extends Fragment {
             tvStateBody.setText(offline && getQuery().isEmpty()
                     ? getString(R.string.store_connect_to_sync) : "");
             btnStateAction.setText(R.string.retry);
-            btnStateAction.setOnClickListener(v -> connectAndLoad(true));
+            btnStateAction.setOnClickListener(v -> {
+                if (networkState.isManuallyOffline()) {
+                    ((MainActivity) requireActivity()).showLabSettings();
+                } else connectAndLoad(true);
+            });
         } else {
             stateContainer.setVisibility(View.GONE);
             rvGames.setVisibility(View.VISIBLE);
