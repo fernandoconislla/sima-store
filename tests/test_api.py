@@ -68,7 +68,7 @@ def test_registration_auth_catalog_and_checkout(client):
         "phone": None, "billing_address": None,
         "date_of_birth": None, "last_login_ip": None,
     }
-    assert len(client.get("/api/games").json()) == 5
+    assert len(client.get("/api/games").json()) == 20
     assert {game["currency"] for game in client.get("/api/games").json()} == {"USD"}
     assert [x["id"] for x in client.get("/api/games?q=grand").json()] == [1001]
     assert client.get("/api/games?q=%25").json() == []
@@ -113,7 +113,7 @@ def test_seeds_and_idempotent_restart():
         filename = str(Path(temp) / "sima.sqlite")
         for i in range(2):
             with TestClient(create_app(db_path=filename,jwt_secret=SECRET,seed_demo_data=True)) as c:
-                assert [g["id"] for g in c.get("/api/games").json()] == [1001,1002,1003,1004,1005]
+                assert [g["id"] for g in c.get("/api/games").json()] == list(range(1001, 1021))
                 for email,uid,order_ids,totals,game_ids in [
                     ("alice@sima-store.test",101,[5001],[79.9],[1001]),
                     ("bob@sima-store.test",102,[5003],[89.9],[1004]),
@@ -364,15 +364,15 @@ def test_migrate_legacy_demo_password_without_resetting_custom_password():
             assert c.post("/api/auth/login", json={
                 "email": "bob@sima-store.test", "password": "SimaStoreDemo!"
             }).status_code == 401
-            assert len(c.get("/api/games").json()) == 5
+            assert len(c.get("/api/games").json()) == 20
 
 
 def test_store_currency_language_and_legacy_description_migration(client):
     from app.db import initialize_database
 
     games = client.get("/api/games").json()
-    assert len(games) == 5
-    assert [g["title"] for g in games] == ["Grand Theft Auto VI","Call of Duty: Modern Warfare 4","Resident Evil Requiem","Marvel's Wolverine","EA SPORTS FC 27"]
+    assert len(games) == 20
+    assert [g["title"] for g in games][:5] == ["Grand Theft Auto VI","Call of Duty: Modern Warfare 4","Resident Evil Requiem","Marvel's Wolverine","EA SPORTS FC 27"]
     assert all(client.get("/api/games/" + str(g["id"])).json()["platform"] == "PS5" for g in games)
     assert all(g["currency"] == "USD" for g in games)
     detail = client.get("/api/games/1001").json()
