@@ -65,7 +65,7 @@ jobs:
           assert all(g["currency"] == "USD" for g in games), games
           assert games[0]["price"] == 79.9
           assert [g["title"] for g in games] == ["Grand Theft Auto VI","Call of Duty: Modern Warfare 4","Resident Evil Requiem","Marvel's Wolverine","EA SPORTS FC 27"]
-          assert all(call("GET", f"/api/games/{g[\'id\']}")["platform"] == "PS5" for g in games)
+          assert all(call("GET", "/api/games/" + str(g["id"]))["platform"] == "PS5" for g in games)
           assert len(call("GET", "/api/games?q=Grand")) == 1
           detail = call("GET", "/api/games/1001")
           assert detail["title"] == "Grand Theft Auto VI" and detail["currency"] == "USD"

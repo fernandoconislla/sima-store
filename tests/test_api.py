@@ -217,7 +217,7 @@ def test_store_currency_language_and_legacy_description_migration(client):
     games = client.get("/api/games").json()
     assert len(games) == 5
     assert [g["title"] for g in games] == ["Grand Theft Auto VI","Call of Duty: Modern Warfare 4","Resident Evil Requiem","Marvel's Wolverine","EA SPORTS FC 27"]
-    assert all(client.get(f"/api/games/{g[\'id\']}").json()["platform"] == "PS5" for g in games)
+    assert all(client.get("/api/games/" + str(g["id"])).json()["platform"] == "PS5" for g in games)
     assert all(g["currency"] == "USD" for g in games)
     detail = client.get("/api/games/1001").json()
     assert detail["description"] == "Explore Vice City and the state of Leonida in Rockstar's open-world crime adventure."
