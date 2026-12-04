@@ -18,6 +18,8 @@ import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
 import com.simastore.data.api.ApiException;
 import com.simastore.data.local.CartStore;
+import com.simastore.data.local.CatalogCacheAsync;
+import com.simastore.data.local.CatalogConnectionState;
 import com.simastore.data.model.GameDetail;
 
 import java.util.Locale;
@@ -41,6 +43,7 @@ public class GameDetailActivity extends AppCompatActivity {
     private CartStore cartStore;
     private int gameId;
     private GameDetail loadedGame;
+    private boolean showingOfflineDetail;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,7 +84,7 @@ public class GameDetailActivity extends AppCompatActivity {
         btnRetry.setOnClickListener(v -> loadGameDetail());
 
         btnAddToCart.setOnClickListener(v -> {
-            if (loadedGame == null) {
+            if (showingOfflineDetail || loadedGame == null) {
                 return;
             }
             if (cartStore.contains(loadedGame.getId())) {
@@ -111,30 +114,65 @@ public class GameDetailActivity extends AppCompatActivity {
         errorContainer.setVisibility(View.GONE);
         progressBar.setVisibility(View.VISIBLE);
         btnAddToCart.setEnabled(false);
-
+        if (new CatalogConnectionState(this).isOffline()) {
+            loadOfflineDetail();
+            return;
+        }
         apiClient.getGameDetail(gameId, new ApiCallback<>() {
-            @Override
-            public void onSuccess(GameDetail result) {
-                loadedGame = result;
-                progressBar.setVisibility(View.GONE);
-                contentContainer.setVisibility(View.VISIBLE);
-                btnAddToCart.setEnabled(true);
-
-                ivCover.setImageResource(CoverDrawableResolver.resolve(result.getId(), result.getImage()));
-                tvPlatform.setText(result.getPlatform());
-                tvTitle.setText(result.getTitle());
-                tvPrice.setText(PriceFormatter.format(result.getCurrency(), result.getPrice()));
-                tvDescription.setText(result.getDescription());
-                updateCartButton();
+            @Override public void onSuccess(GameDetail result) {
+                if (isFinishing() || isDestroyed()) return;
+                showingOfflineDetail = false;
+                new CatalogConnectionState(GameDetailActivity.this).setOffline(false);
+                CatalogCacheAsync.saveDetail(getApplicationContext(), result);
+                displayDetail(result, false);
             }
-
-            @Override
-            public void onError(ApiException error) {
-                progressBar.setVisibility(View.GONE);
-                errorContainer.setVisibility(View.VISIBLE);
-                tvError.setText(error.getMessage());
+            @Override public void onError(ApiException error) {
+                if (isFinishing() || isDestroyed()) return;
+                if (error.isNetworkFailure() || error.getStatusCode() >= 500) {
+                    new CatalogConnectionState(GameDetailActivity.this).setOffline(true);
+                    loadOfflineDetail();
+                } else {
+                    progressBar.setVisibility(View.GONE);
+                    errorContainer.setVisibility(View.VISIBLE);
+                    tvError.setText(error.getMessage());
+                }
             }
         });
+    }
+
+    private void loadOfflineDetail() {
+        CatalogCacheAsync.loadDetail(getApplicationContext(), gameId, (game, failure) -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (failure != null || game == null) {
+                progressBar.setVisibility(View.GONE);
+                errorContainer.setVisibility(View.VISIBLE);
+                tvError.setText(R.string.store_no_saved_catalog);
+            } else {
+                showingOfflineDetail = true;
+                displayDetail(game, true);
+            }
+        });
+    }
+
+    private void displayDetail(GameDetail result, boolean offline) {
+        loadedGame = result;
+        progressBar.setVisibility(View.GONE);
+        contentContainer.setVisibility(View.VISIBLE);
+        errorContainer.setVisibility(View.GONE);
+        ivCover.setImageResource(CoverDrawableResolver.resolve(result.getId(), result.getImage()));
+        tvPlatform.setText(result.getPlatform());
+        tvTitle.setText(result.getTitle());
+        tvPrice.setText(PriceFormatter.format(result.getCurrency(), result.getPrice()));
+        tvDescription.setText(offline && result.getDescription().isEmpty()
+                ? getString(R.string.store_offline_description_missing)
+                : result.getDescription());
+        updateCartButton();
+        if (offline) {
+            btnAddToCart.setEnabled(false);
+            btnAddToCart.setText(R.string.store_offline_detail);
+        } else {
+            btnAddToCart.setEnabled(true);
+        }
     }
 
     /** Only this sheet's actions are interactive until dismissed. */
@@ -170,7 +208,7 @@ public class GameDetailActivity extends AppCompatActivity {
         int count = cartStore.getCount();
         tvCartBadge.setText(String.valueOf(count));
         tvCartBadge.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
-        if (loadedGame == null) {
+        if (loadedGame == null || showingOfflineDetail) {
             return;
         }
         if (cartStore.contains(loadedGame.getId())) {
