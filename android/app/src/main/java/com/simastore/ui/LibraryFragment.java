@@ -20,6 +20,7 @@ import com.simastore.R;
 import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
 import com.simastore.data.api.ApiException;
+import com.simastore.data.local.CatalogConnectionState;
 import com.simastore.data.local.LicenseSync;
 import com.simastore.data.local.ServerConfigStore;
 import com.simastore.data.local.SessionStore;
@@ -145,7 +146,8 @@ public class LibraryFragment extends Fragment {
 
         final int userId = sessionStore.getUserId();
         final String token = sessionStore.getToken();
-        final boolean serverReady = serverConfigStore.isConfigured();
+        final boolean serverReady = serverConfigStore.isConfigured()
+                && !new CatalogConnectionState(requireContext()).isManuallyOffline();
         if (showSpinner) progressBar.setVisibility(View.VISIBLE);
         stateContainer.setVisibility(View.GONE);
 
