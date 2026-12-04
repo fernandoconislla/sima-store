@@ -113,7 +113,8 @@ public class GameDetailActivity extends AppCompatActivity {
         updateCartButton();
         if (firstResume) {
             firstResume = false;
-        } else if (!currentSessionIdentity().equals(lastSessionIdentity)) {
+        } else {
+            // Re-fetch after Cart closes: ownership can change without a new session.
             lastSessionIdentity = currentSessionIdentity();
             loadGameDetail();
         }

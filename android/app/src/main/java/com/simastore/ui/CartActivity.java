@@ -50,7 +50,7 @@ public class CartActivity extends AppCompatActivity {
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && sessionStore.isLoggedIn()) {
                     tvCartError.setVisibility(View.GONE);
-                    checkAlreadyPurchasedBeforeCheckout();
+                    checkAlreadyPurchasedBeforeCheckout(false);
                 }
             });
 
@@ -127,10 +127,10 @@ public class CartActivity extends AppCompatActivity {
             return;
         }
 
-        checkAlreadyPurchasedBeforeCheckout();
+        checkAlreadyPurchasedBeforeCheckout(true);
     }
 
-    private void checkAlreadyPurchasedBeforeCheckout() {
+    private void checkAlreadyPurchasedBeforeCheckout(boolean submitIfClean) {
         if (!sessionStore.isLoggedIn() || validatingPurchase) return;
         validatingPurchase = true;
         final String tokenAtStart = sessionStore.getToken();
@@ -169,7 +169,11 @@ public class CartActivity extends AppCompatActivity {
                     refreshCart();
                     return;
                 }
-                submitOrder(tokenAtStart, gameIds);
+                if (submitIfClean) {
+                    submitOrder(tokenAtStart, gameIds);
+                } else {
+                    finishValidation();
+                }
             }
             @Override public void onError(ApiException error) {
                 if (isFinishing() || isDestroyed()) return;
