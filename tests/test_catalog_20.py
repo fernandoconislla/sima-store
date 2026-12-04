@@ -34,9 +34,22 @@ def test_all_twenty_products_have_unique_covers_and_valid_platform_offers():
         1006: "/images/clair-obscur-expedition-33-pixel.webp",
         1014: "/images/split-fiction-pixel.webp",
         1017: "/images/elden-ring-nightreign-pixel.webp",
+        1007: "/images/assassins-creed-shadows-pixel.webp",
+        1008: "/images/doom-the-dark-ages-pixel.webp",
+        1009: "/images/monster-hunter-wilds-pixel.webp",
+        1010: "/images/ghost-of-yotei-pixel.webp",
+        1011: "/images/death-stranding-2-pixel.webp",
+        1012: "/images/borderlands-4-pixel.webp",
+        1013: "/images/kingdom-come-deliverance-ii-pixel.webp",
+        1015: "/images/silent-hill-f-pixel.webp",
+        1016: "/images/metal-gear-solid-delta-pixel.webp",
+        1018: "/images/hollow-knight-silksong-pixel.webp",
+        1019: "/images/battlefield-6-pixel.webp",
+        1020: "/images/pragmata-pixel.webp",
     }
     assert {g[0]: g[5] for g in GAMES if g[5].endswith(".webp")} == pixel_covers
-    assert sum(g[5].endswith(".svg") for g in GAMES) == 12
+    assert len(pixel_covers) == 20
+    assert sum(g[5].endswith(".svg") for g in GAMES) == 0
     assert all(g[4] > 0 and g[3] == "PS5" for g in GAMES)
     assert all(len(g[2]) > 50 for g in GAMES)
     offer_map = {(id, platform): (price, stock) for id, platform, price, stock in GAME_OFFERS}

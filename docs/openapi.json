@@ -284,7 +284,7 @@
                     "title": "Assassin's Creed Shadows",
                     "price": 69.9,
                     "currency": "USD",
-                    "image": "/images/assassins-creed-shadows.svg",
+                    "image": "/images/assassins-creed-shadows-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -292,7 +292,7 @@
                     "title": "DOOM: The Dark Ages",
                     "price": 69.9,
                     "currency": "USD",
-                    "image": "/images/doom-the-dark-ages.svg",
+                    "image": "/images/doom-the-dark-ages-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -300,7 +300,7 @@
                     "title": "Monster Hunter Wilds",
                     "price": 59.9,
                     "currency": "USD",
-                    "image": "/images/monster-hunter-wilds.svg",
+                    "image": "/images/monster-hunter-wilds-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -308,7 +308,7 @@
                     "title": "Ghost of Yōtei",
                     "price": 69.9,
                     "currency": "USD",
-                    "image": "/images/ghost-of-yotei.svg",
+                    "image": "/images/ghost-of-yotei-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -316,7 +316,7 @@
                     "title": "Death Stranding 2: On the Beach",
                     "price": 69.9,
                     "currency": "USD",
-                    "image": "/images/death-stranding-2.svg",
+                    "image": "/images/death-stranding-2-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -324,7 +324,7 @@
                     "title": "Borderlands 4",
                     "price": 69.9,
                     "currency": "USD",
-                    "image": "/images/borderlands-4.svg",
+                    "image": "/images/borderlands-4-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -332,7 +332,7 @@
                     "title": "Kingdom Come: Deliverance II",
                     "price": 59.9,
                     "currency": "USD",
-                    "image": "/images/kingdom-come-deliverance-ii.svg",
+                    "image": "/images/kingdom-come-deliverance-ii-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -348,7 +348,7 @@
                     "title": "Silent Hill f",
                     "price": 59.9,
                     "currency": "USD",
-                    "image": "/images/silent-hill-f.svg",
+                    "image": "/images/silent-hill-f-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -356,7 +356,7 @@
                     "title": "Metal Gear Solid Delta: Snake Eater",
                     "price": 59.9,
                     "currency": "USD",
-                    "image": "/images/metal-gear-solid-delta.svg",
+                    "image": "/images/metal-gear-solid-delta-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -372,7 +372,7 @@
                     "title": "Hollow Knight: Silksong",
                     "price": 29.9,
                     "currency": "USD",
-                    "image": "/images/hollow-knight-silksong.svg",
+                    "image": "/images/hollow-knight-silksong-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -380,7 +380,7 @@
                     "title": "Battlefield 6",
                     "price": 69.9,
                     "currency": "USD",
-                    "image": "/images/battlefield-6.svg",
+                    "image": "/images/battlefield-6-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -388,7 +388,7 @@
                     "title": "Pragmata",
                     "price": 59.9,
                     "currency": "USD",
-                    "image": "/images/pragmata.svg",
+                    "image": "/images/pragmata-pixel.webp",
                     "purchased": false
                   }
                 ]

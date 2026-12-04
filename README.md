@@ -38,7 +38,7 @@ Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca
 - Autenticación mediante **JWT HS256**, expiración de 24 h y clave de laboratorio fija en `app/main.py`. Hashes de contraseña **scrypt**.
 - **Swagger UI autogenerado** desde los tipos Pydantic y las mismas rutas de FastAPI.
 - **Un contenedor Docker**, base persistente en volumen; `restart: "no"`.
-- Puerto `8100`. Portadas originales no oficiales: ocho ilustraciones pixel art WebP (640 × 960) y doce portadas SVG de demostración.
+- Puerto `8100`. Veinte portadas pixel art individuales WebP (640 × 960), originales y no oficiales; los SVG anteriores se conservan como respaldo.
 
 ### Ejecutar en Kali Linux
 
@@ -139,7 +139,7 @@ La frase M10 procede del diseño del cliente Android y se documenta como paráme
 - **Escenarios OWASP:** [especificación móvil](docs/OWASP_MOBILE_LAB_SPEC.md)
 
 
-- **20 productos iniciales:** ocho portadas nuevas pixel art WebP y doce SVG pendientes de sustituir; stock ficticio de diez licencias por plataforma ofrecida. La búsqueda por título funciona con `?q=`.
+- **20 productos iniciales:** una portada pixel art WebP por juego y stock ficticio de diez licencias por plataforma ofrecida. La búsqueda por título funciona con `?q=`.
 - **2 pedidos iniciales:** `5001` de Alice y `5003` de Bob, cada uno con un solo videojuego.
 - **Bibliotecas iniciales:** un videojuego y una licencia ficticia por usuario.
 - **One purchase per game:** a customer may buy a game only once across all offered platforms. Stock remains independent by platform.
@@ -226,4 +226,4 @@ Este ZIP **reemplaza** al backend Node.js; no requiere npm ni compilar TypeScrip
 
 La estructura SQLite y el formato `scrypt$<sal>$<hash>` se han conservado para facilitar una futura migración, pero la reutilización de **una base SQLite existente** de la versión Node no ha sido validada extremo a extremo. Para un entorno limpio, inicia con una base de datos nueva. Antes de trasladar datos reales del laboratorio, haz una copia del archivo SQLite y verifica su compatibilidad.
 
-**Estado de validación:** GitHub Actions incluye pruebas Python/OpenAPI y una prueba real de Docker Compose que construye la imagen, inicia FastAPI y verifica los endpoints por HTTP. La instalación en la máquina Kali del usuario requiere comprobación local. **Portadas Android:** el backend entrega las rutas actualizadas de 20 juegos (`image` apunta a WebP pixel art para 8 títulos y a SVG para los otros 12). El cliente Android utiliza un resolvedor de drawables locales que no consume automáticamente estas imágenes HTTP; el frontend deberá actualizarse por separado para mostrarlas. No se modifica `android/` desde el backend.
+**Estado de validación:** GitHub Actions incluye pruebas Python/OpenAPI y una prueba real de Docker Compose que construye la imagen, inicia FastAPI y verifica los endpoints por HTTP. La instalación en la máquina Kali del usuario requiere comprobación local. **Portadas Android:** el backend entrega las rutas actualizadas de los 20 juegos (`image` apunta a una portada WebP pixel art independiente para cada uno). El cliente Android utiliza un resolvedor de drawables locales que no consume automáticamente estas imágenes HTTP; el frontend deberá actualizarse por separado para mostrarlas. No se modifica `android/` desde el backend.
