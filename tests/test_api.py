@@ -402,7 +402,7 @@ def test_m6_existing_database_migration_is_idempotent_and_preserves_custom_data(
         path = str(Path(directory) / "legacy.sqlite")
         # Recreate pre-M6 schema, without the four new SQLite columns.
         old_schema = SCHEMA.replace(
-            "    created_at TEXT NOT NULL,\\n    phone TEXT,\\n    billing_address TEXT,\\n    date_of_birth TEXT,\\n    last_login_ip TEXT",
+            "    created_at TEXT NOT NULL,\n    phone TEXT,\n    billing_address TEXT,\n    date_of_birth TEXT,\n    last_login_ip TEXT",
             "    created_at TEXT NOT NULL",
         )
         assert old_schema != SCHEMA
