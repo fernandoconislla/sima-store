@@ -21,7 +21,7 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 | M1 credencial de validador hardcodeada | Android + FastAPI + Swagger implementados |
 | M2 jsoup 1.14.3 | Dependencia Gradle declarada; exploit no implementado por decisión |
 | M3 brute force PIN local | PIN/UI/verificador implementados; prueba UI-ADB pendiente |
-| M4 SQLi local extracción de hash PIN | **Pendiente de diseño y de implementación** |
+| M4 SQLi local extracción de hash PIN | **Implementado en fuente**: búsqueda local de biblioteca SQLite con UNION SELECT; prueba ADB/UI pendiente |
 | M5 HTTPS sin certificate pinning | Configuración Android parcialmente preparada; TLS/Burp/comparación pendientes |
 | M6 PII demo en Logcat | Backend: perfil JWT ampliado a siete campos con migración SQLite. Android: la evidencia histórica de Logcat cubre solo ID, nombre y correo; consumo/registro de los nuevos datos pendiente de verificación. |
 | M7 root detection bypass solo en perfil | Implementado en fuente; bypass dinámico pendiente |
@@ -31,6 +31,16 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 | M10 frase AES hardcodeada con JSON local AES-GCM | Implementado en fuente y script offline; prueba dispositivo pendiente |
 
 **Sin validación afirmada:** no se ha comprobado compilación Android limpia en este entorno, ni las 11 demostraciones end-to-end en Genymotion. Presencia de código ≠ evidencia de explotación. Backend y documentación técnica deben validarse por sus propias pruebas CI.
+
+## Arquitectura de biblioteca híbrida y M4
+
+- **Tienda**: catálogo, búsqueda y precios desde FastAPI; la compra requiere conexión y validación del servidor.
+- **Biblioteca**: sincronización de juegos comprados desde GET /api/library. Un índice SQLite `library_index` contiene solo metadatos (sin license_key), indexado por usuario.
+- **Offline**: la biblioteca utiliza los registros previamente sincronizados y muestra aviso persistente; sin copia previa no inventa licencias ni compras.
+- **M10 intacto**: las claves de activación siguen en el JSON cifrado AES-GCM por usuario. `ActivationKeyActivity` continúa leyéndolas desde este archivo.
+- **M4**: el buscador de Mi biblioteca ejecuta deliberadamente SQL no parametrizado; el ejercicio UNION SELECT revela el hash del PIN (no el PIN ni ninguna licencia). Ver [laboratorio M4](M4_SQLITE_LOCAL_LIBRARY_SEARCH.md).
+- **Migración SQLite v1 → v2**: crea tabla de índice, conserva tabla pin_security y los PIN existentes.
+- **Estado de QA:** prueba instrumental añadida, pero compilación y explotación en emulador aún no ejecutadas.
 
 ## Principios obligatorios
 

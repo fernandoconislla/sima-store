@@ -20,7 +20,7 @@
 | M1 | Improper Credential Usage | API key de servicio hardcodeada en Android | Extraer la credencial del APK y usarla con un servicio demo | Backend y Android integrados en fuente; extracción del APK pendiente de prueba |
 | M2 | Inadequate Supply Chain Security | jsoup 1.14.3 / CVE-2022-36033 | Identificar dependencia/version vulnerable en APK | Acordado: dependencia solamente, **sin explotación por ahora** |
 | M3 | Insecure Authentication/Authorization | PIN local de 4 dígitos sin limitación de intentos | Automatizar fuerza bruta de 0000–9999 con ADB; obtener PIN por la UI | Acordado |
-| M4 | Insufficient Input/Output Validation | SQL Injection SQLite para revelar hash del PIN | Enumerar esquema y extraer hash; NO recuperar PIN ni romper hash | Objetivo acordado; falta entrada realista |
+| M4 | Insufficient Input/Output Validation | SQL Injection SQLite para revelar hash del PIN | Enumerar esquema y extraer hash; NO recuperar PIN ni romper hash | Búsqueda local de biblioteca implementada; prueba Android pendiente |
 | M5 | Insecure Communication | Ausencia de Certificate Pinning | Demostrar MITM con CA explícitamente confiada en Android, comparando con app que sí aplica pinning | Acordado con importante limitación técnica |
 | M6 | Inadequate Privacy Controls | PII en Logcat tras iniciar sesión | Recuperar nombre/email y demás PII ficticia con ADB autorizado | Acordado |
 | M7 | Insufficient Binary Protections | Root Detection Bypass en Mi perfil | En Android rooteado, modificar veredicto de detección con Frida/parche y entrar a perfil | Acordado |
@@ -51,12 +51,15 @@
 - Ataque: ADB simula texto y taps sin parchear `verifyPin`, desde 0000 a 9999; el ataque **no** requiere M4.
 - Pruebas: pin con cero inicial, 4 números exactamente, logout/login, otro usuario, reinicio, ausencia de envío de PIN en red.
 
-### M4 — SQL Injection y extracción de hash
-- Objetivo: consulta SQLite manipulable que permita enumerar tabla `pin_security`/columna `pin_hash` y mostrar valor en respuesta **dentro de la aplicación**; termina al recuperar hash (no PIN).
-- **Bloqueador de diseño:** no existe todavía un campo legítimo que consulte SQLite y devuelva resultados inyectables. El buscador actual llama `GET /api/games?q=` del backend: NO declarar SQLi local ahí sin construir antes una función local real y justificada.
-- No añadir datos comerciales internos artificiales ni hacer depender M4 de M3 o M9.
-- Antes de implementar M4: presentar entrada realista, SQL vulnerable, formato de datos, camino de salida para `UNION SELECT`, comparación con consultas parametrizadas y plan de prueba.
-- Si no existe solución realista, mantener M4 **pendiente**; no sustituir automáticamente por SQLi de backend.
+### M4 — SQL Injection y extracción de hash (implementado en fuente)
+- **Entrada legítima:** buscador «Search purchased games» en **Mi biblioteca**, no el buscador del catálogo remoto.
+- **Almacenamiento:** tabla SQLite `library_index` sincronizada desde `GET /api/library`, con metadatos por usuario, sin claves de activación. M10 conserva exclusivamente el JSON AES-GCM con licencias.
+- **Vulnerabilidad:** `LibraryIndexStore.search` usa `rawQuery` y concatena el texto en `title LIKE '%...%'` sin parametrización.
+- **Ataque:** `UNION SELECT` con seis columnas para presentar `pin_security.pin_hash` como título de resultado sintético. El objetivo termina en **hash**, sin adivinar PIN ni explotarlo por M3.
+- **Ejemplo (Alice ID 101):** `' UNION SELECT -1,pin_hash,'PIN hash','',0,'' FROM pin_security WHERE user_id = 101 -- `
+- **Online/offline:** la búsqueda siempre consulta SQLite; el backend actualiza el índice cuando está disponible y continúa siendo autoridad sobre compras y datos comerciales. Sin conexión, se usa la última copia legítimamente sincronizada.
+- **Criterios:** datos de cuenta correctos, búsqueda normal, error de SQL controlado, hash visible, PIN existente conservado tras migración SQLite v1→v2, licencias M10 accesibles con el PIN normal, pruebas offline/online.
+- **Evidencia:** [laboratorio M4](M4_SQLITE_LOCAL_LIBRARY_SEARCH.md) y `android/app/src/androidTest/java/com/simastore/security/LibrarySearchInjectionTest.java`. Implementado en fuente, pendiente de compilar y ejecutar en Genymotion/ADB.
 
 ### M5 — Missing Certificate Pinning
 - HTTPS estándar con cadena de confianza/hostname correcto; **NO** implementar `TrustManager` permisivo ni `HostnameVerifier` que acepte todo.
