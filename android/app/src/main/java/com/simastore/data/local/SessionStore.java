@@ -11,10 +11,6 @@ public class SessionStore {
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_USER_NAME = "user_name";
     private static final String KEY_USER_EMAIL = "user_email";
-    private static final String KEY_USER_PHONE = "user_phone";
-    private static final String KEY_USER_BILLING_ADDRESS = "user_billing_address";
-    private static final String KEY_USER_DATE_OF_BIRTH = "user_date_of_birth";
-    private static final String KEY_USER_LAST_LOGIN_IP = "user_last_login_ip";
 
     private final SharedPreferences prefs;
 
@@ -43,11 +39,7 @@ public class SessionStore {
         }
         String name = prefs.getString(KEY_USER_NAME, "");
         String email = prefs.getString(KEY_USER_EMAIL, "");
-        return new User(id, name, email,
-                prefs.getString(KEY_USER_PHONE, ""),
-                prefs.getString(KEY_USER_BILLING_ADDRESS, ""),
-                prefs.getString(KEY_USER_DATE_OF_BIRTH, ""),
-                prefs.getString(KEY_USER_LAST_LOGIN_IP, ""));
+        return new User(id, name, email);
     }
 
     public void saveSession(String token, User user) {
@@ -56,10 +48,6 @@ public class SessionStore {
                 .putInt(KEY_USER_ID, user.getId())
                 .putString(KEY_USER_NAME, user.getName())
                 .putString(KEY_USER_EMAIL, user.getEmail())
-                .putString(KEY_USER_PHONE, user.getPhone())
-                .putString(KEY_USER_BILLING_ADDRESS, user.getBillingAddress())
-                .putString(KEY_USER_DATE_OF_BIRTH, user.getDateOfBirth())
-                .putString(KEY_USER_LAST_LOGIN_IP, user.getLastLoginIp())
                 .apply();
     }
 
@@ -68,10 +56,6 @@ public class SessionStore {
                 .putInt(KEY_USER_ID, user.getId())
                 .putString(KEY_USER_NAME, user.getName())
                 .putString(KEY_USER_EMAIL, user.getEmail())
-                .putString(KEY_USER_PHONE, user.getPhone())
-                .putString(KEY_USER_BILLING_ADDRESS, user.getBillingAddress())
-                .putString(KEY_USER_DATE_OF_BIRTH, user.getDateOfBirth())
-                .putString(KEY_USER_LAST_LOGIN_IP, user.getLastLoginIp())
                 .apply();
     }
 

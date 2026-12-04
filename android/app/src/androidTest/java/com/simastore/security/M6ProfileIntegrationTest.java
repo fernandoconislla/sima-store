@@ -33,7 +33,7 @@ public class M6ProfileIntegrationTest {
         assertEquals("192.0.2.10", u.getLastLoginIp());
     }
 
-    @Test public void persistsAndReloadsSevenFieldsWithoutChangingJwt() throws Exception {
+    @Test public void existingSessionPersistenceRemainsBackwardCompatible() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SessionStore store = new SessionStore(context);
         store.clear();
@@ -45,10 +45,12 @@ public class M6ProfileIntegrationTest {
             assertEquals(source.getId(), cached.getId());
             assertEquals(source.getName(), cached.getName());
             assertEquals(source.getEmail(), cached.getEmail());
-            assertEquals(source.getPhone(), cached.getPhone());
-            assertEquals(source.getBillingAddress(), cached.getBillingAddress());
-            assertEquals(source.getDateOfBirth(), cached.getDateOfBirth());
-            assertEquals(source.getLastLoginIp(), cached.getLastLoginIp());
+            // New PII stays in the live User object; do not create additional
+            // unencrypted PII-at-rest fields in the pre-existing M9 preferences.
+            assertEquals("", cached.getPhone());
+            assertEquals("", cached.getBillingAddress());
+            assertEquals("", cached.getDateOfBirth());
+            assertEquals("", cached.getLastLoginIp());
             assertEquals("M6-TEST-JWT", store.getToken());
         } finally {
             store.clear();
