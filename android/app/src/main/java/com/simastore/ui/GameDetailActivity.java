@@ -163,13 +163,16 @@ public class GameDetailActivity extends AppCompatActivity {
         tvPlatform.setText(result.getPlatform());
         tvTitle.setText(result.getTitle());
         tvPrice.setText(PriceFormatter.format(result.getCurrency(), result.getPrice()));
-        tvDescription.setText(offline && result.getDescription().isEmpty()
+        String description = result.getDescription().isEmpty()
                 ? getString(R.string.store_offline_description_missing)
+                : result.getDescription();
+        tvDescription.setText(offline
+                ? getString(R.string.store_offline_detail) + "\n\n" + description
                 : result.getDescription());
         updateCartButton();
         if (offline) {
             btnAddToCart.setEnabled(false);
-            btnAddToCart.setText(R.string.store_offline_detail);
+            btnAddToCart.setText(R.string.store_purchase_offline);
         } else {
             btnAddToCart.setEnabled(true);
         }

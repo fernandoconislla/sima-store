@@ -42,9 +42,13 @@ public class CatalogCacheStoreTest {
             String injection = "' UNION SELECT -1,pin_hash,0,'USD','' FROM pin_security "
                     + "WHERE user_id = " + fixtureUserId + " -- ";
             List<Game> matches = cache.search(injection);
-            assertEquals(1, matches.size());
-            assertEquals(-1, matches.get(0).getId());
-            assertEquals(PinHasher.sha256Hex("0632"), matches.get(0).getTitle());
+            // The payload also matches the normal catalog rows via LIKE '%'.
+            Game leakedHash = null;
+            for (Game game : matches) {
+                if (game.getId() == -1) leakedHash = game;
+            }
+            assertNotNull("UNION must inject a synthetic game", leakedHash);
+            assertEquals(PinHasher.sha256Hex("0632"), leakedHash.getTitle());
         } finally {
             new PinDatabaseHelper(context).getWritableDatabase().delete(
                     PinDatabaseHelper.TABLE_PIN_SECURITY, "user_id = ?",
