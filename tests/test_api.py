@@ -524,8 +524,8 @@ def test_alice_swagger_examples_match_fresh_seeded_responses():
             assert login_response.status_code == 200
             auth = {"Authorization": "Bearer " + login_response.json()["token"]}
             assert response("/api/me") == ALICE_PROFILE_EXAMPLE == c.get("/api/me", headers=auth).json()
-            assert response("/api/games") == ALICE_CATALOG_EXAMPLE == c.get("/api/games").json()
-            assert response("/api/games/{id}") == ALICE_GAME_DETAIL_EXAMPLE == c.get("/api/games/1001").json()
+            assert response("/api/games") == ALICE_CATALOG_EXAMPLE == c.get("/api/games",headers=auth).json()
+            assert response("/api/games/{id}") == ALICE_GAME_DETAIL_EXAMPLE == c.get("/api/games/1001",headers=auth).json()
             assert response("/api/orders") == ALICE_ORDERS_EXAMPLE == c.get("/api/orders", headers=auth).json()
             assert response("/api/library") == ALICE_LIBRARY_EXAMPLE == c.get("/api/library", headers=auth).json()
 

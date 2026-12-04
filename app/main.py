@@ -249,8 +249,13 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
               tags=["Orders"], summary="Place demo order",
               description="One license per user and game across all platforms. Accept unique game_ids for PS5 or items with game_id, platform and quantity=1. Previously purchased titles return 409 GAME_ALREADY_PURCHASED. Stock checks and checkout are atomic.",
               responses=ERRORS,
-              openapi_extra={"requestBody": {"content": {"application/json": {
-                  "example": ALICE_NEW_ORDER_EXAMPLE}}}})
+              openapi_extra={
+                  "requestBody": {"content": {"application/json": {
+                      "example": ALICE_NEW_ORDER_EXAMPLE}}},
+                  "responses": {"409": {"content": {"application/json": {
+                      "example": {"error": "GAME_ALREADY_PURCHASED",
+                                  "message": "You already own this game."}}}}}
+              })
     def create_order(data: CreateOrderRequest, user: Annotated[sqlite3.Row, Depends(get_user)]):
         user_id = user["id"]
         if data.game_ids is not None:
