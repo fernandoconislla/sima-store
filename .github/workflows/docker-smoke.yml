@@ -115,12 +115,17 @@ jobs:
           from urllib.error import HTTPError
 
           BASE = "http://127.0.0.1:8100/license-validator"
+          with urlopen("http://127.0.0.1:8100/api/openapi.json", timeout=10) as resp:
+              spec = json.load(resp)
+          assert len(spec["paths"]) == 8  # /api/orders has GET and POST
+          assert sum(method in ("get", "post", "put", "patch", "delete")
+                     for ops in spec["paths"].values() for method in ops) == 9
+          assert "/license-validator/api/licenses/validate" in spec["paths"]
+          assert spec["paths"]["/license-validator/api/licenses/validate"]["post"]["security"] == [{"APIKeyHeader": []}]
+          assert spec["components"]["securitySchemes"]["APIKeyHeader"]["name"] == "X-API-Key"
+          assert spec["components"]["securitySchemes"]["HTTPBearer"]["type"] == "http"
           with urlopen(BASE + "/api/docs", timeout=10) as resp:
               assert b"Swagger UI" in resp.read()
-          with urlopen(BASE + "/api/openapi.json", timeout=10) as resp:
-              spec = json.load(resp)
-          assert set(spec["paths"]) == {"/api/licenses/validate"}
-          assert spec["components"]["securitySchemes"]["APIKeyHeader"]["name"] == "X-API-Key"
 
           body = json.dumps({"game_id":1001, "license_key":"SIMA-00000065-00001389-000003E9"}).encode()
           def validate(headers):
@@ -139,7 +144,7 @@ jobs:
           assert code == 200 and data == {
               "valid": True, "game_id": 1001, "game_title": "Grand Theft Auto VI"
           }, (code, data)
-          print("Independent validator: Swagger, 401, 403, and demo license validated")
+          print("Unified Swagger: nine operations, 401, 403, and demo license validated")
           PY
       - name: Verify hardcoded JWT signing key survives a container restart
         shell: bash

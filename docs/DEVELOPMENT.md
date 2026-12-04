@@ -47,15 +47,15 @@ Cliente Android (Java/XML)  [pendiente]
          |
          v
 FastAPI / Python 3.13   :8100
-   |- 8 endpoints de negocio
+   |- 9 operaciones documentadas (8 comerciales + 1 validador)
    |- Swagger automático
    |- recursos estáticos /brand y /images
    \- SQLite en volumen /data
 ```
 
 
-## License validator (separate Swagger)
+## License validator (unified Swagger)
 
-The educational license validation service is mounted at `/license-validator` in the **same Docker container**, using the same SQLite database. It has one endpoint, `POST /license-validator/api/licenses/validate`, and a separate Swagger UI at `http://localhost:8100/license-validator/api/docs`. Authentication uses the fixed `X-API-Key` header, not the customer JWT. See `docs/LICENSE_VALIDATOR.md`.
+The educational license validator is an **APIRouter included in the same FastAPI application**, container, and SQLite database. Its endpoint remains `POST /license-validator/api/licenses/validate`, under the **License Validator** tag in the **single Swagger UI** at `http://localhost:8100/api/docs`. Authentication uses the fixed `X-API-Key` header, not the customer JWT. The previous validator docs URLs redirect to the unified UI. See `docs/LICENSE_VALIDATOR.md`.
 
-`python -m app.export_openapi` now generates **both** `docs/openapi.json` and `docs/license_validator_openapi.json`. The `--check` mode validates both snapshots. Never add validator operations to the eight main-store business routes.
+`python -m app.export_openapi` now generates **one** `docs/openapi.json` with nine operations and two independent security schemes (`HTTPBearer`, `APIKeyHeader`). The `--check` mode validates this unified snapshot. Keep the original eight commercial routes unchanged.

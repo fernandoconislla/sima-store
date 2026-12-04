@@ -14,6 +14,7 @@ EXPECTED_PATHS = {
     "POST /api/auth/register", "POST /api/auth/login", "GET /api/me",
     "GET /api/games", "GET /api/games/{id}", "POST /api/orders",
     "GET /api/orders", "GET /api/library",
+    "POST /license-validator/api/licenses/validate",
 }
 
 
@@ -31,17 +32,19 @@ def login(client, email="alice@sima-store.test", password="SimaStoreDemo!"):
     return {"Authorization": "Bearer " + response.json()["token"]}
 
 
-def test_openapi_exactly_eight_business_routes(client):
+def test_openapi_exactly_nine_operations(client):
     doc = client.get("/api/openapi.json")
     assert doc.status_code == 200
     info = doc.json()
     assert info["openapi"] == "3.0.3"
-    assert [tag["name"] for tag in info["tags"]] == ["Authentication","Account","Games","Orders","Library"]
+    assert [tag["name"] for tag in info["tags"]] == ["Authentication","Account","Games","Orders","Library","License Validator"]
     assert info["components"]["schemas"]["Game"]["properties"]["currency"]["const"] == "USD"
     assert info["components"]["schemas"]["Order"]["properties"]["currency"]["const"] == "USD"
     found = {f"{method.upper()} {path}" for path,methods in info["paths"].items()
              for method in methods if method in ("get","post","put","delete","patch")}
     assert found == EXPECTED_PATHS
+    assert info['components']['securitySchemes']['APIKeyHeader']['name'] == 'X-API-Key'
+    assert info['paths']['/license-validator/api/licenses/validate']['post']['security'] == [{'APIKeyHeader': []}]
     assert info["paths"]["/api/orders"]["post"]["security"]
     assert any(p["name"] == "q" for p in info["paths"]["/api/games"]["get"]["parameters"])
     assert client.get("/api/docs").status_code == 200

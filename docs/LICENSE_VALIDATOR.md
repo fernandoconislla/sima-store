@@ -1,9 +1,10 @@
 # License validation service (M1)
 
-SIMA Store now includes a separate demo **license validator** integrated into the **same FastAPI container and SQLite database**. The eight original store business endpoints remain unchanged.
+SIMA Store includes a demo **license validator** in the **same FastAPI app, Docker container, SQLite database, and unified Swagger contract**. The eight existing commercial operations remain unchanged; there are nine documented operations in total.
 
-- **Service Swagger:** `http://localhost:8100/license-validator/api/docs`
-- **Service OpenAPI:** `http://localhost:8100/license-validator/api/openapi.json`
+- **Unified Swagger (store + validator):** `http://localhost:8100/api/docs`
+- **Unified OpenAPI:** `http://localhost:8100/api/openapi.json`
+- **Legacy validator docs URLs:** Redirect to the unified Swagger/OpenAPI.
 - **Endpoint:** `POST /license-validator/api/licenses/validate`
 - **Required header:** `X-API-Key: SIMA_LICENSE_VALIDATOR_KEY`
 - **Customer JWT:** Not required. The service API key is an independent credential.

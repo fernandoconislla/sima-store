@@ -300,16 +300,6 @@
             },
             "description": "Bad Request"
           },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
           "401": {
             "content": {
               "application/json": {
@@ -319,6 +309,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
           },
           "422": {
             "description": "Validation Error",
@@ -496,6 +496,73 @@
         "security": [
           {
             "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/license-validator/api/licenses/validate": {
+      "post": {
+        "tags": [
+          "License Validator"
+        ],
+        "summary": "Validate a demo game license",
+        "description": "Checks whether the provided fictional activation key was issued for the specified game. Returns valid=false for unknown or mismatched keys; does not require a customer JWT. For training only.",
+        "operationId": "validate_license_license_validator_api_licenses_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LicenseValidationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseValidationResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
           }
         ]
       }
@@ -683,6 +750,69 @@
           "purchased_at"
         ],
         "title": "LibraryItem"
+      },
+      "LicenseValidationRequest": {
+        "properties": {
+          "game_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Game Id",
+            "examples": [
+              1001
+            ]
+          },
+          "license_key": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "License Key",
+            "examples": [
+              "SIMA-00000065-00001389-000003E9"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "game_id",
+          "license_key"
+        ],
+        "title": "LicenseValidationRequest"
+      },
+      "LicenseValidationResult": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "game_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Id"
+          },
+          "game_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valid"
+        ],
+        "title": "LicenseValidationResult"
       },
       "LoginRequest": {
         "properties": {
@@ -903,6 +1033,11 @@
       }
     },
     "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
       "HTTPBearer": {
         "type": "http",
         "scheme": "bearer",
@@ -930,6 +1065,10 @@
     {
       "name": "Library",
       "description": "Owned games and demo activation keys"
+    },
+    {
+      "name": "License Validator",
+      "description": "Validate fictional game keys with the independent X-API-Key credential"
     }
   ]
 }

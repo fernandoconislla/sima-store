@@ -1,4 +1,4 @@
-"""Separate license validation service contract; Android sources are not involved."""
+"""Unified Swagger contract with independent validator credentials; no Android changes."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -34,15 +34,26 @@ def test_service_contract_authentication_and_customer_isolation():
             assert client.post(url, json={"game_id": 1001}, headers=security).status_code == 422
             assert client.post(url, json={**example, "game_id": -1}, headers=security).status_code == 422
             assert client.post(url, json={**example, "extra": True}, headers=security).status_code == 422
+            # Former validator Swagger URLs redirect to the unified contract.
+            docs_alias = client.get(base + "/api/docs", follow_redirects=False)
+            assert docs_alias.status_code == 307
+            assert docs_alias.headers["location"] == "/api/docs"
+            openapi_alias = client.get(base + "/api/openapi.json", follow_redirects=False)
+            assert openapi_alias.status_code == 307
+            assert openapi_alias.headers["location"] == "/api/openapi.json"
             assert client.get(base + "/api/docs").status_code == 200
-            service = client.get(base + "/api/openapi.json").json()
-            assert set(service["paths"]) == {"/api/licenses/validate"}
-            assert service["paths"]["/api/licenses/validate"]["post"]["security"] == [{"APIKeyHeader": []}]
-            assert service["components"]["securitySchemes"]["APIKeyHeader"]["name"] == "X-API-Key"
-            # Eight existing business endpoints, none of which require X-API-Key.
-            original = client.get("/api/openapi.json").json()
-            assert "/api/licenses/validate" not in original["paths"]
-            assert sum(m in ("get", "post", "put", "patch", "delete") for p in original["paths"].values() for m in p) == 8
+            unified = client.get("/api/openapi.json").json()
+            assert set(unified["paths"]) == {
+                "/api/auth/register", "/api/auth/login", "/api/me", "/api/games",
+                "/api/games/{id}", "/api/orders", "/api/library", url
+            }
+            validator = unified["paths"][url]["post"]
+            assert validator["tags"] == ["License Validator"]
+            assert validator["security"] == [{"APIKeyHeader": []}]
+            assert unified["components"]["securitySchemes"]["APIKeyHeader"]["name"] == "X-API-Key"
+            assert unified["components"]["securitySchemes"]["HTTPBearer"]["type"] == "http"
+            assert all("APIKeyHeader" not in str(unified["paths"][path]) for path in unified["paths"] if path != url)
+            assert sum(m in ("get", "post", "put", "patch", "delete") for p in unified["paths"].values() for m in p) == 9
 
 
 def test_newly_purchased_key_is_valid_without_redeploy_or_schema_changes():

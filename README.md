@@ -53,7 +53,7 @@ sudo docker compose up --build
 Para cambiar opcionalmente la carga de usuarios demo puedes utilizar `.env.example` como referencia de `SEED_DEMO_DATA`.
 
 - **API:** `http://localhost:8100`
-- **Swagger UI:** `http://localhost:8100/api/docs`
+- **Swagger UI único (9 operaciones):** `http://localhost:8100/api/docs`
 - **OpenAPI JSON:** `http://localhost:8100/api/openapi.json`
 - **Detener:** `sudo docker compose down`
 - **No reinicio automático:** `restart: "no"`.
@@ -73,7 +73,7 @@ export SEED_DEMO_DATA=true
 uvicorn app.main:app --host 0.0.0.0 --port 8100
 ```
 
-## Contrato inicial: 8 endpoints
+## API: 9 endpoints (8 comerciales + 1 validador)
 
 | Método | Ruta | JWT | Función |
 |---|---|---|---|
@@ -131,14 +131,14 @@ La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves ex
 
 SIMA Store incorpora un **validador de licencias ficticias separado del API comercial**, dentro del **mismo contenedor Docker**, puerto `8100` y base SQLite.
 
-- **Swagger del validador:** `http://localhost:8100/license-validator/api/docs`
+- **Swagger único:** `http://localhost:8100/api/docs` (incluye la categoría **License Validator**).
 - **Endpoint:** `POST /license-validator/api/licenses/validate`
 - **Header de servicio:** `X-API-Key: SIMA_LICENSE_VALIDATOR_KEY`
 - **Body:** `{"game_id":1001,"license_key":"SIMA-00000065-00001389-000003E9"}`
 - **Respuesta válida:** `{"valid":true,"game_id":1001,"game_title":"Grand Theft Auto VI"}`
 - **Clave incorrecta o asociada a otro juego:** `{"valid":false,"game_id":null,"game_title":null}`.
 
-La clave de servicio es **pública e insegura de manera intencional para el laboratorio M1**, y es independiente del JWT de las cuentas. La integración o extracción de la clave desde una APK Android todavía no está implementada ni probada. Consulta [docs/LICENSE_VALIDATOR.md](docs/LICENSE_VALIDATOR.md) para detalles y comandos de prueba. Las rutas comerciales permanecen en ocho; el validador tiene su propio Swagger y snapshot OpenAPI.
+La clave de servicio es **pública e insegura de manera intencional para el laboratorio M1**, y es independiente del JWT de las cuentas. La integración o extracción de la clave desde una APK Android todavía no está implementada ni probada. Consulta [docs/LICENSE_VALIDATOR.md](docs/LICENSE_VALIDATOR.md) para detalles y comandos de prueba. **Los nueve endpoints aparecen en el mismo Swagger**; las ocho rutas comerciales conservan su comportamiento. Los antiguos enlaces al Swagger/OpenAPI del validador redirigen al contrato unificado.
 
 ## Swagger siempre actualizado
 
@@ -149,7 +149,7 @@ En cambios futuros **se modifican juntos**:
 1. Código Python de los endpoints.
 2. Modelos de solicitud y respuesta, y códigos de error en OpenAPI.
 3. Pruebas del contrato y la funcionalidad.
-4. `docs/openapi.json` y `docs/license_validator_openapi.json`, exportados desde FastAPI (no redactados a mano).
+4. `docs/openapi.json`, exportado desde FastAPI con las nueve operaciones (no redactado a mano).
 5. README y datos demo si el cambio los afecta.
 
 Comandos para pruebas y documentación:
@@ -161,7 +161,7 @@ python -m app.export_openapi
 python -m app.export_openapi --check
 ```
 
-El workflow de GitHub Actions ejecuta las pruebas y el **modo `--check`**, que falla si el OpenAPI confirmado no corresponde al código Python. La prueba también verifica que existen exactamente los ocho endpoints previstos.
+El workflow de GitHub Actions ejecuta las pruebas y el **modo `--check`**, que falla si el OpenAPI confirmado no corresponde al código Python. La prueba también verifica que existen exactamente las nueve operaciones previstas.
 
 ## Migración desde la versión Node.js/TypeScript
 

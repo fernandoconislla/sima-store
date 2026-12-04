@@ -220,7 +220,7 @@ La matriz completa y auditoría están en `docs/OWASP_MOBILE_LAB_SPEC.md`. Una v
 ### No implementar por adelantado sin diseño confirmado
 
 - M4 no tiene vector de entrada local aprobado.
-- M1 cuenta con el **backend de validación de licencias ficticias** en `/license-validator/api/licenses/validate` y Swagger `/license-validator/api/docs`. Requiere `X-API-Key: SIMA_LICENSE_VALIDATOR_KEY` en entorno de laboratorio; aún no se ha integrado ni verificado en una APK. No confundir esta credencial de servicio con el JWT ni con la clave AES.
+- M1 cuenta con el **backend de validación de licencias ficticias** en `/license-validator/api/licenses/validate` y Swagger unificado `/api/docs` (categoría **License Validator**). Requiere `X-API-Key: SIMA_LICENSE_VALIDATOR_KEY` en entorno de laboratorio; aún no se ha integrado ni verificado en una APK. No confundir esta credencial de servicio con el JWT ni con la clave AES.
 - M5 `Missing Certificate Pinning` no es automáticamente TLS inseguro; el experimento requiere un HTTPS confiable para Android + intermediario con CA explícitamente confiada para probar el pinning. **No** introducir `TrustManager` que acepte todo y llamarlo pinning.
 - M2 inicialmente solo incorpora **jsoup 1.14.3**; no añadir todavía el exploit CVE/WebView. El experimento comparativo está separado.
 - M8 son **dos** casos, aunque el MVP inicial tenga una categoría M8.

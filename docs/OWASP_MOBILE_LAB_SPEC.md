@@ -8,7 +8,7 @@
 1. Cada prueba debe poder ejecutarse desde una instalación limpia y una cuenta de demostración sin explotar otra categoría.
 2. Vulnerabilidades aisladas, causas raíz distintas, impacto real observable y prueba negativa/positiva cuando sea posible.
 3. Prioridad al comportamiento **Android**, no construir otro laboratorio de OWASP API Top 10.
-4. El producto principal ya dispone de backend **FastAPI Python 3.13**, SQLite, JWT HS256 y 8 operaciones REST; mantenerlo salvo autorización explícita para reducirlo.
+4. El producto principal ya dispone de backend **FastAPI Python 3.13**, SQLite, JWT HS256 y 8 operaciones comerciales REST y 1 operación de validador, ambas en el mismo Swagger; mantenerlas salvo autorización explícita para reducirlas.
 5. Vulnerabilidades deliberadas solo en perfiles de laboratorio; no trasladarlas inadvertidamente a producción ni usar datos reales.
 6. Documentar el estado exacto: **definido**, **propuesto**, **pendiente de mecanismo**, **implementado**, **validado** son cosas diferentes.
 7. Para M1, M2, M3, M5, M6, M7, M9, M10 existe dirección acordada. M4 tiene objetivo acordado pero entrada de inyección **por cerrar**; M8.2 es una propuesta concreta aún **no formalmente aprobada**.
@@ -36,7 +36,7 @@
 - Defecto: credencial de autenticación de **servicio** incorporada en APK, común a instalaciones.
 - Ataque: decompilar APK, recuperar credencial y demostrar acceso a un endpoint de laboratorio que requiera esa misma credencial.
 - Evidencia: petición autorizada con credencial recuperada, petición 401/403 sin ella. Mantener entidad de servicio separada de credenciales de sesión y claves AES.
-- **Backend M1 implementado:** `POST /license-validator/api/licenses/validate` con `X-API-Key`, Swagger separado en `/license-validator/api/docs`. La credencial demo `SIMA_LICENSE_VALIDATOR_KEY` es pública intencionalmente; **aún falta integrarla en Android y validar extracción del APK**. El servicio comparte SQLite y contenedor, pero no la identidad JWT del cliente.
+- **Backend M1 implementado:** `POST /license-validator/api/licenses/validate` con `X-API-Key`, Swagger unificado en `/api/docs` (categoría **License Validator**). La credencial demo `SIMA_LICENSE_VALIDATOR_KEY` es pública intencionalmente; **aún falta integrarla en Android y validar extracción del APK**. El servicio comparte SQLite y contenedor, pero no la identidad JWT del cliente.
 
 ### M2 — Vulnerable Third-Party Dependency
 - Incluir `org.jsoup:jsoup:1.14.3` en el APK principal cuando corresponda; conservar evidencia de versión en build y probar presencia real en DEX/APK.

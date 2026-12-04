@@ -1,4 +1,4 @@
-"""SIMA Store MVP backend: eight FastAPI business operations."""
+"""SIMA Store API: eight commercial operations plus an integrated license validator."""
 
 import os
 import sqlite3
@@ -9,12 +9,13 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, Path as ApiPath, Query, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 
 from .db import connect, initialize_database, transaction
-from .license_validator import create_license_validator_app
+from .license_validator import ServiceError, create_license_validator_router
 from .models import (CreateOrderRequest, Error, Game, GameDetail, LibraryItem,
                      LoginRequest, Order, RegisterRequest, Token, User)
 from .security import check_password, hash_password, make_license_key, make_token, parse_token
@@ -73,6 +74,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
             {"name": "Games", "description": "Game catalog, search and details"},
             {"name": "Orders", "description": "Demo checkout and order history"},
             {"name": "Library", "description": "Owned games and demo activation keys"},
+            {"name": "License Validator", "description": "Validate fictional game keys with the independent X-API-Key credential"},
         ],
     )
     app.openapi_version = "3.0.3"
@@ -83,8 +85,16 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, _exc: RequestValidationError):
+        # Preserve the validator's original 422 response while store endpoints use 400.
+        if _request.url.path == "/license-validator/api/licenses/validate":
+            return await request_validation_exception_handler(_request, _exc)
         return JSONResponse(status_code=400,
                             content={"error": "VALIDATION_ERROR", "message": "Invalid request data"})
+
+    @app.exception_handler(ServiceError)
+    async def service_error(_request: Request, exc: ServiceError):
+        return JSONResponse(status_code=exc.status_code,
+                            content={"error": exc.error, "message": exc.message})
 
     def get_user(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(BEARER)]) -> sqlite3.Row:
         if not credentials or credentials.scheme.lower() != "bearer":
@@ -109,7 +119,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     app.mount("/images", StaticFiles(directory=IMAGES_PATH), name="images")
     app.mount("/brand", StaticFiles(directory=BRAND_PATH, html=True), name="brand")
-    app.mount("/license-validator", create_license_validator_app(db_path=db_file), name="license-validator")
+
 
     @app.post("/api/auth/register", response_model=User, status_code=201,
               tags=["Authentication"], summary="Register account",
@@ -217,6 +227,18 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
                 JOIN orders o ON o.id=oi.order_id JOIN games g ON g.id=oi.game_id
                 WHERE o.user_id=? ORDER BY o.id DESC,oi.id""",(user["id"],)).fetchall()
         return [dict(r) for r in rows]
+
+    # One OpenAPI document lists all nine endpoints, with separate auth schemes.
+    app.include_router(create_license_validator_router(db_path=db_file))
+
+    # Existing validator Swagger bookmarks now point to the unified documentation.
+    @app.get("/license-validator/api/docs", include_in_schema=False)
+    def old_validator_docs():
+        return RedirectResponse(url="/api/docs", status_code=307)
+
+    @app.get("/license-validator/api/openapi.json", include_in_schema=False)
+    def old_validator_openapi():
+        return RedirectResponse(url="/api/openapi.json", status_code=307)
 
     return app
 

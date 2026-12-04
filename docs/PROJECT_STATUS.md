@@ -4,14 +4,14 @@ Fecha de consolidación: 3 de diciembre de 2026.
 
 ## Implementado y comprobado
 
-- Backend **Python 3.13 + FastAPI** (8 operaciones REST, no Node.js).
+- Backend **Python 3.13 + FastAPI** (9 operaciones REST documentadas: 8 comerciales + 1 de licencias; no Node.js).
 - Autenticación JWT, contraseñas con hash scrypt, SQLite persistente. Arranque Docker sin .env; **secreto JWT hardcodeado, fijo y público**, específico del laboratorio.
 - Cinco títulos comerciales de 2026 como datos de demostración, incluyendo GTA VI, con portadas SVG originales no oficiales y claves ficticias. Catálogo, respuestas de error, Swagger y referencias visuales en inglés; precios ficticios en USD.
 - Usuarios demo Alice (101) y Bob (102); **2 pedidos para cada uno** y claves de activación ficticias.
 - Checkout ficticio, historial de compras y biblioteca independiente por usuario.
 - Catálogo público con autenticación opcional: un JWT recibido se valida antes de servir el catálogo o el detalle; sin token el acceso sigue siendo público.
 - Swagger `/api/docs` y OpenAPI `/api/openapi.json` derivados de los modelos FastAPI.
-- Validador de licencias ficticias M1, autenticación independiente `X-API-Key`, endpoint `/license-validator/api/licenses/validate`, Swagger propio `/license-validator/api/docs`; **mismo contenedor** y misma SQLite.
+- Validador de licencias ficticias M1, autenticación independiente `X-API-Key`, endpoint `/license-validator/api/licenses/validate`, categoría propia **License Validator** en el Swagger único `/api/docs`; **mismo contenedor** y misma SQLite.
 - Snapshot `docs/openapi.json` y prueba que verifica su sincronización.
 - Guía de marca accesible en `/brand/`, isotipo de mando **V2 monocromático aprobado**, logotipos y mockup Android vectorial.
 - Pruebas automatizadas Python/OpenAPI y Docker Compose real con comprobaciones HTTP (catálogo, Swagger, autenticación, historial, biblioteca y compras); se valida también la persistencia de JWT entre reinicios.

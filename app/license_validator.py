@@ -1,18 +1,17 @@
-"""Independent demo license validation service, mounted under /license-validator."""
+"""Independent M1 demo license validator, included in the main store OpenAPI."""
 
 import hmac
 from contextlib import closing
 
-from fastapi import Depends, FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
 from .db import connect
 from .models import Error
 
-# Fixed, public service credential for the isolated M1 educational exercise.
-# It is NOT a customer JWT and is not used to sign or decrypt anything.
+# Deliberately public fixed credential for the OWASP Mobile M1 lab.
+# It is not a customer JWT and does not sign or encrypt license keys.
 LAB_LICENSE_SERVICE_API_KEY = "SIMA_LICENSE_VALIDATOR_KEY"
 SERVICE_KEY = APIKeyHeader(name="X-API-Key", auto_error=False)
 
@@ -37,25 +36,9 @@ class ServiceError(Exception):
         self.message = message
 
 
-def create_license_validator_app(*, db_path: str) -> FastAPI:
-    """A separate OpenAPI/Swagger contract on the existing FastAPI server."""
-    app = FastAPI(
-        title="SIMA Store License Validator",
-        version="1.0.0",
-        description="Educational service API for validating fictional purchased game keys. "
-                    "Authentication uses a fixed demonstration service API key, "
-                    "independent from customer JWT sessions.",
-        docs_url="/api/docs",
-        redoc_url=None,
-        openapi_url="/api/openapi.json",
-        openapi_tags=[{"name": "Licenses", "description": "Validate demo digital game keys"}],
-    )
-    app.openapi_version = "3.0.3"
-
-    @app.exception_handler(ServiceError)
-    async def service_error(_request: Request, exc: ServiceError):
-        return JSONResponse(status_code=exc.status_code,
-                            content={"error": exc.error, "message": exc.message})
+def create_license_validator_router(*, db_path: str) -> APIRouter:
+    """Add the validator to the main API without changing its existing URL."""
+    router = APIRouter(prefix="/license-validator", tags=["License Validator"])
 
     def require_service_key(api_key: str | None = Depends(SERVICE_KEY)) -> None:
         if api_key is None:
@@ -63,10 +46,9 @@ def create_license_validator_app(*, db_path: str) -> FastAPI:
         if not hmac.compare_digest(api_key, LAB_LICENSE_SERVICE_API_KEY):
             raise ServiceError(403, "FORBIDDEN", "Invalid service API key")
 
-    @app.post(
+    @router.post(
         "/api/licenses/validate",
         response_model=LicenseValidationResult,
-        tags=["Licenses"],
         summary="Validate a demo game license",
         description="Checks whether the provided fictional activation key was issued "
                     "for the specified game. Returns valid=false for unknown or mismatched "
@@ -88,4 +70,4 @@ def create_license_validator_app(*, db_path: str) -> FastAPI:
         return LicenseValidationResult(valid=True, game_id=record["game_id"],
                                        game_title=record["game_title"])
 
-    return app
+    return router
