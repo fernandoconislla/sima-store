@@ -11,11 +11,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare demo environment
+      - name: Verify zero-configuration deployment
         shell: bash
         run: |
-          echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
-          echo "SEED_DEMO_DATA=true" >> .env
+          test ! -e .env
+          docker compose config --quiet
       - name: Build and start actual Docker Compose service
         run: docker compose up -d --build
       - name: Wait for HTTP service
@@ -90,6 +90,44 @@ jobs:
                   print("Alice: completed a new fictitious purchase")
 
           print("Docker HTTP smoke tests: OK")
+          PY
+      - name: Verify JWT key survives a container restart
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose exec -T api test -s /data/.jwt-secret
+          python3 - <<'PY'
+          import json
+          from urllib.request import Request, urlopen
+          req = Request(
+              "http://localhost:8100/api/auth/login",
+              data=json.dumps({"email":"bob@sima-store.test","password":"SimaDemo2026!"}).encode(),
+              headers={"Content-Type":"application/json"},
+              method="POST",
+          )
+          with urlopen(req, timeout=15) as resp:
+              token = json.load(resp)["token"]
+          with open("/tmp/sima-token-ci", "w", encoding="utf-8") as f:
+              f.write(token)
+          PY
+          docker compose restart api
+          python3 - <<'PY'
+          import json, time
+          from urllib.request import Request, urlopen
+          from urllib.error import URLError
+          token = open("/tmp/sima-token-ci", encoding="utf-8").read()
+          req = Request("http://localhost:8100/api/me", headers={"Authorization": "Bearer " + token})
+          for attempt in range(45):
+              try:
+                  with urlopen(req, timeout=5) as resp:
+                      user = json.load(resp)
+                  assert user["email"] == "bob@sima-store.test", user
+                  print("JWT remains valid after container restart")
+                  break
+              except URLError:
+                  time.sleep(2)
+          else:
+              raise AssertionError("Server did not accept existing JWT after restart")
           PY
       - name: Show container logs on failure
         if: failure()

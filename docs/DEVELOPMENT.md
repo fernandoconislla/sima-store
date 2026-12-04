@@ -26,10 +26,14 @@ Las vistas estáticas `/brand/` y `/images/` no son operaciones comerciales y no
 ## Docker en Kali
 
 ```bash
-cp .env.example .env
-# Sustituye JWT_SECRET por el resultado de: openssl rand -hex 32
+git clone https://github.com/fernandoconislla/sima-store.git
+cd sima-store
 sudo docker compose up --build
 ```
+
+**Sin preparación manual de `.env`:** el script `scripts/start.sh` genera `JWT_SECRET` mediante `secrets.token_hex(32)` y lo conserva en `/data/.jwt-secret` dentro del volumen `sima_data`. El arranque posterior usa esa misma clave. Una variable `JWT_SECRET` suministrada expresamente puede sobrescribirla. `.env.example` es una plantilla **opcional**, no un requisito.
+
+`sudo docker compose down` conserva datos y clave. `sudo docker compose down -v` destruye ambos y genera una clave nueva en el próximo arranque.
 
 - API: http://localhost:8100
 - Swagger: http://localhost:8100/api/docs

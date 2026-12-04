@@ -42,15 +42,14 @@ Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca
 ### Ejecutar en Kali Linux
 
 ```bash
-cp .env.example .env
-openssl rand -hex 32
-```
-
-Copia la clave generada y **reemplaza** `JWT_SECRET` en `.env`. Después:
-
-```bash
+git clone https://github.com/fernandoconislla/sima-store.git
+cd sima-store
 sudo docker compose up --build
 ```
+
+**Inicio automático sin configuración:** no es necesario crear `.env`, generar una clave JWT ni ejecutar scripts preparatorios. La primera vez, el contenedor genera una clave criptográfica aleatoria y la guarda como `/data/.jwt-secret` en el volumen Docker `sima_data`, junto a SQLite. En reinicios posteriores reutiliza la misma clave para mantener válidos los JWT emitidos mientras no expiren.
+
+**Configuración opcional avanzada:** puedes copiar `.env.example` a `.env` si deseas cambiar `SEED_DEMO_DATA` o proporcionar un `JWT_SECRET` propio. No subas el archivo `.env` al repositorio.
 
 - **API:** `http://localhost:8100`
 - **Swagger UI:** `http://localhost:8100/api/docs`
@@ -116,7 +115,7 @@ Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los
 
 La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
 
-**Borrado de datos:** `sudo docker compose down -v` elimina el volumen y todas las compras existentes de **este proyecto Compose**. Ejecutar únicamente si se desea reiniciar el laboratorio.
+**Borrado de datos:** `sudo docker compose down -v` elimina el volumen, las compras existentes **y la clave JWT autogenerada** de este proyecto Compose. La siguiente ejecución crea una clave nueva e invalida los JWT anteriores. Ejecutar únicamente si se desea reiniciar el laboratorio.
 
 ## Swagger siempre actualizado
 
@@ -147,4 +146,4 @@ Este ZIP **reemplaza** al backend Node.js; no requiere npm ni compilar TypeScrip
 
 La estructura SQLite y el formato `scrypt$<sal>$<hash>` se han conservado para facilitar una futura migración, pero la reutilización de **una base SQLite existente** de la versión Node no ha sido validada extremo a extremo. Para un entorno limpio, inicia con una base de datos nueva. Antes de trasladar datos reales del laboratorio, haz una copia del archivo SQLite y verifica su compatibilidad.
 
-**Estado de validación:** las pruebas HTTP automáticas con FastAPI TestClient sí se han ejecutado localmente. La construcción real de la imagen Docker sigue pendiente de ejecutar en un host con Docker.
+**Estado de validación:** GitHub Actions incluye pruebas Python/OpenAPI y una prueba real de Docker Compose que construye la imagen, inicia FastAPI y verifica los endpoints por HTTP. La instalación en la máquina Kali del usuario requiere comprobación local.

@@ -6,5 +6,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY public ./public
 RUN mkdir -p /data
+COPY scripts/start.sh /app/start.sh
 EXPOSE 8100
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8100", "--workers", "1"]
+CMD ["sh", "/app/start.sh"]

@@ -5,14 +5,14 @@ Fecha de consolidación: 3 de diciembre de 2026.
 ## Implementado y comprobado
 
 - Backend **Python 3.13 + FastAPI** (8 operaciones REST, no Node.js).
-- Autenticación JWT, contraseñas con hash scrypt, SQLite persistente.
+- Autenticación JWT, contraseñas con hash scrypt, SQLite persistente. Arranque Docker sin .env; secreto JWT autogenerado y persistente en el volumen.
 - Cinco videojuegos ficticios, con portadas SVG originales.
 - Usuarios demo Alice (101) y Bob (102); **2 pedidos para cada uno** y claves de activación ficticias.
 - Checkout ficticio, historial de compras y biblioteca independiente por usuario.
 - Swagger `/api/docs` y OpenAPI `/api/openapi.json` derivados de los modelos FastAPI.
 - Snapshot `docs/openapi.json` y prueba que verifica su sincronización.
 - Guía de marca accesible en `/brand/`, isotipo de mando **V2 monocromático aprobado**, logotipos y mockup Android vectorial.
-- Pruebas automatizadas HTTP y validación de archivos de marca: **7 pruebas** en la consolidación original.
+- Pruebas automatizadas Python/OpenAPI y Docker Compose real con comprobaciones HTTP (catálogo, Swagger, autenticación, historial, biblioteca y compras); se valida también la persistencia de JWT entre reinicios.
 
 ## No implementado todavía
 
