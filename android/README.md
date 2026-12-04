@@ -1,54 +1,68 @@
-# SIMA Store Android — estado y guía de implementación
+# SIMA Store — Android client
 
-> **Estado real del cliente recibido (4-dic-2026):** [CURRENT_STATE.md](CURRENT_STATE.md) documenta la inspección del ZIP de Android Studio, sus clases Java/XML, configuración `com.simastore`, `minSdk 26`, `targetSdk/compileSdk 37` y las brechas OWASP. **La documentación no implica que el código completo del ZIP se haya subido a GitHub.**
+SIMA Store is an intentionally vulnerable Android learning app for OWASP Mobile Top 10. The source-of-truth Android project is **this `android/` directory on `main`**, not the earlier SIMAStore.zip handoff. Java 17, XML Views, Gradle Kotlin DSL, `com.simastore`, minSdk 26, target/compile SDK 37. Currency USD; all customer-facing copy is English.
 
+## Run
 
-> **Guía actual de trabajo con Gemini:** [ANDROID_GEMINI_IMPLEMENTATION.md](../docs/ANDROID_GEMINI_IMPLEMENTATION.md) · [OWASP_MOBILE_LAB_SPEC.md](../docs/OWASP_MOBILE_LAB_SPEC.md). Las decisiones de seguridad posteriores prevalecen sobre las pantallas mínimas resumidas aquí.
+Open `android/` in Android Studio, sync Gradle, and run `app` on an emulator or device. Kali hosts the Python/FastAPI backend on port 8100. Configure the **reachable Kali IP**, not `localhost` of Android.
 
-**Idioma definido para la futura aplicación Android: inglés (en-US), precios en USD ($).** No mostrar `S/` ni textos comerciales en español.
+```bash
+git pull origin main
+cd android
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+```
 
-**Todavía no existe un cliente Android funcional ni un APK definitivo.** La interfaz se implementará nativamente en **Java + XML**, sobre la API Python incluida en este repositorio.
+GitHub Actions builds the debug APK and runs local JVM tests; Android instrumented tests must be run separately on an emulator/device. CI passing is not evidence of end-to-end exploitation of the educational vulnerabilities.
 
-## Identidad aprobada
+## Navigation
 
-Inspiración de jerarquía de interfaz: PlayStation App, sin reutilizar su logotipo ni sus activos.
+| Tab | Purpose |
+| --- | --- |
+| Store | 20 games, title search, offline catalog, purchased indicators |
+| Library | Opens Login / local 4-digit PIN gate, then a separate Protected Library Activity with owned game keys |
+| Orders | JWT-authenticated purchase history |
+| Account | Sign in/out and user profile |
+| Lab | Verify backend address; Reset Lab Data |
 
-| Color | Hex | Uso |
-|---|---|---|
-| Negro azulado | `#10131B` | Fondo, navegación |
-| Azul eléctrico | `#2672E8` | Marca y CTA |
-| Blanco | `#FFFFFF` | Texto e iconografía |
-| Violeta | `#886AFF` | Promociones y acentos |
+On first launch **without a saved server**, SIMA Store opens Lab and its server configuration dialog. **Save & Connect** checks `GET /api/games` before replacing the stored IP/port. A failed candidate leaves the dialog open and preserves the previously working address (if any). On success, it opens Store. Subsequent launches with an already configured address open Store, even if Kali is currently offline; Store can use its local cached catalog.
 
-Isotipo oficial: **mando monocromático V2**. Usar el [trazado vectorial maestro](../public/brand/controller-v2.svg) y el [VectorDrawable Android](../design/android/res/drawable/ic_sima_controller.xml); evitar copiar el mando V1 de mockups anteriores. El diseño vectorial aprobado está en [`../public/brand/home-android.svg`](../public/brand/home-android.svg). Las variantes de logotipo y recursos están en [`../public/brand/`](../public/brand/); la guía detallada está en [`../docs/BRAND_GUIDE.md`](../docs/BRAND_GUIDE.md). Colores Android listos para copiar: [`../design/android/res/values/colors.xml`](../design/android/res/values/colors.xml).
+Library is intentionally a protected **Activity**, not a normal embedded tab: tapping Library starts Login if needed and then a PIN setup/verification Activity. The previous tab remains selected. Canceling the gate returns to that tab; successful verification opens Protected Library. Its back button returns to the previous tab. PIN validation stays local, and the intentionally exported `ProtectedLibraryActivity` is preserved for M8.2.
 
-## Pantallas mínimas
+## Catalog and checkout
 
-1. Inicio/catálogo con cinco juegos y búsqueda por título.
-2. Detalle del videojuego.
-3. Registro e inicio de sesión.
-4. Carrito local y confirmación de compra ficticia.
-5. Historial de pedidos.
-6. Biblioteca de juegos adquiridos y claves digitales.
-7. Perfil del usuario y salida local de sesión.
+All **20 current pixel-art game covers** are bundled under `app/src/main/res/drawable-nodpi/cover_game_1001.webp` through `cover_game_1020.webp`, mapped by `CoverDrawableResolver`. They work in Store, Detail, Cart, Library and Activation Key without a cover-image network dependency. Files are mirrored from the existing `public/images/*-pixel.webp` assets; no backend image files are modified.
 
-No incluir aún filtros por género, ordenamiento, paginación, suscripciones, reseñas ni otras funciones accesorias.
+Store uses a **single storefront platform: PS5**. There is intentionally no platform selector: Android sends `game_ids` to `POST /api/orders`, which FastAPI interprets as PS5 purchases. Other platform offers on the server are not surfaced in Android. `Purchased` is an independent ownership badge backed by authenticated API responses; server-side duplicate purchase prevention remains authoritative. Product price and currency use the API.
 
-## Integración API
+Offline Store search is deliberately SQL injectable for M4. Avoid modifying this mechanism accidentally. Cached catalog data is not an ownership authority; Library keys come from the encrypted per-user M10 vault.
 
-| Pantalla | Recurso API |
-|---|---|
-| Registro | `POST /api/auth/register` |
-| Login | `POST /api/auth/login` |
-| Inicio y búsqueda | `GET /api/games` o `GET /api/games?q=neon` |
-| Detalle | `GET /api/games/{id}` |
-| Compra | `POST /api/orders` (JWT) |
-| Historial | `GET /api/orders` (JWT) |
-| Biblioteca | `GET /api/library` (JWT) |
-| Perfil | `GET /api/me` (JWT) |
+## Lab reset
 
-**No usar `localhost` en el emulador** para conectar con Kali; configurar la IP de Kali accesible desde Genymotion y el puerto `8100`.
+Lab > **Reset Lab Data** (red) prompts for confirmation and calls the existing lab-only endpoint. Backend reset completes first, then Android clears its PINs, encrypted licenses, catalog index/cache, local cart, network state and session. The saved server IP/port is preserved. The app returns to Store as Guest. Reset does not import old purchases.
 
-## Aceptación
+## API contract
 
-Un usuario nuevo puede registrarse, autenticarse, explorar el catálogo, comprar y consultar una clave de activación en su biblioteca. Alice y Bob ven únicamente sus pedidos y licencias propios.
+| Feature | Endpoint |
+| --- | --- |
+| Register / Login | `POST /api/auth/register`, `POST /api/auth/login` |
+| Profile | `GET /api/me` |
+| Games | `GET /api/games`, `GET /api/games/{id}` |
+| Checkout / Orders | `POST /api/orders`, `GET /api/orders` |
+| Library | `GET /api/library` |
+| License validation | `POST /license-validator/api/licenses/validate` |
+| Lab reset (not public Swagger) | `POST /api/lab/reset` |
+
+Backend/OpenAPI schema is read-only for the Android developer; any requested backend modification must be specified to the backend owner. Intentional M1–M10 flaws remain part of the lab.
+
+## Validation checklist
+
+- First clean install: Lab opens; invalid IP rejected; unreachable candidate is not saved; valid server opens Store.
+- App restart with saved server: Store opens, whether backend is online or offline.
+- All 20 IDs show the corresponding pixel-art WebP art in Store, Game Detail, Cart and Library.
+- Alice and Bob authenticate independently; purchased games are marked, cannot be repurchased, and are listed in each user's Library.
+- Canceling PIN setup/verification does not open Protected Library; successful verification does.
+- Library and Activation Key work from the last synchronized encrypted vault offline.
+- Reset Lab restores backend data and clears local lab data but retains server settings.
+- Educational M1–M10 validation is separate from app compilation.
+
+See [CURRENT_STATE.md](CURRENT_STATE.md) and [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md).
