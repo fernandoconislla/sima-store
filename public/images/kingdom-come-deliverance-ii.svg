@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="1000" viewBox="0 0 710 1000" role="img" aria-label="Kingdom Come: Deliverance II original SIMA Store demo artwork">
+<title>Kingdom Come: Deliverance II - SIMA Store original demo cover</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#20302A"/><stop offset=".56" stop-color="#5D805D"/><stop offset="1" stop-color="#20302A"/></linearGradient><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10131B" stop-opacity="0"/><stop offset=".35" stop-color="#10131B" stop-opacity=".95"/><stop offset="1" stop-color="#10131B"/></linearGradient></defs>
+<rect width="710" height="1000" fill="url(#bg)"/>
+<circle cx="35" cy="115" r="4" fill="#FFFFFF" opacity=".23"/><circle cx="86" cy="236" r="2" fill="#FFFFFF" opacity=".23"/><circle cx="137" cy="357" r="2" fill="#FFFFFF" opacity=".23"/><circle cx="188" cy="153" r="2" fill="#FFFFFF" opacity=".23"/><circle cx="239" cy="274" r="4" fill="#FFFFFF" opacity=".23"/><circle cx="290" cy="395" r="2" fill="#FFFFFF" opacity=".23"/><circle cx="341" cy="191" r="2" fill="#FFFFFF" opacity=".23"/><circle cx="392" cy="312" r="2" fill="#FFFFFF" opacity=".23"/><circle cx="443" cy="433" r="4" fill="#FFFFFF" opacity=".23"/><circle cx="494" cy="229" r="2" fill="#FFFFFF" opacity=".23"/><circle cx="545" cy="350" r="2" fill="#FFFFFF" opacity=".23"/><circle cx="596" cy="146" r="2" fill="#FFFFFF" opacity=".23"/>
+<circle cx="483" cy="288" r="154" fill="#EAE4B5" opacity=".73"/><path d="M0 643 147 522 259 592 440 473 710 630V768H0Z" fill="#2C3B2F"/><path d="M220 334h286v319H220ZM175 400h65v254h-65ZM490 392h72v261h-72Z" fill="#1C2A22"/><path d="M204 333v-56h33v31h36v-31h39v31h38v-31h38v31h39v-31h39v56" fill="#1C2A22"/><path d="M326 651V531q40-50 80 0v120" fill="#395146"/>
+<rect x="0" y="555" width="710" height="445" fill="url(#shade)"/>
+<text x="44" y="70" fill="#FFFFFF" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" letter-spacing="3.5">SIMA STORE / DIGITAL GAME KEY</text>
+<rect x="44" y="635" width="101" height="7" rx="3" fill="#EFE3AF"/>
+<text x="44" y="676" fill="#EFE3AF" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" letter-spacing="2">HISTORICAL RPG</text>
+<text x="44" y="785" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="52" fill="#FFFFFF" letter-spacing="-1">KINGDOM COME:</text>
+<text x="44" y="853" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="52" fill="#FFFFFF" letter-spacing="-1">DELIVERANCE II</text>
+<path d="M44 918H667" stroke="#FFFFFF" stroke-width="2" stroke-opacity=".45"/>
+<text x="44" y="957" fill="#FFFFFF" opacity=".82" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700">DEMO COVER - NOT OFFICIAL ARTWORK</text>
+</svg>
