@@ -172,7 +172,7 @@ La fuerza bruta de M3 sigue siendo local (PIN 4 dígitos, SHA-256 en `pin_securi
 
 ### Normal Store behavior
 
-1. Store fetches the COMPLETE public catalog from `GET /api/games` when backend is reachable and saves it in the local `games_catalog` table (SQLite `sima_local.db`, version 3).
+1. Store fetches the COMPLETE public catalog from `GET /api/games` when backend is reachable and saves it in the local `games_catalog` table (SQLite `sima_local.db`, version 4).
 2. `Search games` sends online requests to the existing `GET /api/games?q=...` while connected. The complete snapshot is NOT overwritten by filtered responses.
 3. If the backend is unreachable, times out, is unconfigured or returns 5xx, the Store shows a persistent **You're offline** notice, **Retry connection**, and the saved catalog. Search changes to local SQLite.
 4. Opening a saved game shows its last cached details. Offline price is a snapshot; purchases are disabled. Reconnecting restores online results and updates the cache. Without a snapshot, show the `No saved games available` empty state.
@@ -396,6 +396,12 @@ Preconditions: login as Alice or Bob in the normal app, and sync the account's o
 4. Contrastar con token inválido o expirado (401).
 
 **Control:** `MODE_PRIVATE` no permite lectura arbitraria desde una app ordinaria. Documentar exactamente qué acceso local se necesitó y no usar la clave hardcodeada del backend para falsificar tokens.
+
+### Backend reseller compatibility
+
+The backend now emits one `GET /api/library` row per activation key, so multiple licenses may share `game_id`, `platform`, and even `order_id`. All entries remain inside a single ciphertext-only JSON vault. Android's derived SQLite index keys each row by `(user_id, license_slot)` rather than `(user_id, game_id)`; a selected row passes its snapshot slot to the internal key screen, which resolves the exact record from the encrypted vault. A schema-v4 migration regenerates the metadata index from the encrypted vault and does not delete local PIN data or the cached Store catalog.
+
+**Validation:** buy three keys for the same game/platform, refresh Protected Library, confirm three cards, then open each **View key** and verify three distinct keys. Repeat offline. The Android device scenario remains to be tested.
 
 ## M10 — Insufficient Cryptography: formato ciphertext-only
 
