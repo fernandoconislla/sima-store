@@ -1,6 +1,6 @@
 # SIMA Store — OWASP Mobile Top 10:2024 Walkthrough
 
-> **Estado:** guía de trabajo inicial, auditada contra el repositorio principal al 4 de diciembre de 2026. **No equivale a 11 exploits validados.** El backend FastAPI está disponible; el cliente Android Java/XML aún no figura como APK implementado en el repositorio. Las pruebas móviles son procedimientos previstos que requieren verificación contra un APK real.
+> **Estado:** guía de trabajo inicial, auditada contra el repositorio principal al 4 de diciembre de 2026. **No equivale a 11 exploits validados.** El backend FastAPI está disponible; el cliente Android Java/XML está publicado en `android/`. La validación M3 fue ejecutada por el usuario en un emulador; los demás casos requieren evidencia independiente.
 >
 > **Entorno:** laboratorio propio con usuarios demo, Kali Linux, Android/Genymotion, ADB, JADX, Burp Suite y Frida según el desafío.
 >
@@ -54,14 +54,53 @@ Resultado esperado según contrato: HTTP 200 con `valid:true`, juego 1001 y tít
 
 ## M3 — Insecure Authentication/Authorization: fuerza bruta de PIN
 
-**Estado:** pendiente de Android.
+**Estado: VALIDADO FUNCIONALMENTE EN EMULADOR (prueba manual asistida por ADB, informada por el usuario el 4 de diciembre de 2026).**
 
-1. Alice inicia sesión y configura un PIN local de cuatro dígitos.
-2. Cerrar la pantalla protegida y abrir `PinActivity` en modo VERIFY.
-3. Con ADB, introducir candidatos entre 0000 y 9999 en el campo legítimo y accionar Verificar, sin parchear la lógica de comprobación.
-4. Evidenciar ausencia de retraso, bloqueo o máximo de intentos y acceso tras enviar el PIN correcto.
+**Objetivo:** probar PIN de 4 cifras sin limitación de intentos desde la interfaz, sin leer `sima_local.db`, sin parchear `verifyPin()` y sin explotar M4.
 
-**Control:** un PIN incorrecto no debe conceder acceso; el PIN correcto sí. Probar ceros iniciales, reinicio y aislamiento entre Alice/Bob. No depender de M4.
+**Implementación inspeccionada:** `android/app/src/main/java/com/simastore/ui/PinActivity.java`, `data/local/PinRepository.java` y `PinHasher.java`. PIN local SHA-256 sin salt; el verificador no implementa contador, retraso, bloqueo ni rate limiting. `PinActivity` limpia el campo después de cada PIN incorrecto.
+
+**Condiciones reales de la prueba:** emulador Android controlado por ADB desde PowerShell de Windows, SIMA Store instalada y sesión legítima abierta, pantalla `PinActivity` en modo `VERIFY`, PIN de prueba conocido `1234`.
+
+**Descubrimiento del control:** se ejecutó `uiautomator dump /sdcard/window.xml` y se leyó `window.xml`. El elemento `com.simastore:id/btnPinSubmit` tenía `bounds="[53,1025][1027,1151]"`, cuyo centro es `(540,1088)`. Estas coordenadas pertenecen **solo al dispositivo y estado de interfaz ensayados**; no son universales.
+
+**Prueba de un intento desde PowerShell:**
+
+```powershell
+.\adb.exe shell input text 1200
+.\adb.exe shell input tap 540 1088
+```
+
+**Bucle utilizado (se inicia con `$adb=".\adb.exe"; $x=540; $y=1088`):**
+
+```powershell
+$adb = ".\adb.exe"
+$x = 540
+$y = 1088
+
+for ($i = 1200; $i -le 1300; $i++) {
+    $pin = "{0:D4}" -f $i
+    Write-Host "Probando PIN: $pin"
+
+    & $adb shell input text $pin
+    & $adb shell input tap $x $y
+    Start-Sleep -Milliseconds 200
+
+    $activity = (& $adb shell dumpsys activity activities |
+        Select-String "mResumedActivity|topResumedActivity") -join " "
+
+    if ($activity -notmatch "PinActivity") {
+        Write-Host "Posible PIN encontrado: $pin"
+        break
+    }
+}
+```
+
+**Resultado observado:** la salida compartida muestra intentos `1200` a `1234`, inclusive (**35 intentos**), seguidos de `Posible PIN encontrado: 1234`. El usuario **confirmó explícitamente que se abrió la pantalla de activación** al acertar. Este segundo dato permite descartar que el único indicio haya sido una salida de Activity por cierre inesperado.
+
+**Alcance y límites:** validado el ataque de fuerza bruta en un tramo acotado y el acceso posterior al recurso protegido. **No se ha ejecutado ni documentado un barrido completo 0000–9999**, ni pruebas formales adicionales de cero inicial, reinicio o separación Alice/Bob. El script detecta transición de Activity; por sí solo no distingue éxito de crash, por lo que requiere comprobación visual.
+
+**Pruebas complementarias recomendadas:** repetir desde una instalación limpia, probar PIN `0042` para preservar ceros iniciales, confirmar que un PIN incorrecto no concede acceso y verificar aislamiento entre usuarios. Conservar vídeo/captura y SHA del APK para trazabilidad.
 
 ## M4 — Insufficient Input/Output Validation: SQL Injection local
 
@@ -161,7 +200,7 @@ No atribuir SQLi local al buscador `GET /api/games?q=`, que consulta el backend.
 |---|---|---|
 | M1 | Backend implementado | APK, extracción real y petición con clave extraída |
 | M2 | Experimento separado documentado | Presencia en APK principal y, si se reclama, exploit real |
-| M3 | Diseño acordado | Ejecución ADB y controles |
+| M3 | **Validado funcionalmente en emulador (4-dic-2026): 35 intentos, PIN 1234 y pantalla de activación abierta** | Captura/registro de APK, barrido completo y controles adicionales opcionales |
 | M4 | Bloqueado por diseño | Entrada SQL local explotable, salida y control |
 | M5 | Diseño acordado | HTTPS + comparación con/sin pinning |
 | M6 | Diseño acordado | Logcat de APK real |
