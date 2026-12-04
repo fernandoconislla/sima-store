@@ -1,0 +1,99 @@
+name: Docker deployment smoke test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare demo environment
+        shell: bash
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
+          echo "SEED_DEMO_DATA=true" >> .env
+      - name: Build and start actual Docker Compose service
+        run: docker compose up -d --build
+      - name: Wait for HTTP service
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 45); do
+            if curl --fail --silent http://localhost:8100/api/games > /tmp/sima-games.json; then
+              echo "FastAPI started and responds to HTTP requests"
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --show-error --silent http://localhost:8100/api/docs > /tmp/sima-swagger.html
+          grep -q 'Swagger UI' /tmp/sima-swagger.html
+          curl --fail --show-error --silent http://localhost:8100/api/openapi.json > /tmp/sima-openapi.json
+          curl --fail --show-error --silent http://localhost:8100/brand/ > /tmp/sima-brand.html
+      - name: HTTP end-to-end smoke tests against container
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from urllib import request, error
+
+          BASE = "http://127.0.0.1:8100"
+          def call(method, path, body=None, token=None, expected=200):
+              headers = {"Accept": "application/json"}
+              if token:
+                  headers["Authorization"] = f"Bearer {token}"
+              data = None
+              if body is not None:
+                  headers["Content-Type"] = "application/json"
+                  data = json.dumps(body).encode()
+              req = request.Request(BASE + path, data=data, method=method, headers=headers)
+              try:
+                  with request.urlopen(req, timeout=15) as resp:
+                      code, raw = resp.status, resp.read()
+              except error.HTTPError as exc:
+                  code, raw = exc.code, exc.read()
+              assert code == expected, f"{method} {path}: got {code}, expected {expected}: {raw[:300]!r}"
+              return json.loads(raw) if raw else None
+
+          games = call("GET", "/api/games")
+          assert [g["id"] for g in games] == [1001, 1002, 1003, 1004, 1005], games
+          assert len(call("GET", "/api/games?q=Neon")) == 1
+          assert call("GET", "/api/games/1001")["title"] == "Neon Protocol"
+          call("GET", "/api/orders", expected=401)
+
+          users = (
+              ("alice@sima-store.test", {5001, 5002}, {1001, 1002, 1003}),
+              ("bob@sima-store.test", {5003, 5004}, {1003, 1004, 1005}),
+          )
+          for email, expected_orders, expected_games in users:
+              login = call("POST", "/api/auth/login",
+                           {"email":email,"password":"SimaDemo2026!"})
+              token = login["token"]
+              profile = call("GET", "/api/me", token=token)
+              assert profile["email"] == email
+              orders = call("GET", "/api/orders", token=token)
+              assert {o["id"] for o in orders} == expected_orders, orders
+              library = call("GET", "/api/library", token=token)
+              assert {x["game_id"] for x in library} == expected_games, library
+              assert all(x["license_key"].startswith("SIMA-") for x in library)
+              print(f"{email}: 2 orders, 3 owned games, correct licenses")
+
+              if email.startswith("alice"):
+                  created = call("POST", "/api/orders", {"game_ids":[1005]},
+                                 token=token, expected=201)
+                  assert abs(created["total"] - 29.90) < 0.001
+                  assert len(call("GET", "/api/orders", token=token)) == 3
+                  assert len(call("GET", "/api/library", token=token)) == 4
+                  print("Alice: completed a new fictitious purchase")
+
+          print("Docker HTTP smoke tests: OK")
+          PY
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop and remove temporary CI container and volume
+        if: always()
+        run: docker compose down -v --remove-orphans
