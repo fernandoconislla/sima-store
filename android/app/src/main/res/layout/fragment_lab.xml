@@ -34,21 +34,31 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="20dp" android:background="@drawable/bg_card"
             android:orientation="vertical" android:padding="20dp">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/lab_connection_mode_title" android:textColor="@color/sima_white"
-                android:textSize="18sp" android:textStyle="bold"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="@string/lab_connection_mode_description"
-                android:textColor="@color/sima_white_70" android:textSize="14sp"/>
-            <TextView android:id="@+id/tvLabModeStatus"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" android:text="@string/lab_connected"
-                android:textColor="@color/sima_white" android:textSize="14sp"
-                android:textStyle="bold"/>
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLabOfflineMode" style="@style/Widget.SIMA.PrimaryButton"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="14dp" android:text="@string/lab_go_offline"/>
+            <LinearLayout android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/lab_connection_mode_title"
+                        android:textColor="@color/sima_white"
+                        android:textSize="18sp" android:textStyle="bold"/>
+                    <TextView android:id="@+id/tvLabModeStatus"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp" android:text="@string/lab_connected"
+                        android:textColor="@color/sima_success"
+                        android:textSize="13sp" android:textStyle="bold"/>
+                </LinearLayout>
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchLabOfflineMode"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:contentDescription="@string/lab_connection_mode_title"
+                    android:showText="false"
+                    android:thumbTint="@color/sima_white"
+                    app:useMaterialThemeColors="true"/>
+            </LinearLayout>
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="20dp" android:background="@drawable/bg_card"
