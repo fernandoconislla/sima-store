@@ -35,7 +35,7 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 ## Protected Library — M3/M8.2 navigation
 
 - MainActivity Library bottom-navigation item launches authentication (if needed) and then PinActivity. It is not selected as the active tab; cancellation keeps the previous page.
-- PinActivity keeps 4-digit local storage/verification, unlimited attempts, `etPin`, and `btnPinSubmit`. Success in this new flow launches fullscreen ProtectedLibraryActivity; another entry requires a new PIN.
+- PinActivity keeps 4-digit local storage/verification, unlimited attempts, `etPin`, and `btnPinSubmit`. MainActivity accepts the result only if the same user ID and JWT token are still active; success opens fullscreen ProtectedLibraryActivity. Another entry requires a new PIN.
 - M8.2 deliberately exports ProtectedLibraryActivity. Its direct ADB entry checks existing session but does NOT check PIN evidence or any one-time grant; this is the intended lab flaw.
 - ProtectedLibraryActivity hosts the original LibraryFragment for SQLite M4, synchronization and offline M10; its cards open ActivationKeyActivity without rechecking PIN, preserving M1 and encrypted licenses.
 - Exported Activity and direct license detail remain bound to the session user; no Intent-supplied user override.

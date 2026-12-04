@@ -23,6 +23,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvCartBadge;
     private CartStore cartStore;
     private SessionStore sessionStore;
+    private int pendingLibraryUserId = -1;
+    private String pendingLibraryToken;
 
     // Login is a separate full-screen Activity. A cancelled login leaves Store visible.
     private final ActivityResultLauncher<Intent> accountLoginLauncher =
@@ -45,7 +47,13 @@ public class MainActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<Intent> libraryPinLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK && sessionStore.isLoggedIn()) {
+                boolean sameAccount = sessionStore.isLoggedIn()
+                        && sessionStore.getUserId() == pendingLibraryUserId
+                        && pendingLibraryToken != null
+                        && pendingLibraryToken.equals(sessionStore.getToken());
+                pendingLibraryUserId = -1;
+                pendingLibraryToken = null;
+                if (result.getResultCode() == RESULT_OK && sameAccount) {
                     startActivity(new Intent(this, ProtectedLibraryActivity.class));
                 }
             });
@@ -53,6 +61,8 @@ public class MainActivity extends AppCompatActivity {
     private void requestLibraryPin() {
         if (!sessionStore.isLoggedIn()) return;
         int userId = sessionStore.getUserId();
+        pendingLibraryUserId = userId;
+        pendingLibraryToken = sessionStore.getToken();
         com.simastore.data.local.PinRepository pins =
                 new com.simastore.data.local.PinRepository(this);
         Intent pin = new Intent(this, PinActivity.class);

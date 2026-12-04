@@ -4,15 +4,11 @@ import static org.junit.Assert.*;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
-import android.content.pm.PackageManager;
-import android.os.Build;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.simastore.data.local.SessionStore;
 import com.simastore.data.local.PinRepository;
-import com.simastore.data.model.User;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
