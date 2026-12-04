@@ -376,16 +376,6 @@
             },
             "description": "Bad Request"
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
           "404": {
             "content": {
               "application/json": {
@@ -395,6 +385,16 @@
               }
             },
             "description": "Not Found"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
           },
           "422": {
             "description": "Validation Error",
@@ -708,7 +708,6 @@
               }
             ],
             "title": "Game Ids",
-            "default": null,
             "examples": [
               [
                 1005
@@ -729,8 +728,7 @@
                 "type": "null"
               }
             ],
-            "title": "Items",
-            "default": null
+            "title": "Items"
           }
         },
         "additionalProperties": false,
@@ -844,6 +842,36 @@
         ],
         "title": "GameDetail"
       },
+      "GameOffer": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "title": "Platform"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD",
+            "title": "Currency",
+            "default": "USD"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "price",
+          "available"
+        ],
+        "title": "GameOffer"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -905,7 +933,7 @@
         "properties": {
           "game_id": {
             "type": "integer",
-            "exclusiveMinimum": 0,
+            "exclusiveMinimum": 0.0,
             "title": "Game Id",
             "examples": [
               1001
@@ -1061,6 +1089,38 @@
           "platform"
         ],
         "title": "OrderItem"
+      },
+      "PurchaseLine": {
+        "properties": {
+          "game_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Game Id"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "PS5",
+              "Xbox Series X|S",
+              "PC"
+            ],
+            "title": "Platform",
+            "default": "PS5"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "game_id",
+          "quantity"
+        ],
+        "title": "PurchaseLine"
       },
       "RegisterRequest": {
         "properties": {
@@ -1261,68 +1321,6 @@
           "type"
         ],
         "title": "ValidationError"
-      },
-      "PurchaseLine": {
-        "properties": {
-          "game_id": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "title": "Game Id"
-          },
-          "platform": {
-            "type": "string",
-            "enum": [
-              "PS5",
-              "Xbox Series X|S",
-              "PC"
-            ],
-            "title": "Platform",
-            "default": "PS5"
-          },
-          "quantity": {
-            "type": "integer",
-            "maximum": 20,
-            "minimum": 1,
-            "title": "Quantity"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "game_id",
-          "quantity"
-        ],
-        "title": "PurchaseLine"
-      },
-      "GameOffer": {
-        "properties": {
-          "platform": {
-            "type": "string",
-            "title": "Platform"
-          },
-          "price": {
-            "type": "number",
-            "title": "Price"
-          },
-          "currency": {
-            "type": "string",
-            "const": "USD",
-            "title": "Currency",
-            "default": "USD"
-          },
-          "available": {
-            "type": "integer",
-            "title": "Available"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "platform",
-          "price",
-          "available"
-        ],
-        "title": "GameOffer"
       }
     },
     "securitySchemes": {
