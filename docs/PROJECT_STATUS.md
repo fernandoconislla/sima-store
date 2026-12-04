@@ -1,43 +1,51 @@
-# Estado de SIMA Store — V1.3
+# Estado de SIMA Store — consolidado al 4 de diciembre de 2026
 
-Fecha de consolidación: 3 de diciembre de 2026.
+## Aplicación funcional y arquitectura
 
-## Implementado y comprobado
+- Backend: Python 3.13 + FastAPI, SQLite, JWT HS256 y Docker de un solo contenedor. Puerto 8100; compose con restart: "no".
+- API comercial: ocho operaciones (registro, login, perfil, lista de juegos, detalle, órdenes nueva/listado y biblioteca). Validador de licencias: novena operación REST. Swagger unificado en http://localhost:8100/api/docs, snapshot docs/openapi.json.
+- Credencial de integración del laboratorio M1: SIMA_LICENSE_VALIDATOR_KEY (separada de JWT y AES).
+- Datos de muestra: Alice ID 101 y Bob ID 102; tienda ficticia de claves digitales de videojuegos, precios USD.
+- **Cliente Android completo publicado** en android/ el 4-dic-2026; Java + XML, paquete com.simastore, minSdk 26, compileSdk y targetSdk 37, proyecto Gradle con Java 17, recursos e interfaces.
+- El Android contiene Store, detalle, carrito, login, registro, cuenta, perfil, biblioteca, pedidos, PIN y pantalla de clave/validación de licencia.
+- Se incorporaron correcciones de ciclo de vida de Fragments para los cierres observados al lanzar LoginActivity o PinActivity. Se documentan en android/CRASH_FIX_NOTES.md. Su compilación y reproducción instrumentada aún no se han acreditado.
 
-- Backend **Python 3.13 + FastAPI** (9 operaciones REST documentadas: 8 comerciales + 1 de licencias; no Node.js).
-- Autenticación JWT, contraseñas con hash scrypt, SQLite persistente. Arranque Docker sin .env; **secreto JWT hardcodeado, fijo y público**, específico del laboratorio.
-- Cinco títulos comerciales de 2026 como datos de demostración, incluyendo GTA VI, con portadas SVG originales no oficiales y claves ficticias. Catálogo, respuestas de error, Swagger y referencias visuales en inglés; precios ficticios en USD.
-- Usuarios demo Alice (101) y Bob (102); **2 pedidos para cada uno** y claves de activación ficticias.
-- Checkout ficticio, historial de compras y biblioteca independiente por usuario.
-- Catálogo público con autenticación opcional: un JWT recibido se valida antes de servir el catálogo o el detalle; sin token el acceso sigue siendo público.
-- Swagger `/api/docs` y OpenAPI `/api/openapi.json` derivados de los modelos FastAPI.
-- Validador de licencias ficticias M1, autenticación independiente `X-API-Key`, endpoint `/license-validator/api/licenses/validate`, categoría propia **License Validator** en el Swagger único `/api/docs`; **mismo contenedor** y misma SQLite.
-- Snapshot `docs/openapi.json` y prueba que verifica su sincronización.
-- Guía de marca accesible en `/brand/`, isotipo de mando **V2 monocromático aprobado**, logotipos y mockup Android vectorial.
-- Pruebas automatizadas Python/OpenAPI y Docker Compose real con comprobaciones HTTP (catálogo, Swagger, autenticación, historial, biblioteca y compras); se valida también la persistencia de JWT entre reinicios.
+## Vulnerabilidades OWASP Mobile Top 10:2024
 
-## No implementado todavía
+**Documento normativo detallado:** [Escenarios de laboratorio M1–M10](OWASP_MOBILE_SCENARIOS_2026-12-04.md). **Matriz de antecedentes:** [OWASP_MOBILE_LAB_SPEC.md](OWASP_MOBILE_LAB_SPEC.md).
 
-- APK / pantallas Android Java + XML. Se dispone de identidad, tokens y mockup para implementar el cliente.
-- Pasarela de pagos real (la compra es ficticia, deliberadamente).
-- Integración Android de la credencial del validador y prueba de explotación M1 desde APK (pendiente); el servicio backend y su Swagger ya están disponibles.
-- Escenarios OWASP Mobile Top 10 restantes (la clave JWT hardcodeada constituye una debilidad deliberada ya incluida).
-- Incorporación del experimento M2 al producto SIMA Store.
-- Verificación de la construcción Docker en Kali / instalación en Genymotion.
+Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (no confundir con explotación completada):
 
-## Principios acordados
+| Escenario | Estado |
+|---|---|
+| M1 credencial de validador hardcodeada | Android + FastAPI + Swagger implementados |
+| M2 jsoup 1.14.3 | Dependencia Gradle declarada; exploit no implementado por decisión |
+| M3 brute force PIN local | PIN/UI/verificador implementados; prueba UI-ADB pendiente |
+| M4 SQLi local extracción de hash PIN | **Pendiente de diseño y de implementación** |
+| M5 HTTPS sin certificate pinning | Configuración Android parcialmente preparada; TLS/Burp/comparación pendientes |
+| M6 PII demo en Logcat | Implementado en fuente; prueba adb pendiente |
+| M7 root detection bypass solo en perfil | Implementado en fuente; bypass dinámico pendiente |
+| M8.1 release-like debuggable | Configurado; inspección APK pendiente |
+| M8.2 Activity exportada sin comprobación de PIN | Implementado en fuente; prueba ADB pendiente |
+| M9 JWT en SharedPreferences sin cifrar | Implementado en fuente; extracción/replay pendiente |
+| M10 frase AES hardcodeada con JSON local AES-GCM | Implementado en fuente y script offline; prueba dispositivo pendiente |
 
-1. Una tienda de venta de **claves digitales**; no un lanzador de videojuegos.
-2. Implementar y probar primero la aplicación funcional; añadir vulnerabilidades después.
-3. Un contenedor Docker con Python/FastAPI y SQLite, `restart: "no"`.
-4. Cambios de API: actualizar FastAPI/Pydantic, Swagger/OpenAPI, pruebas y README en el mismo cambio.
-5. El repositorio principal y el laboratorio experimental M2 son **independientes**.
+**Sin validación afirmada:** no se ha comprobado compilación Android limpia en este entorno, ni las 11 demostraciones end-to-end en Genymotion. Presencia de código ≠ evidencia de explotación. Backend y documentación técnica deben validarse por sus propias pruebas CI.
 
-## Experimento M2 separado
+## Principios obligatorios
 
-- [Repositorio experimental `SIMA-store-exp`](https://github.com/fernandoconislla/SIMA-store-exp).
-- Bibliotecas comparadas: jsoup **1.14.3** y **1.15.3**.
-- Verificada en CI la diferencia de comportamiento del saneamiento para CVE-2022-36033.
-- La prueba de explotación completa en Android/WebView sigue pendiente.
+1. Todos los retos deben ser reproducibles con cuentas demo y sin explotar otro reto como requisito.
+2. Mantener cada vulnerabilidad intencional sin «corregirla» por accidente durante cambios de interfaz o estabilidad.
+3. El flujo comercial debe funcionar primero; las debilidades pertenecen a un entorno educativo y no a producción.
+4. Cambios al backend: FastAPI + modelos + tests + Swagger/OpenAPI + README en un mismo commit.
+5. Cambios Android solamente: no modificar contratos REST ni duplicar Swagger.
+6. El experimento comparativo de M2 sigue separado: https://github.com/fernandoconislla/SIMA-store-exp.
+7. Las decisiones posteriores y el código publicado prevalecen sobre valores obsoletos en guías históricas (por ejemplo, android-app/, com.sima.store, o «Android aún sin implementar»).
 
-No presentar la mera presencia de una dependencia vulnerable como ejecución demostrada en Android.
+## Documentación relacionada
+
+- [Especificación detallada actual](OWASP_MOBILE_SCENARIOS_2026-12-04.md)
+- [Matriz histórica](OWASP_MOBILE_LAB_SPEC.md)
+- [Informe de implementación Android](../android/docs/IMPLEMENTATION_REPORT.md)
+- [Validador de licencias](LICENSE_VALIDATOR.md)
+- [Estado del cliente Android recibido](../android/CURRENT_STATE.md) — histórico de auditoría del ZIP inicial
