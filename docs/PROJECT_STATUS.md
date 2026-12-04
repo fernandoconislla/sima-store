@@ -80,5 +80,5 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 
 ## M10 IV fixed-nonce change
 
-- Android `LicenseCrypto.encrypt()` intentionally uses the hardcoded 12-byte IV `SIMA-IV-0001`, reused with the APK-derived AES-GCM key (M10 teaching flaw). The JSON `algorithm` metadata identifies the cryptographic format; no key is stored in that field.
+- Android `LicenseCrypto.encrypt()` intentionally uses the hardcoded 12-byte IV `000000000000`, reused with the APK-derived AES-GCM key (M10 teaching flaw). The JSON `algorithm` metadata identifies the cryptographic format; no key is stored in that field.
 - `LicenseCrypto.decrypt()` still reads the envelope IV, retaining compatibility with earlier randomized-IV snapshots and the existing offline Python extraction script. Android instrumentation test added; device execution pending.

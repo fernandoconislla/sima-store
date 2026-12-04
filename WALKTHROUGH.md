@@ -411,7 +411,7 @@ Preconditions: login as Alice or Bob in the normal app, and sync the account's o
 
 ### Deliberately reused IV (M10)
 
-**Updated Android implementation:** `LicenseCrypto.encrypt()` now uses the 12-byte constant `SIMA-IV-0001`, hardcoded in the APK, instead of `SecureRandom`. It is intentionally reused for every license-file encryption under the APK-derived AES-256 key. **Nonce reuse with AES-GCM compromises its confidentiality and authentication properties; never use this design outside the lab.**
+**Updated Android implementation:** `LicenseCrypto.encrypt()` now uses the 12-byte constant `000000000000`, hardcoded in the APK, instead of `SecureRandom`. It is intentionally reused for every license-file encryption under the APK-derived AES-256 key. **Nonce reuse with AES-GCM compromises its confidentiality and authentication properties; never use this design outside the lab.**
 
 The `iv` field in `licenses_<user_id>.json` holds the Base64-encoded fixed IV. The `algorithm: "AES-256-GCM"` field is **non-secret format metadata** checked by the decryptor; it is not a key, and the actual cipher remains AES/GCM/NoPadding. The `ciphertext` contains the whole user's JSON license array plus the GCM authentication tag, not one IV per license.
 

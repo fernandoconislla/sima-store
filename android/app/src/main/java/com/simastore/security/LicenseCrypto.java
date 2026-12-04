@@ -13,7 +13,7 @@ public final class LicenseCrypto {
     private static final int NONCE_LENGTH = 12;
     // INTENTIONAL M10 VULNERABILITY: repeated nonce with the same AES-GCM key.
     // Twelve ASCII bytes, visible when reversing the APK; use is confined to this lab.
-    public static final String HARDCODED_IV = "SIMA-IV-0001";
+    public static final String HARDCODED_IV = "000000000000";
     private LicenseCrypto() {}
 
     public static JSONObject encrypt(int userId, String plaintext) throws GeneralSecurityException, JSONException {
