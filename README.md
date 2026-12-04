@@ -15,7 +15,7 @@
 
 
 
-Backend REST funcional para la aplicación **SIMA Store Android (Java + XML)**. Es una tienda ficticia de **claves digitales de videojuegos**; no ejecuta ni instala juegos. Esta primera etapa mantiene el flujo comercial funcional; por decisión educativa, **la clave JWT está fija y es pública**. Las demás vulnerabilidades OWASP Mobile Top 10 se agregarán después.
+Backend REST funcional para la aplicación **SIMA Store Android (Java + XML)**. **El contenido comercial (catálogo, mensajes de la API, Swagger y diseño móvil) está en inglés y la moneda es USD ($).** Es una tienda ficticia de **claves digitales de videojuegos**; no ejecuta ni instala juegos. Esta primera etapa mantiene el flujo comercial funcional; por decisión educativa, **la clave JWT está fija y es pública**. Las demás vulnerabilidades OWASP Mobile Top 10 se agregarán después.
 
 ## Identidad visual (Android)
 
@@ -105,7 +105,7 @@ El backend obtiene los precios desde SQLite y realiza una transacción atómica.
 
 ## Datos iniciales
 
-- **5 juegos:** IDs `1001`–`1005`, con portadas SVG y precios en PEN.
+- **5 juegos:** IDs `1001`–`1005`, con portadas SVG y precios en USD.
 ### Credenciales de demostración
 
 | Usuario | ID | Correo | Contraseña |
@@ -118,6 +118,8 @@ Las cuentas se crean automáticamente al iniciar el laboratorio por primera vez 
 - **Bibliotecas:** tres videojuegos/licencias ficticias por usuario.
 
 Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los pedidos.
+
+Los precios de demostración mantienen sus valores numéricos y se expresan en USD; **no se realizó conversión cambiaria** porque el catálogo es ficticio. Las descripciones españolas de juegos precargados se traducen automáticamente en bases existentes sin sobrescribir personalizaciones.
 
 La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. En instalaciones anteriores migra la contraseña predeterminada antigua de las cuentas demo al nuevo valor, sin sobrescribir contraseñas personalizadas. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
 

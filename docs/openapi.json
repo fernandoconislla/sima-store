@@ -2,17 +2,17 @@
   "openapi": "3.0.3",
   "info": {
     "title": "SIMA Store API",
-    "description": "Backend Python de SIMA Store. MVP funcional: 5 juegos, Alice y Bob con 2 pedidos cada uno. Sin vulnerabilidades intencionales.",
+    "description": "SIMA Store demo backend: five games, Alice and Bob, and fictional purchases. For educational use only.",
     "version": "0.2.0"
   },
   "paths": {
     "/api/auth/register": {
       "post": {
         "tags": [
-          "Autenticación"
+          "Authentication"
         ],
-        "summary": "Registrar cliente",
-        "description": "Crea una cuenta. No acepta roles ni propiedades adicionales.",
+        "summary": "Register account",
+        "description": "Create a customer account. Roles and additional fields are not accepted.",
         "operationId": "register_api_auth_register_post",
         "requestBody": {
           "content": {
@@ -71,10 +71,10 @@
     "/api/auth/login": {
       "post": {
         "tags": [
-          "Autenticación"
+          "Authentication"
         ],
-        "summary": "Iniciar sesión",
-        "description": "Devuelve un JWT de 24 horas. Usuarios demo: alice@sima-store.test y bob@sima-store.test.",
+        "summary": "Sign in",
+        "description": "Returns a JWT valid for 24 hours. Demo users: alice@sima-store.test and bob@sima-store.test.",
         "operationId": "login_api_auth_login_post",
         "requestBody": {
           "content": {
@@ -133,9 +133,9 @@
     "/api/me": {
       "get": {
         "tags": [
-          "Usuario"
+          "Account"
         ],
-        "summary": "Ver perfil",
+        "summary": "View profile",
         "operationId": "me_api_me_get",
         "responses": {
           "200": {
@@ -169,10 +169,10 @@
     "/api/games": {
       "get": {
         "tags": [
-          "Catálogo"
+          "Games"
         ],
-        "summary": "Listar o buscar videojuegos",
-        "description": "Catálogo público. Si se envía Authorization, el JWT debe ser válido; sin token no exige login. Solo búsqueda opcional por nombre; sin filtros ni ordenación.",
+        "summary": "List or search games",
+        "description": "Public catalog. A supplied Bearer JWT must be valid; no sign-in is required when no token is sent. Optional search by title only.",
         "operationId": "list_games_api_games_get",
         "security": [
           {
@@ -196,10 +196,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Texto en el título del videojuego",
+              "description": "Search by game title",
               "title": "Q"
             },
-            "description": "Texto en el título del videojuego"
+            "description": "Search by game title"
           }
         ],
         "responses": {
@@ -253,10 +253,10 @@
     "/api/games/{id}": {
       "get": {
         "tags": [
-          "Catálogo"
+          "Games"
         ],
-        "summary": "Detalle de videojuego",
-        "description": "Detalle público. Si se envía Authorization, el JWT debe ser válido; sin token no exige login.",
+        "summary": "Game details",
+        "description": "Public game details. A supplied Bearer JWT must be valid; no sign-in is required when no token is sent.",
         "operationId": "game_detail_api_games__id__get",
         "security": [
           {
@@ -336,10 +336,10 @@
     "/api/orders": {
       "get": {
         "tags": [
-          "Compras"
+          "Orders"
         ],
-        "summary": "Historial de compras",
-        "description": "Alice: 5001/5002, Bob: 5003/5004. No incluye claves de activación.",
+        "summary": "Order history",
+        "description": "Alice: orders 5001/5002; Bob: orders 5003/5004. Activation keys are not included.",
         "operationId": "orders_api_orders_get",
         "responses": {
           "200": {
@@ -375,10 +375,10 @@
       },
       "post": {
         "tags": [
-          "Compras"
+          "Orders"
         ],
-        "summary": "Confirmar compra ficticia",
-        "description": "El backend calcula precios desde SQLite y entrega claves ficticias. No se admiten compras duplicadas por usuario.",
+        "summary": "Place demo order",
+        "description": "Prices come from the database. Orders issue fictional activation keys; duplicate purchases by the same user are rejected.",
         "operationId": "create_order_api_orders_post",
         "requestBody": {
           "content": {
@@ -462,10 +462,10 @@
     "/api/library": {
       "get": {
         "tags": [
-          "Biblioteca"
+          "Library"
         ],
-        "summary": "Biblioteca y claves digitales",
-        "description": "Solo muestra las claves ficticias adquiridas por el usuario autenticado.",
+        "summary": "Owned games and activation keys",
+        "description": "Returns only the demo activation keys owned by the authenticated user.",
         "operationId": "library_api_library_get",
         "responses": {
           "200": {
@@ -563,9 +563,9 @@
           },
           "currency": {
             "type": "string",
-            "const": "PEN",
+            "const": "USD",
             "title": "Currency",
-            "default": "PEN"
+            "default": "USD"
           },
           "image": {
             "type": "string",
@@ -598,9 +598,9 @@
           },
           "currency": {
             "type": "string",
-            "const": "PEN",
+            "const": "USD",
             "title": "Currency",
-            "default": "PEN"
+            "default": "USD"
           },
           "image": {
             "type": "string",
@@ -724,9 +724,9 @@
           },
           "currency": {
             "type": "string",
-            "const": "PEN",
+            "const": "USD",
             "title": "Currency",
-            "default": "PEN"
+            "default": "USD"
           },
           "created_at": {
             "type": "string",
@@ -912,24 +912,24 @@
   },
   "tags": [
     {
-      "name": "Autenticación",
-      "description": "Registro e inicio de sesión"
+      "name": "Authentication",
+      "description": "Register and sign in"
     },
     {
-      "name": "Usuario",
-      "description": "Perfil autenticado"
+      "name": "Account",
+      "description": "Authenticated account profile"
     },
     {
-      "name": "Catálogo",
-      "description": "Listado, búsqueda y detalle"
+      "name": "Games",
+      "description": "Game catalog, search and details"
     },
     {
-      "name": "Compras",
-      "description": "Compra ficticia e historial"
+      "name": "Orders",
+      "description": "Demo checkout and order history"
     },
     {
-      "name": "Biblioteca",
-      "description": "Claves digitales adquiridas"
+      "name": "Library",
+      "description": "Owned games and demo activation keys"
     }
   ]
 }

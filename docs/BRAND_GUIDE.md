@@ -118,3 +118,8 @@ Estos recursos se sirven como archivos estáticos. **No agregan endpoints comerc
 - Verificar que las versiones icono, logotipos y mockups usen la geometría aprobada y que la guía y pruebas se actualicen junto con cualquier cambio.
 - Los mockups antiguos con mando V1 se consideran históricos y no deben utilizarse como fuente de implementación.
 - La modificación visual no altera los ocho endpoints del backend ni la documentación Swagger.
+
+
+## Idioma y moneda de la tienda
+
+La interfaz comercial final de SIMA Store, sus pantallas Android y los mockups visibles utilizan **inglés (en-US)** y precios en **USD ($)**. Las guías internas para el equipo pueden mantenerse en español. Los ocho endpoints y sus nombres JSON no cambian.

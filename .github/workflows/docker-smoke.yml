@@ -33,6 +33,8 @@ jobs:
           grep -q 'Swagger UI' /tmp/sima-swagger.html
           curl --fail --show-error --silent http://localhost:8100/api/openapi.json > /tmp/sima-openapi.json
           curl --fail --show-error --silent http://localhost:8100/brand/ > /tmp/sima-brand.html
+          grep -q '<html lang="en">' /tmp/sima-brand.html
+          grep -q 'Made for Android' /tmp/sima-brand.html
       - name: HTTP end-to-end smoke tests against container
         shell: bash
         run: |
@@ -60,9 +62,13 @@ jobs:
 
           games = call("GET", "/api/games")
           assert [g["id"] for g in games] == [1001, 1002, 1003, 1004, 1005], games
+          assert all(g["currency"] == "USD" for g in games), games
+          assert games[0]["price"] == 79.9
           assert len(call("GET", "/api/games?q=Neon")) == 1
-          assert call("GET", "/api/games/1001")["title"] == "Neon Protocol"
-          call("GET", "/api/orders", expected=401)
+          detail = call("GET", "/api/games/1001")
+          assert detail["title"] == "Neon Protocol" and detail["currency"] == "USD"
+          assert detail["description"] == "A sci-fi adventure in a neon-lit metropolis."
+          assert call("GET", "/api/orders", expected=401)["message"] == "Sign in to continue"
           call("GET", "/api/games", token="invalid", expected=401)
           call("GET", "/api/games/1001", token="invalid", expected=401)
 
@@ -80,6 +86,7 @@ jobs:
               assert profile["email"] == email
               orders = call("GET", "/api/orders", token=token)
               assert {o["id"] for o in orders} == expected_orders, orders
+              assert all(o["currency"] == "USD" for o in orders)
               library = call("GET", "/api/library", token=token)
               assert {x["game_id"] for x in library} == expected_games, library
               assert all(x["license_key"].startswith("SIMA-") for x in library)
@@ -89,6 +96,7 @@ jobs:
                   created = call("POST", "/api/orders", {"game_ids":[1005]},
                                  token=token, expected=201)
                   assert abs(created["total"] - 29.90) < 0.001
+                  assert created["currency"] == "USD"
                   assert len(call("GET", "/api/orders", token=token)) == 3
                   assert len(call("GET", "/api/library", token=token)) == 4
                   print("Alice: completed a new fictitious purchase")

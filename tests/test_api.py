@@ -36,6 +36,9 @@ def test_openapi_exactly_eight_business_routes(client):
     assert doc.status_code == 200
     info = doc.json()
     assert info["openapi"] == "3.0.3"
+    assert [tag["name"] for tag in info["tags"]] == ["Authentication","Account","Games","Orders","Library"]
+    assert info["components"]["schemas"]["Game"]["properties"]["currency"]["const"] == "USD"
+    assert info["components"]["schemas"]["Order"]["properties"]["currency"]["const"] == "USD"
     found = {f"{method.upper()} {path}" for path,methods in info["paths"].items()
              for method in methods if method in ("get","post","put","delete","patch")}
     assert found == EXPECTED_PATHS
@@ -54,6 +57,7 @@ def test_registration_auth_catalog_and_checkout(client):
     auth = login(client,"ana@example.com","LongPassword!123")
     assert client.get("/api/me",headers=auth).json()["name"] == "Ana"
     assert len(client.get("/api/games").json()) == 5
+    assert {game["currency"] for game in client.get("/api/games").json()} == {"USD"}
     assert [x["id"] for x in client.get("/api/games?q=neon").json()] == [1001]
     assert client.get("/api/games?q=%25").json() == []
     assert client.get("/api/games/99999").status_code == 404
@@ -63,6 +67,8 @@ def test_registration_auth_catalog_and_checkout(client):
     order = client.post("/api/orders",json={"game_ids":[1001,1002]},headers=auth)
     assert order.status_code == 201,order.text
     assert order.json()["total"] == 129.8
+    assert order.json()["currency"] == "USD"
+    assert order.json()["items"][0]["price"] == 79.9
     assert [i["game_id"] for i in order.json()["items"]] == [1001,1002]
     history=client.get("/api/orders",headers=auth).json()
     assert len(history) == 1 and "license_key" not in str(history)
@@ -101,6 +107,7 @@ def test_seeds_and_idempotent_restart():
                     orders=c.get("/api/orders",headers=auth).json()
                     assert [o["id"] for o in orders]==order_ids
                     assert [o["total"] for o in orders]==totals
+                    assert all(o["currency"] == "USD" for o in orders)
                     library=c.get("/api/library",headers=auth).json()
                     assert [g["game_id"] for g in library]==game_ids
                     assert len({g["license_key"] for g in library})==3
@@ -202,3 +209,32 @@ def test_migrate_legacy_demo_password_without_resetting_custom_password():
                 "email": "bob@sima-store.test", "password": "SimaStoreDemo!"
             }).status_code == 401
             assert len(c.get("/api/games").json()) == 5
+
+
+def test_store_currency_language_and_legacy_description_migration(client):
+    from app.db import initialize_database
+
+    games = client.get("/api/games").json()
+    assert len(games) == 5
+    assert all(g["currency"] == "USD" for g in games)
+    detail = client.get("/api/games/1001").json()
+    assert detail["description"] == "A sci-fi adventure in a neon-lit metropolis."
+    assert client.get("/api/games/99999").json()["message"] == "Game not found"
+    assert client.get("/api/me").json()["message"] == "Sign in to continue"
+    assert client.post("/api/auth/login", json={
+        "email":"alice@sima-store.test", "password":"wrong"
+    }).json()["message"] == "Invalid email or password"
+    with TemporaryDirectory() as temp:
+        path = str(Path(temp) / "sima.sqlite")
+        initialize_database(path, seed_demo_data=True)
+        with sqlite3.connect(path) as db:
+            db.execute("UPDATE games SET description=? WHERE id=1001",
+                       ("Una aventura de ciencia ficción en una metrópolis iluminada por neones.",))
+            db.execute("UPDATE games SET description=? WHERE id=1002", ("Custom description",))
+            db.commit()
+        initialize_database(path, seed_demo_data=True)
+        with sqlite3.connect(path) as db:
+            assert db.execute("SELECT description FROM games WHERE id=1001").fetchone()[0] == detail["description"]
+            assert db.execute("SELECT description FROM games WHERE id=1002").fetchone()[0] == "Custom description"
+
+

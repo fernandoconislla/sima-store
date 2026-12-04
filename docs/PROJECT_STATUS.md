@@ -6,7 +6,7 @@ Fecha de consolidación: 3 de diciembre de 2026.
 
 - Backend **Python 3.13 + FastAPI** (8 operaciones REST, no Node.js).
 - Autenticación JWT, contraseñas con hash scrypt, SQLite persistente. Arranque Docker sin .env; **secreto JWT hardcodeado, fijo y público**, específico del laboratorio.
-- Cinco videojuegos ficticios, con portadas SVG originales.
+- Cinco videojuegos ficticios, con portadas SVG originales. Catálogo, respuestas de error, Swagger y referencias visuales en inglés; precios ficticios en USD.
 - Usuarios demo Alice (101) y Bob (102); **2 pedidos para cada uno** y claves de activación ficticias.
 - Checkout ficticio, historial de compras y biblioteca independiente por usuario.
 - Catálogo público con autenticación opcional: un JWT recibido se valida antes de servir el catálogo o el detalle; sin token el acceso sigue siendo público.
