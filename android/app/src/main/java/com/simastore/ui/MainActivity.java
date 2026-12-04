@@ -19,6 +19,8 @@ import com.simastore.data.local.ServerConfigStore;
 
 public class MainActivity extends AppCompatActivity {
     public static final String EXTRA_TARGET_TAB = "extra_target_tab";
+    private static final String STATE_SELECTED_TAB = "selected_tab";
+    private static final String STATE_PENDING_LIBRARY_USER = "pending_library_user";
 
     private BottomNavigationView bottomNavigation;
     private TextView tvCartBadge;
@@ -83,6 +85,13 @@ public class MainActivity extends AppCompatActivity {
 
         cartStore = new CartStore(this);
         sessionStore = new SessionStore(this);
+        if (savedInstanceState != null) {
+            int pendingUser = savedInstanceState.getInt(STATE_PENDING_LIBRARY_USER, -1);
+            if (sessionStore.isLoggedIn() && sessionStore.getUserId() == pendingUser) {
+                pendingLibraryUserId = pendingUser;
+                pendingLibraryToken = sessionStore.getToken();
+            }
+        }
         tvCartBadge = findViewById(R.id.tvCartBadge);
         bottomNavigation = findViewById(R.id.bottomNavigation);
         InsetsHelper.applyTopInsets(findViewById(R.id.topBar));
@@ -98,6 +107,9 @@ public class MainActivity extends AppCompatActivity {
                 showFragment(new StoreFragment());
                 return true;
             } else if (itemId == R.id.nav_library) {
+                // Library opens a protected Activity after Login/PIN. It is a
+                // modal destination, so keep the previous tab selected and
+                // restore it when PIN is cancelled or Library is closed.
                 openProtectedLibrary();
                 return false;
             } else if (itemId == R.id.nav_orders) {
@@ -114,7 +126,10 @@ public class MainActivity extends AppCompatActivity {
         });
 
         boolean firstSetup = !new ServerConfigStore(this).isConfigured();
-        int initialTab = firstSetup ? R.id.nav_lab : getIntent().getIntExtra(EXTRA_TARGET_TAB, R.id.nav_store);
+        int initialTab = firstSetup ? R.id.nav_lab
+                : (savedInstanceState == null
+                    ? getIntent().getIntExtra(EXTRA_TARGET_TAB, R.id.nav_store)
+                    : savedInstanceState.getInt(STATE_SELECTED_TAB, R.id.nav_store));
         if (initialTab == R.id.nav_library) {
             bottomNavigation.setSelectedItemId(R.id.nav_store);
             openProtectedLibrary();
@@ -127,6 +142,13 @@ public class MainActivity extends AppCompatActivity {
             Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
             if (current instanceof LabFragment) ((LabFragment) current).openServerConfiguration();
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putInt(STATE_SELECTED_TAB, bottomNavigation.getSelectedItemId());
+        outState.putInt(STATE_PENDING_LIBRARY_USER, pendingLibraryUserId);
+        super.onSaveInstanceState(outState);
     }
 
     @Override
