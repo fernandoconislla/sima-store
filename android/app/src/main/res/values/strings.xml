@@ -19,7 +19,7 @@
     <string name="lab_server_address_missing">Not configured</string>
     <string name="lab_server_address_format">Server: %1$s</string>
     <string name="lab_server_connecting">Checking server connection…</string>
-    <string name="lab_connection_mode_title">Connection Mode</string>
+    <string name="lab_connection_mode_title">Offline Mode</string>
     <string name="lab_connection_mode_description">Use saved data without connecting to the server.</string>
     <string name="lab_go_offline">Go Offline</string>
     <string name="lab_reconnect">Reconnect</string>
