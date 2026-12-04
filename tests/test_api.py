@@ -135,55 +135,6 @@ def test_seeds_and_idempotent_restart():
                 assert db.execute("select count(*) from order_items").fetchone()[0]==2
 
 
-def test_historical_demo_orders_and_custom_purchases_are_preserved():
-    from app.db import initialize_database
-    from app.demo_data import GAMES, LEGACY_EXTRA_DEMO_ORDERS
-
-    with TemporaryDirectory() as temp:
-        path = str(Path(temp) / "sima.sqlite")
-        initialize_database(path, seed_demo_data=True)
-        catalog = {game[0]: (game[1], game[4]) for game in GAMES}
-        with sqlite3.connect(path) as db:
-            for order_id, email, game_ids, created_at in LEGACY_EXTRA_DEMO_ORDERS:
-                user_id = 101 if email == "alice@sima-store.test" else 102
-                total = sum(catalog[gid][1] for gid in game_ids)
-                db.execute(
-                    "INSERT INTO orders (id,user_id,total_cents,created_at) VALUES (?,?,?,?)",
-                    (order_id, user_id, total, created_at),
-                )
-                for game_id in game_ids:
-                    title, price = catalog[game_id]
-                    db.execute(
-                        "INSERT INTO order_items (order_id,game_id,title,price_cents,license_key) "
-                        "VALUES (?,?,?,?,?)",
-                        (order_id, game_id, title, price,
-                         f"SIMA-{user_id:08X}-{order_id:08X}-{game_id:08X}"),
-                    )
-            # A user-created order must survive the seed migration.
-            db.execute(
-                "INSERT INTO orders (id,user_id,total_cents,created_at) VALUES (?,?,?,?)",
-                (6001, 101, 2990, "2026-12-03T11:00:00Z"),
-            )
-            db.execute(
-                "INSERT INTO order_items (order_id,game_id,title,price_cents,license_key) "
-                "VALUES (?,?,?,?,?)",
-                (6001, 1005, catalog[1005][0], 2990, "SIMA-00000065-00001771-000003ED"),
-            )
-            db.commit()
-
-        initialize_database(path, seed_demo_data=True)
-        initialize_database(path, seed_demo_data=True)
-        with sqlite3.connect(path) as db:
-            assert [r[0] for r in db.execute("SELECT id FROM orders ORDER BY id")] == [5001, 5002, 5003, 5004, 6001]
-            assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 7
-            assert db.execute("SELECT COUNT(*) FROM order_items WHERE order_id=6001").fetchone()[0] == 1
-        with TestClient(create_app(db_path=path, jwt_secret=SECRET, seed_demo_data=True)) as c:
-            alice_orders = c.get("/api/orders", headers=login(c)).json()
-            bob_orders = c.get("/api/orders", headers=login(c, "bob@sima-store.test")).json()
-            assert [o["id"] for o in alice_orders] == [6001, 5002, 5001]
-            assert [o["id"] for o in bob_orders] == [5004, 5003]
-
-
 def test_catalog_purchased_flags_single_license_and_atomic_checkout():
     from app.license_validator import LAB_LICENSE_SERVICE_API_KEY
     with TemporaryDirectory() as directory:
@@ -272,46 +223,32 @@ def test_catalog_purchased_flags_single_license_and_atomic_checkout():
             assert c.get("/api/games/1001",headers=bob).json()["purchased"] is True
 
 
-def test_historical_duplicate_licenses_are_preserved_and_trigger_blocks_new_ones():
+def test_sqlite_trigger_blocks_new_duplicate_license_on_clean_lab():
     from app.db import initialize_database
     with TemporaryDirectory() as directory:
-        path = str(Path(directory) / "historical.sqlite")
-        initialize_database(path, seed_demo_data=True)
-        historical_key = "SIMA-00000065-00002000-000003E9"
-        with sqlite3.connect(path) as db:
-            # Simulate licenses created before the purchase restriction.
-            db.execute("DROP TRIGGER trg_one_purchase_per_user_game")
-            db.execute("INSERT INTO orders (id,user_id,total_cents,created_at) VALUES (?,?,?,?)",
-                       (8192,101,7990,"2026-12-01T20:00:00Z"))
-            db.execute("""INSERT INTO order_items
-                (order_id,game_id,platform,title,price_cents,license_key)
-                VALUES (?,?,?,?,?,?)""",
-                (8192,1001,"Xbox Series X|S","Grand Theft Auto VI",7990,historical_key))
-            db.commit()
-        initialize_database(path, seed_demo_data=True)
+        path = str(Path(directory) / "clean.sqlite")
         initialize_database(path, seed_demo_data=True)
         with sqlite3.connect(path) as db:
-            assert db.execute("""SELECT COUNT(*) FROM order_items oi
-                JOIN orders o ON o.id=oi.order_id
-                WHERE o.user_id=101 AND oi.game_id=1001""").fetchone()[0] == 2
-            assert db.execute("SELECT license_key FROM order_items WHERE order_id=8192").fetchone()[0] == historical_key
-            assert db.execute("SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='trg_one_purchase_per_user_game'").fetchone()
-            db.execute("INSERT INTO orders (id,user_id,total_cents,created_at) VALUES (?,?,?,?)",
-                       (8193,101,7990,"2026-12-01T21:00:00Z"))
+            db.execute("PRAGMA foreign_keys = ON")
+            db.execute(
+                "INSERT INTO orders (user_id,total_cents,created_at) VALUES (?,?,?)",
+                (101,7990,"2026-12-04T18:00:00Z")
+            )
+            new_order_id = db.execute("SELECT MAX(id) FROM orders").fetchone()[0]
             with pytest.raises(sqlite3.IntegrityError, match="GAME_ALREADY_PURCHASED"):
-                db.execute("""INSERT INTO order_items
-                    (order_id,game_id,platform,title,price_cents,license_key)
-                    VALUES (?,?,?,?,?,?)""",
-                    (8193,1001,"PS5","Grand Theft Auto VI",7990,"SIMA-NEW-FORBIDDEN-KEY"))
+                db.execute(
+                    "INSERT INTO order_items "
+                    "(order_id,game_id,platform,title,price_cents,license_key) "
+                    "VALUES (?,?,?,?,?,?)",
+                    (new_order_id,1001,"Xbox Series X|S","Grand Theft Auto VI",7990,
+                     "SIMA-NEW-KEY-SHOULD-BE-REJECTED")
+                )
             db.rollback()
-        with TestClient(create_app(db_path=path,jwt_secret=SECRET,seed_demo_data=True)) as c:
-            alice = login(c)
-            assert c.get("/api/games/1001",headers=alice).json()["purchased"] is True
-            assert len([x for x in c.get("/api/library",headers=alice).json() if x["game_id"]==1001]) == 2
-            before = c.get("/api/orders",headers=alice).json()
-            rejected = c.post("/api/orders",headers=alice,json={"game_ids":[1001]})
-            assert rejected.status_code == 409 and rejected.json()["error"] == "GAME_ALREADY_PURCHASED"
-            assert c.get("/api/orders",headers=alice).json() == before
+            assert db.execute(
+                "SELECT COUNT(*) FROM order_items oi "
+                "JOIN orders o ON o.id=oi.order_id "
+                "WHERE o.user_id=101 AND oi.game_id=1001"
+            ).fetchone()[0] == 1
 
 
 def test_simultaneous_checkouts_cannot_duplicate_purchases():

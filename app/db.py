@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from collections.abc import Iterator
 from .demo_data import (DEMO_ORDERS, DEMO_PASSWORD, DEMO_PROFILES, DEMO_USERS,
-                        GAMES, GAME_OFFERS, LEGACY_EXTRA_DEMO_ORDERS)
+                        GAMES, GAME_OFFERS)
 from .security import hash_password, check_password
 
 SCHEMA = """
@@ -129,8 +129,8 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
             )
             conn.execute("DROP TABLE order_items_legacy")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_items_game ON order_items(game_id)")
-        # Insert-only guard: existing duplicate licenses remain readable.
-        # SQLite cannot add a UNIQUE constraint when historic duplicates exist.
+        # SQL-level purchase guard: an account cannot acquire the same game
+        # twice even through direct database inserts or another API worker.
         conn.execute("""CREATE TRIGGER IF NOT EXISTS trg_one_purchase_per_user_game
             BEFORE INSERT ON order_items
             WHEN EXISTS (
@@ -219,8 +219,7 @@ def seed_demo(path: str) -> None:
                                     (preferred_id, *fields))
             user_ids[email] = cursor.lastrowid
 
-        # Preserve every previously issued license, including historical duplicates.
-        # Only explicit Reset Lab Data is allowed to clear purchases.
+        # Only an explicit Reset Lab Data request reinitializes purchase records.
 
         for order_id, email, game_ids, created_at in DEMO_ORDERS:
             user_id = user_ids[email]

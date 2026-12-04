@@ -8,6 +8,6 @@ The backend resets SQLite within a transaction: demo accounts, orders, license k
 
 **Training network only:** The embedded reset credential is recoverable by reverse engineering the APK. The native confirmation prevents accidental taps but is *not* an authorization control for remote clients. Do not expose this training backend or port 8100 to untrusted networks or the public internet. The server may override the key with `SIMA_LAB_RESET_CODE`, but that requires updating the Android client accordingly.
 
-After reset, Alice owns game 1001 and Bob owns game 1004. Authenticated catalog and detail requests return `purchased: true` for those games and `false` for unowned games; guests always receive false. Reset clears any historical duplicate licenses intentionally, while future sales remain protected by the one-license-per-game rule and SQLite trigger.
+After reset, Alice owns game 1001 and Bob owns game 1004. Authenticated catalog and detail requests return `purchased: true` for those games and `false` for unowned games; guests always receive false. The reset recreates the baseline without importing previous purchases, and the SQLite trigger keeps the one-license-per-game rule active.
 
 The reset endpoint remains absent from Swagger. OWASP lab vulnerabilities remain unchanged.

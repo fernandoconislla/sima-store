@@ -42,7 +42,7 @@ Newly registered users keep their existing three-field registration response and
 
 Alice's initial library includes `[1001]`; Bob's initial library includes `[1004]`. Each fictional activation key follows the format `SIMA-XXXXXXXX-XXXXXXXX-XXXXXXXX`.
 
-The database is initialized on FastAPI startup without duplicating existing records. Existing orders, including former demo orders `5002` and `5004` and historic duplicate licenses, are preserved without any automatic deletion. If an existing SQLite file contains conflicting IDs, demo account IDs may differ. Use a new database for the original IDs.
+The clean baseline is restored with **Reset Lab Data**. After reset, there are exactly two seeded orders (5001 for Alice, 5003 for Bob), each with one license. No extra migration or import of previous purchases is required for this training workflow. If an existing SQLite file contains conflicting IDs, demo account IDs may differ. Use a new database for the original IDs.
 
 Existing installations automatically migrate the old default demo password, without modifying custom passwords or orders. Previously seeded Spanish game descriptions are translated to English only when the existing values match the original demo text. Prices are fictional USD amounts, not converted exchange rates.
 
@@ -53,8 +53,7 @@ These are real commercial game titles included only as demo catalog entries. Pri
 Each platform offer begins with ten fictitious license units, less existing issued keys.
 `GET /api/games` and `GET /api/games/{id}` add `purchased`: true for any game with an existing license belonging to the JWT user, across platforms; false for guests or users without a purchase.
 
-`POST /api/orders` accepts legacy `{"game_ids":[1005]}` and `{"items":[{"game_id":1005,"platform":"PS5","quantity":1}]}`. A customer can purchase each game only once, regardless of platform. Duplicate IDs or `quantity` above one are invalid (HTTP 400). Existing ownership returns `409 GAME_ALREADY_PURCHASED`. Stock is enforced atomically per platform, and a database insert trigger prevents newly issued duplicates. Historical duplicated licenses remain unchanged; no prior order is removed automatically during initialization.
-Reset Lab Data restores exactly one seeded purchase for Alice (1001) and Bob (1004).
+`POST /api/orders` accepts legacy `{"game_ids":[1005]}` and `{"items":[{"game_id":1005,"platform":"PS5","quantity":1}]}`. A customer can purchase each game only once, regardless of platform. Duplicate IDs or `quantity` above one are invalid (HTTP 400). Existing ownership returns `409 GAME_ALREADY_PURCHASED`. Stock is enforced atomically per platform, and a database insert trigger prevents newly issued duplicates. Reset Lab Data recreates the baseline: Alice owns 1001, Bob owns 1004, and other games start unpurchased.
 
 ## Swagger examples for Alice
 

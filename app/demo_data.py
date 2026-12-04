@@ -51,9 +51,3 @@ DEMO_ORDERS = (
     (5003, "bob@sima-store.test", (1004,), "2026-12-01T17:00:00.000Z"),
 )
 
-# Retired seed-only purchases. Used to migrate old volumes without deleting
-# orders whose contents or ownership were customized by a lab user.
-LEGACY_EXTRA_DEMO_ORDERS = (
-    (5002, "alice@sima-store.test", (1002, 1003), "2026-12-02T16:00:00.000Z"),
-    (5004, "bob@sima-store.test", (1003, 1005), "2026-12-02T18:00:00.000Z"),
-)

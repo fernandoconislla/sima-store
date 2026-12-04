@@ -145,7 +145,7 @@ La frase M10 procede del diseño del cliente Android y se documenta como paráme
 
 Consulta [docs/DEMO_DATA.md](docs/DEMO_DATA.md) para importes y contenido de los pedidos.
 
-Los precios de demostración mantienen sus valores numéricos y se expresan en USD; **no se realizó conversión cambiaria** porque el catálogo es ficticio. Los títulos de muestra anteriores se sustituyen automáticamente al arrancar con el volumen existente, conservando descripciones personalizadas y las compras creadas por usuarios. La inicialización ya no elimina pedidos históricos, aunque contengan licencias duplicadas.
+Los precios de demostración mantienen sus valores numéricos y se expresan en USD; **no se realizó conversión cambiaria** porque el catálogo es ficticio. Los títulos de muestra anteriores se sustituyen automáticamente al arrancar con el volumen existente, conservando descripciones personalizadas y las compras creadas por usuarios. Para recrear los datos iniciales usa **Account → LAB SETTINGS → Reset Lab Data** en Android. No se importan compras de estados anteriores tras el reset.
 
 La inicialización es **idempotente**: no duplica usuarios, pedidos ni claves existentes tras reiniciar. En instalaciones anteriores migra la contraseña predeterminada antigua de las cuentas demo al nuevo valor, sin sobrescribir contraseñas personalizadas. Por defecto `SEED_DEMO_DATA=true`. Para trabajar con una base **nueva** sin cuentas demo utiliza `SEED_DEMO_DATA=false` (los cinco juegos permanecen).
 
@@ -174,7 +174,7 @@ La clave de servicio es **pública e insegura de manera intencional para el labo
 {"items":[{"game_id":1005,"platform":"PS5","quantity":1}]}
 ```
 
-Each account can acquire **one license per game, across all platforms**. Repeated IDs, duplicated lines or quantities greater than one are rejected (HTTP 400). A previously purchased game returns HTTP 409 `{"error":"GAME_ALREADY_PURCHASED","message":"You already own this game."}`. Stock is calculated by platform and checked transactionally; insufficient stock returns `409 INSUFFICIENT_LICENSE_STOCK`. A SQLite insert trigger also prevents concurrent or direct writes that would issue a new duplicate license. Historical purchases and duplicate licenses remain available in the library and orders; **Reset Lab Data** resets them to the two initial demo purchases.
+Each account can acquire **one license per game, across all platforms**. Repeated IDs, duplicated lines or quantities greater than one are rejected (HTTP 400). A previously purchased game returns HTTP 409 `{"error":"GAME_ALREADY_PURCHASED","message":"You already own this game."}`. Stock is calculated by platform and checked transactionally; insufficient stock returns `409 INSUFFICIENT_LICENSE_STOCK`. A SQLite insert trigger also prevents concurrent or direct writes that would issue a new duplicate license. **Reset Lab Data** restores the two initial orders, exactly one license per account, and the original inventory.
 
 ### M6 — Datos personales ficticios de /api/me
 
@@ -182,7 +182,7 @@ Each account can acquire **one license per game, across all platforms**. Repeate
 
 **Alice Johnson** (ID 101) tiene el teléfono `+1-202-555-0142`, dirección `100 Demo Street, Seattle`, fecha de nacimiento `1995-06-15` e IP de prueba `192.0.2.10`. **Bob Smith** (ID 102) tiene un perfil independiente. Las IP `192.0.2.x` son direcciones de documentación y **no** provienen de conexiones reales. Los perfiles recién registrados tienen `null` en los cuatro campos opcionales.
 
-Una base SQLite anterior conserva todas las compras, claves y contraseñas, incluidas las licencias duplicadas históricas. No se borran pedidos automáticamente al iniciar. Los nombres anteriores `Alice`/`Bob` solo se expanden si no fueron personalizados; los cuatro campos nuevos se completan únicamente cuando son nulos.
+**Flujo de pruebas:** utiliza Reset Lab Data antes de empezar cada sesión. Restablece exactamente una compra ficticia por usuario (Alice: juego 1001, Bob: juego 1004) y las licencias de demostración. No necesitas migrar compras o claves anteriores. Los nombres anteriores `Alice`/`Bob` solo se expanden si no fueron personalizados; los cuatro campos nuevos se completan únicamente cuando son nulos.
 
 **Alcance M6:** el backend permite que Android consuma los siete campos, pero esta modificación **no** cambia el código Android ni demuestra que las cuatro propiedades nuevas se impriman actualmente en Logcat.
 
