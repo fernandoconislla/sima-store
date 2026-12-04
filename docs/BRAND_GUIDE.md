@@ -1,4 +1,4 @@
-# SIMA Store — Guía de identidad visual (v1.0)
+# SIMA Store — Guía de identidad visual (v1.1, isotipo V2)
 
 **Estado:** aprobada para el futuro cliente Android (Java + XML). Referencia de experiencia: PlayStation App; la marca, el nombre y el isotipo son originales y no se copian marcas de terceros.
 
@@ -27,7 +27,7 @@ No incluir **verde lima `#C6F464`** ni azul noche anterior `#101529`; pertenecen
 
 ## Logo
 
-- **Isotipo:** mando de videojuegos geométrico propio; no bolsa de compras.
+- **Isotipo:** mando geométrico **V2 monocromático**; no bolsa de compras.
 - **Logotipo principal:** `public/brand/logo-dark.svg` para fondos oscuros.
 - **Versión secundaria:** `public/brand/logo-light.svg` para fondos claros.
 - **Isotipo:** `public/brand/icon.svg` para diseño de icono Android, adaptable como VectorDrawable.
@@ -78,3 +78,43 @@ Cuando el backend está levantado con Docker:
 - Mockup Android: **http://localhost:8100/brand/home-android.svg**
 
 Estos recursos se sirven como archivos estáticos. **No agregan endpoints comerciales a la API ni modifican Swagger**. Si se modifica la API, la documentación de Swagger y su snapshot OpenAPI se siguen actualizando en el mismo cambio. Si se modifica la identidad, actualizar recursos, tokens, la guía y sus pruebas de consistencia.
+
+## Isotipo oficial V2 — mando monocromático
+
+**Estado:** aprobado. Esta versión sustituye al mando multicolor V1. Mantener exactamente la silueta y los calados de controles del recurso maestro.
+
+### Construcción
+
+- Silueta continua y simétrica de mando, **sin bolsa ni carrito**.
+- Cruceta y cuatro botones recortados dentro del mismo trazado mediante `fill-rule="evenodd"`.
+- **Una sola tinta para el símbolo:** azul eléctrico `#2672E8`. La cruz y los botones son espacios transparentes, no piezas dibujadas en un segundo color.
+- Sin violeta, degradados, contornos, joysticks, sombras ni símbolos exclusivos de fabricantes de consolas.
+- Sistema vectorial de origen `256 × 256` con `viewBox="0 0 256 256"`; conservar proporciones y centrado.
+
+### Recursos canónicos
+
+| Ruta | Uso |
+|---|---|
+| `public/brand/controller-v2.svg` | Fuente maestra, mando azul con fondo transparente |
+| `public/brand/controller-white-v2.svg` | Variante monocromática invertida para fondos oscuros |
+| `public/brand/icon.svg` | Icono Android: azul V2 sobre fondo negro azulado `#10131B` |
+| `public/brand/logo-dark.svg` | Marca horizontal para fondo oscuro, geometría V2 |
+| `public/brand/logo-light.svg` | Marca horizontal para fondo claro, geometría V2 |
+| `public/brand/board.svg` | Lámina de identidad visual V2 |
+| `design/android/res/drawable/ic_sima_controller.xml` | VectorDrawable para Android Java/XML (`android:fillType="evenOdd"`) |
+
+### Reglas de uso en Android
+
+1. Para el icono de la aplicación utilizar la composición V2 de `icon.svg`; crear los recursos de adaptive icon compatibles con Android cuando se implemente el APK. Un SVG no se emplea directamente como `mipmap`.
+2. Preferir isotipo a **48dp o más**; probar su lectura y la visibilidad de los huecos a 24–32dp.
+3. Conservar una zona de respeto de al menos **12 % del ancho del contenedor** alrededor de la silueta cuando aparezca aislada.
+4. En fondos claros se usa el símbolo azul. En fondos oscuros puede utilizarse el azul o la variante blanca, según legibilidad; no introducir rellenos de color en los agujeros.
+5. No deformar, rotar ni añadir sombras al logotipo. El violeta `#886AFF` pertenece a la **interfaz**, no al mando.
+
+### Validación y control de cambios
+
+- Comparar el resultado vectorial con el maestro, no redibujar el mando en cada Activity.
+- Verificar que los colores presentes en el símbolo maestro sean exactamente `#2672E8` y en la versión inversa `#FFFFFF`.
+- Verificar que las versiones icono, logotipos y mockups usen la geometría aprobada y que la guía y pruebas se actualicen junto con cualquier cambio.
+- Los mockups antiguos con mando V1 se consideran históricos y no deben utilizarse como fuente de implementación.
+- La modificación visual no altera los ocho endpoints del backend ni la documentación Swagger.

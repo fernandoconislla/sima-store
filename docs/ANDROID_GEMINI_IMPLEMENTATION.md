@@ -27,7 +27,7 @@ Ante discrepancias, informa el conflicto y preserva los contratos que ya funcion
 - Marca: **SIMA Store**, tienda **móvil** de claves digitales de videojuegos ficticios. No ejecuta ni instala juegos.
 - Referente de jerarquía visual: PlayStation App; **no copiar logotipos ni activos**.
 - Paleta de marca **exactamente cuatro colores**: `#10131B` (fondo negro azulado), `#2672E8` (CTA azul), `#FFFFFF` (texto), `#886AFF` (acento violeta). Tonos derivados y colores semánticos de error permitidos según `docs/BRAND_GUIDE.md`.
-- Isotipo original de **mando de videojuegos**. Usar recursos originales del repositorio, no iconos genéricos de bolsa o candado como marca.
+- Isotipo oficial de **mando de videojuegos monocromático V2**. Fuente maestra `public/brand/controller-v2.svg`; VectorDrawable `design/android/res/drawable/ic_sima_controller.xml`; el símbolo solo utiliza `#2672E8` y tiene controles transparentes. No redibujar el mando V1 ni agregar varios colores a la figura.
 - Interfaz vertical, responsive para móviles Android, Roboto/sistema, blancos sobre fondos oscuros, controles táctiles >=48dp, etiquetas legibles, estados loading/error/empty/success.
 - Navegación principal: **Store / Biblioteca / Pedidos / Cuenta**; carrito accesible desde cabecera.
 - Evitar filtros por género, ordenamiento, banners superfluos, suscripciones o funcionalidades inexistentes en API.

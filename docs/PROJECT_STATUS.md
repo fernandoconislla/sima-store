@@ -11,7 +11,7 @@ Fecha de consolidación: 3 de diciembre de 2026.
 - Checkout ficticio, historial de compras y biblioteca independiente por usuario.
 - Swagger `/api/docs` y OpenAPI `/api/openapi.json` derivados de los modelos FastAPI.
 - Snapshot `docs/openapi.json` y prueba que verifica su sincronización.
-- Guía de marca accesible en `/brand/`, logotipo de mando y mockup Android vectorial.
+- Guía de marca accesible en `/brand/`, isotipo de mando **V2 monocromático aprobado**, logotipos y mockup Android vectorial.
 - Pruebas automatizadas HTTP y validación de archivos de marca: **7 pruebas** en la consolidación original.
 
 ## No implementado todavía

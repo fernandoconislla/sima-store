@@ -12,11 +12,21 @@ SECRET = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 def test_brand_tokens_and_svgs():
     tokens = json.loads((BASE / "tokens.json").read_text(encoding="utf-8"))
     assert set(tokens["brandColors"].values()) == PALETTE
-    for name in ("icon.svg", "logo-dark.svg", "logo-light.svg", "home-android.svg", "board.svg"):
+    for name in ("icon.svg", "controller-v2.svg", "controller-white-v2.svg", "logo-dark.svg", "logo-light.svg", "home-android.svg", "board.svg"):
         svg = (BASE / name).read_text(encoding="utf-8")
         assert svg.startswith("<svg ")
         assert "<image" not in svg and "data:image" not in svg
         assert set(re.findall(r"#[0-9A-Fa-f]{6}\b", svg)) <= PALETTE
+    # One-tint symbol with transparent cut-outs, same form on Android.
+    blue_master = (BASE / "controller-v2.svg").read_text(encoding="utf-8")
+    white_master = (BASE / "controller-white-v2.svg").read_text(encoding="utf-8")
+    android_icon = (BASE / "icon.svg").read_text(encoding="utf-8")
+    assert set(re.findall(r"#[0-9A-Fa-f]{6}\\b", blue_master)) == {"#2672E8"}
+    assert set(re.findall(r"#[0-9A-Fa-f]{6}\\b", white_master)) == {"#FFFFFF"}
+    assert set(re.findall(r"#[0-9A-Fa-f]{6}\\b", android_icon)) == {"#2672E8", "#10131B"}
+    assert 'fill-rule="evenodd"' in blue_master and 'fill-rule="evenodd"' in android_icon
+    drawable = (BASE.parent.parent / "design" / "android" / "res" / "drawable" / "ic_sima_controller.xml").read_text(encoding="utf-8")
+    assert 'android:fillType="evenOdd"' in drawable and "#2672E8" in drawable
     assert (BASE / "index.html").is_file()
 
 def test_brand_static_route_and_no_extra_business_endpoints(tmp_path):

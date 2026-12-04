@@ -15,7 +15,7 @@ Inspiración de jerarquía de interfaz: PlayStation App, sin reutilizar su logot
 | Blanco | `#FFFFFF` | Texto e iconografía |
 | Violeta | `#886AFF` | Promociones y acentos |
 
-Isotipo propio: **mando de videojuegos**. El diseño vectorial aprobado está en [`../public/brand/home-android.svg`](../public/brand/home-android.svg). Las variantes de logotipo y recursos están en [`../public/brand/`](../public/brand/); la guía detallada está en [`../docs/BRAND_GUIDE.md`](../docs/BRAND_GUIDE.md). Colores Android listos para copiar: [`../design/android/res/values/colors.xml`](../design/android/res/values/colors.xml).
+Isotipo oficial: **mando monocromático V2**. Usar el [trazado vectorial maestro](../public/brand/controller-v2.svg) y el [VectorDrawable Android](../design/android/res/drawable/ic_sima_controller.xml); evitar copiar el mando V1 de mockups anteriores. El diseño vectorial aprobado está en [`../public/brand/home-android.svg`](../public/brand/home-android.svg). Las variantes de logotipo y recursos están en [`../public/brand/`](../public/brand/); la guía detallada está en [`../docs/BRAND_GUIDE.md`](../docs/BRAND_GUIDE.md). Colores Android listos para copiar: [`../design/android/res/values/colors.xml`](../design/android/res/values/colors.xml).
 
 ## Pantallas mínimas
 

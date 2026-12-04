@@ -28,7 +28,7 @@ La marca aprobada se encuentra dentro del proyecto, no en el experimento indepen
 - **Tokens en JSON:** `public/brand/tokens.json`.
 - **XML listo para Android:** `design/android/res/values/colors.xml`.
 
-Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca/CTA), **blanco `#FFFFFF`** (texto) y **violeta `#886AFF`** (acentos). Isotipo: **mando de videojuegos original**. La página de marca se sirve como contenido estático y **no añade endpoints comerciales ni cambia Swagger**.
+Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca/CTA), **blanco `#FFFFFF`** (texto) y **violeta `#886AFF`** (acentos). Isotipo oficial **V2 monocromático** (mando azul sin violeta ni detalles añadidos): [SVG maestro](public/brand/controller-v2.svg), [icono Android](public/brand/icon.svg) y [guía de uso](docs/BRAND_GUIDE.md). La página de marca se sirve como contenido estático y **no añade endpoints comerciales ni cambia Swagger**.
 
 ## Stack y arquitectura
 
