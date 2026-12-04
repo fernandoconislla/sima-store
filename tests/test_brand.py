@@ -46,5 +46,6 @@ def test_brand_static_route_and_no_extra_business_endpoints(tmp_path):
         assert client.get("/brand/tokens.json").json()["brandColors"]["blue"] == "#2672E8"
         paths = client.get("/api/openapi.json").json()["paths"]
         assert sum(method in ("get", "post", "put", "patch", "delete")
-                   for operations in paths.values() for method in operations) == 8
+                   for operations in paths.values() for method in operations) == 9
+        assert "/license-validator/api/licenses/validate" in paths
         assert all(not path.startswith("/brand") for path in paths)
