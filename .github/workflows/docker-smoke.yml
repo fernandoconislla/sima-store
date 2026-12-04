@@ -73,11 +73,16 @@ jobs:
               d = call("GET", f"/api/games/{game['id']}")
               assert d["id"] == game["id"] and d["offers"]
               with request.urlopen(BASE + game["image"], timeout=15) as cover:
-                  assert cover.status == 200 and b"<svg" in cover.read(220)
+                  head = cover.read(220)
+                  assert cover.status == 200
+                  if game["image"].endswith(".webp"):
+                      assert head[:4] == b"RIFF" and head[8:12] == b"WEBP"
+                  else:
+                      assert b"<svg" in head
           detail = call("GET", "/api/games/1001")
           assert detail["title"] == "Grand Theft Auto VI" and detail["currency"] == "USD"
           assert detail["description"].startswith("Explore Vice City")
-          assert detail["image"] == "/images/gta-vi.svg"
+          assert detail["image"] == "/images/gta-vi-pixel.webp"
           assert detail["purchased"] is False
           assert call("GET", "/api/orders", expected=401)["message"] == "Sign in to continue"
           call("GET", "/api/games", token="invalid", expected=401)

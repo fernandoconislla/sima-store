@@ -25,6 +25,18 @@ def test_all_twenty_products_have_unique_covers_and_valid_platform_offers():
     assert [g[0] for g in GAMES] == list(range(1001, 1021))
     assert len({g[1].casefold() for g in GAMES}) == 20
     assert len({g[5] for g in GAMES}) == 20
+    pixel_covers = {
+        1001: "/images/gta-vi-pixel.webp",
+        1002: "/images/call-of-duty-modern-warfare-4-pixel.webp",
+        1003: "/images/resident-evil-requiem-pixel.webp",
+        1004: "/images/marvels-wolverine-pixel.webp",
+        1005: "/images/ea-sports-fc-27-pixel.webp",
+        1006: "/images/clair-obscur-expedition-33-pixel.webp",
+        1014: "/images/split-fiction-pixel.webp",
+        1017: "/images/elden-ring-nightreign-pixel.webp",
+    }
+    assert {g[0]: g[5] for g in GAMES if g[5].endswith(".webp")} == pixel_covers
+    assert sum(g[5].endswith(".svg") for g in GAMES) == 12
     assert all(g[4] > 0 and g[3] == "PS5" for g in GAMES)
     assert all(len(g[2]) > 50 for g in GAMES)
     offer_map = {(id, platform): (price, stock) for id, platform, price, stock in GAME_OFFERS}
@@ -57,9 +69,15 @@ def test_all_twenty_products_have_unique_covers_and_valid_platform_offers():
                         gid in (1001, 1004) and p == "PS5")
                 cover = client.get(image)
                 assert cover.status_code == 200, image
-                assert "svg" in cover.headers["content-type"]
-                assert ElementTree.fromstring(cover.content).tag.endswith("svg")
-                assert "DEMO COVER" in cover.text
+                if image.endswith(".webp"):
+                    assert cover.headers["content-type"].startswith("image/webp")
+                    assert cover.content[:4] == b"RIFF"
+                    assert cover.content[8:12] == b"WEBP"
+                    assert len(cover.content) > 20000
+                else:
+                    assert "svg" in cover.headers["content-type"]
+                    assert ElementTree.fromstring(cover.content).tag.endswith("svg")
+                    assert "DEMO COVER" in cover.text
             assert [g["id"] for g in client.get("/api/games?q=Silksong").json()] == [1018]
             assert [g["id"] for g in client.get("/api/games?q=SHADOWS").json()] == [1007]
             assert client.get("/api/games?q=%25").json() == []

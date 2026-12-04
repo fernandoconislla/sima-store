@@ -236,7 +236,7 @@
                     "title": "Grand Theft Auto VI",
                     "price": 79.9,
                     "currency": "USD",
-                    "image": "/images/gta-vi.svg",
+                    "image": "/images/gta-vi-pixel.webp",
                     "purchased": true
                   },
                   {
@@ -244,7 +244,7 @@
                     "title": "Call of Duty: Modern Warfare 4",
                     "price": 49.9,
                     "currency": "USD",
-                    "image": "/images/modern-warfare-4.svg",
+                    "image": "/images/call-of-duty-modern-warfare-4-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -252,7 +252,7 @@
                     "title": "Resident Evil Requiem",
                     "price": 59.9,
                     "currency": "USD",
-                    "image": "/images/resident-evil-requiem.svg",
+                    "image": "/images/resident-evil-requiem-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -260,7 +260,7 @@
                     "title": "Marvel's Wolverine",
                     "price": 89.9,
                     "currency": "USD",
-                    "image": "/images/marvels-wolverine.svg",
+                    "image": "/images/marvels-wolverine-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -268,7 +268,7 @@
                     "title": "EA SPORTS FC 27",
                     "price": 29.9,
                     "currency": "USD",
-                    "image": "/images/ea-sports-fc-27.svg",
+                    "image": "/images/ea-sports-fc-27-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -276,7 +276,7 @@
                     "title": "Clair Obscur: Expedition 33",
                     "price": 49.9,
                     "currency": "USD",
-                    "image": "/images/clair-obscur-expedition-33.svg",
+                    "image": "/images/clair-obscur-expedition-33-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -340,7 +340,7 @@
                     "title": "Split Fiction",
                     "price": 49.9,
                     "currency": "USD",
-                    "image": "/images/split-fiction.svg",
+                    "image": "/images/split-fiction-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -364,7 +364,7 @@
                     "title": "Elden Ring Nightreign",
                     "price": 39.9,
                     "currency": "USD",
-                    "image": "/images/elden-ring-nightreign.svg",
+                    "image": "/images/elden-ring-nightreign-pixel.webp",
                     "purchased": false
                   },
                   {
@@ -470,7 +470,7 @@
                   "title": "Grand Theft Auto VI",
                   "price": 79.9,
                   "currency": "USD",
-                  "image": "/images/gta-vi.svg",
+                  "image": "/images/gta-vi-pixel.webp",
                   "purchased": true,
                   "description": "Explore Vice City and the state of Leonida in Rockstar's open-world crime adventure.",
                   "platform": "PS5",
@@ -715,7 +715,7 @@
                     "game_id": 1001,
                     "title": "Grand Theft Auto VI",
                     "platform": "PS5",
-                    "image": "/images/gta-vi.svg",
+                    "image": "/images/gta-vi-pixel.webp",
                     "license_key": "SIMA-00000065-00001389-000003E9",
                     "order_id": 5001,
                     "purchased_at": "2026-12-01T15:00:00.000Z"

@@ -2,14 +2,14 @@
 
 ## Twenty-game catalog
 
-| ID | Title | Platform | Demo price USD | Original demo SVG |
+| ID | Title | Platform | Demo price USD | Original demo cover |
 |---:|---|---|---:|---|
-| 1001 | Grand Theft Auto VI | PS5 | 79.90 | `/images/gta-vi.svg` |
-| 1002 | Call of Duty: Modern Warfare 4 | PS5 | 49.90 | `/images/modern-warfare-4.svg` |
-| 1003 | Resident Evil Requiem | PS5 | 59.90 | `/images/resident-evil-requiem.svg` |
-| 1004 | Marvel's Wolverine | PS5 | 89.90 | `/images/marvels-wolverine.svg` |
-| 1005 | EA SPORTS FC 27 | PS5 | 29.90 | `/images/ea-sports-fc-27.svg` |
-| 1006 | Clair Obscur: Expedition 33 | PS5, Xbox Series X\|S, PC | 49.90 | `/images/clair-obscur-expedition-33.svg` |
+| 1001 | Grand Theft Auto VI | PS5 | 79.90 | `/images/gta-vi-pixel.webp` |
+| 1002 | Call of Duty: Modern Warfare 4 | PS5 | 49.90 | `/images/call-of-duty-modern-warfare-4-pixel.webp` |
+| 1003 | Resident Evil Requiem | PS5 | 59.90 | `/images/resident-evil-requiem-pixel.webp` |
+| 1004 | Marvel's Wolverine | PS5 | 89.90 | `/images/marvels-wolverine-pixel.webp` |
+| 1005 | EA SPORTS FC 27 | PS5 | 29.90 | `/images/ea-sports-fc-27-pixel.webp` |
+| 1006 | Clair Obscur: Expedition 33 | PS5, Xbox Series X\|S, PC | 49.90 | `/images/clair-obscur-expedition-33-pixel.webp` |
 | 1007 | Assassin's Creed Shadows | PS5, Xbox Series X\|S, PC | 69.90 | `/images/assassins-creed-shadows.svg` |
 | 1008 | DOOM: The Dark Ages | PS5, Xbox Series X\|S, PC | 69.90 | `/images/doom-the-dark-ages.svg` |
 | 1009 | Monster Hunter Wilds | PS5, Xbox Series X\|S, PC | 59.90 | `/images/monster-hunter-wilds.svg` |
@@ -17,10 +17,10 @@
 | 1011 | Death Stranding 2: On the Beach | PS5 | 69.90 | `/images/death-stranding-2.svg` |
 | 1012 | Borderlands 4 | PS5, Xbox Series X\|S, PC | 69.90 | `/images/borderlands-4.svg` |
 | 1013 | Kingdom Come: Deliverance II | PS5, Xbox Series X\|S, PC | 59.90 | `/images/kingdom-come-deliverance-ii.svg` |
-| 1014 | Split Fiction | PS5, Xbox Series X\|S, PC | 49.90 | `/images/split-fiction.svg` |
+| 1014 | Split Fiction | PS5, Xbox Series X\|S, PC | 49.90 | `/images/split-fiction-pixel.webp` |
 | 1015 | Silent Hill f | PS5, Xbox Series X\|S, PC | 59.90 | `/images/silent-hill-f.svg` |
 | 1016 | Metal Gear Solid Delta: Snake Eater | PS5, Xbox Series X\|S, PC | 59.90 | `/images/metal-gear-solid-delta.svg` |
-| 1017 | Elden Ring Nightreign | PS5, Xbox Series X\|S, PC | 39.90 | `/images/elden-ring-nightreign.svg` |
+| 1017 | Elden Ring Nightreign | PS5, Xbox Series X\|S, PC | 39.90 | `/images/elden-ring-nightreign-pixel.webp` |
 | 1018 | Hollow Knight: Silksong | PS5, Xbox Series X\|S, PC | 29.90 | `/images/hollow-knight-silksong.svg` |
 | 1019 | Battlefield 6 | PS5, Xbox Series X\|S, PC | 69.90 | `/images/battlefield-6.svg` |
 | 1020 | Pragmata | PS5, Xbox Series X\|S, PC | 59.90 | `/images/pragmata.svg` |
@@ -61,7 +61,7 @@ The clean baseline is restored with **Reset Lab Data**. After reset, there are e
 
 Existing installations automatically migrate the old default demo password, without modifying custom passwords or orders. Previously seeded Spanish game descriptions are translated to English only when the existing values match the original demo text. Prices are fictional USD amounts, not converted exchange rates.
 
-The catalog has twenty distinct games with original non-official SVG covers, fictional USD prices and ten fictional license units per offered platform. The first five titles are unchanged; new game IDs are 1006–1020. The public catalog includes all twenty titles, while `purchased` is derived from the authenticated account's actual orders. Reset Lab Data restores all twenty game rows and their offers, with Alice initially owning game 1001 and Bob initially owning game 1004.
+The catalog has twenty distinct games: eight refined pixel-art WebP covers (IDs 1001–1006, 1014, and 1017), plus twelve original SVG placeholder covers pending artwork. All covers are non-official, independently illustrated and inspired by each game's atmosphere rather than copied from official key art. The first five games retain their original IDs and fictional USD prices; new game IDs are 1006–1020. Each WebP is 640 × 960 pixels and is served under /images/ with image/webp content type. Each platform offer starts with ten fictional license units. The public catalog includes all twenty titles, while `purchased` is derived from the authenticated account's actual orders. Reset Lab Data restores all twenty game rows and their offers, with Alice initially owning game 1001 and Bob initially owning game 1004.
 
 These are real commercial game titles included only as demo catalog entries. Prices are illustrative, covers are original sample artwork and the activation keys are nonfunctional. SIMA Store is not affiliated with game publishers. Upgrading an existing database renames the legacy sample products and their order-item titles without deleting orders, accounts, license keys or customized descriptions.
 

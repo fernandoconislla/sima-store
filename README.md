@@ -38,7 +38,7 @@ Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca
 - Autenticación mediante **JWT HS256**, expiración de 24 h y clave de laboratorio fija en `app/main.py`. Hashes de contraseña **scrypt**.
 - **Swagger UI autogenerado** desde los tipos Pydantic y las mismas rutas de FastAPI.
 - **Un contenedor Docker**, base persistente en volumen; `restart: "no"`.
-- Puerto `8100`. Portadas SVG de demostración, originales y no oficiales, para grandes títulos comerciales.
+- Puerto `8100`. Portadas originales no oficiales: ocho ilustraciones pixel art WebP (640 × 960) y doce portadas SVG de demostración.
 
 ### Ejecutar en Kali Linux
 
@@ -88,7 +88,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8100
 
 **JWT en el catálogo:** `GET /api/games` y `GET /api/games/{id}` responden sin token (`200`), aceptan un token válido (`200`) y rechazan un token inválido o expirado (`401`). Cuando el usuario ya inició sesión, el futuro cliente Android debe enviar `Authorization: Bearer <JWT>` también en estas dos consultas. El cliente Android todavía no está implementado; esta regla queda documentada para su implementación.
 
-Además de esas operaciones, FastAPI expone `/api/docs` y `/api/openapi.json`, y la app sirve los archivos estáticos `/images/*.svg`.
+Además de esas operaciones, FastAPI expone `/api/docs` y `/api/openapi.json`, y la app sirve archivos estáticos `/images/*.svg` y `/images/*.webp`.
 
 La compra solo recibe identificadores, por ejemplo:
 
@@ -106,8 +106,8 @@ El backend obtiene los precios desde SQLite y realiza una transacción atómica.
 
 ## Datos iniciales
 
-- **20 videojuegos digitales de demostración:** los cinco títulos existentes conservan IDs `1001`–`1005`, precios y portadas. Se agregan quince juegos (IDs `1006`–`1020`) con descripción en inglés, precio ficticio USD, portada SVG original, plataforma principal y ofertas con stock independiente.
-- **Solo demostración:** las portadas SVG son ilustraciones originales no oficiales, no existe afiliación con los editores y las claves entregadas no activan juegos reales.
+- **20 videojuegos digitales de demostración:** los cinco títulos existentes conservan IDs `1001`–`1005`, precios y portadas. Se agregan quince juegos (IDs `1006`–`1020`) con descripción en inglés, precio ficticio USD, portada individual (WebP pixel art o SVG), plataforma principal y ofertas con stock independiente.
+- **Solo demostración:** las portadas son ilustraciones originales no oficiales inspiradas en cada videojuego. No existe afiliación con los editores y las claves entregadas no activan juegos reales.
 ## Credenciales del laboratorio
 
 > **Solo para SIMA Store (entorno educativo).** Todas las credenciales de esta sección son deliberadamente públicas o corresponden a cuentas de prueba. No utilizar estos valores en servicios reales.
@@ -139,7 +139,7 @@ La frase M10 procede del diseño del cliente Android y se documenta como paráme
 - **Escenarios OWASP:** [especificación móvil](docs/OWASP_MOBILE_LAB_SPEC.md)
 
 
-- **20 productos iniciales:** portadas SVG individuales y stock ficticio de diez licencias por plataforma ofrecida. La búsqueda por título funciona con `?q=`.
+- **20 productos iniciales:** ocho portadas nuevas pixel art WebP y doce SVG pendientes de sustituir; stock ficticio de diez licencias por plataforma ofrecida. La búsqueda por título funciona con `?q=`.
 - **2 pedidos iniciales:** `5001` de Alice y `5003` de Bob, cada uno con un solo videojuego.
 - **Bibliotecas iniciales:** un videojuego y una licencia ficticia por usuario.
 - **One purchase per game:** a customer may buy a game only once across all offered platforms. Stock remains independent by platform.
@@ -226,4 +226,4 @@ Este ZIP **reemplaza** al backend Node.js; no requiere npm ni compilar TypeScrip
 
 La estructura SQLite y el formato `scrypt$<sal>$<hash>` se han conservado para facilitar una futura migración, pero la reutilización de **una base SQLite existente** de la versión Node no ha sido validada extremo a extremo. Para un entorno limpio, inicia con una base de datos nueva. Antes de trasladar datos reales del laboratorio, haz una copia del archivo SQLite y verifica su compatibilidad.
 
-**Estado de validación:** GitHub Actions incluye pruebas Python/OpenAPI y una prueba real de Docker Compose que construye la imagen, inicia FastAPI y verifica los endpoints por HTTP. La instalación en la máquina Kali del usuario requiere comprobación local. **Portadas Android:** el backend sirve veinte SVG diferentes bajo `/images/`, pero el resolvedor de portadas del cliente Android actualmente solo conoce cinco juegos y utiliza drawables locales. Para visualizar correctamente las quince nuevas portadas en Android se debe actualizar ese componente en el trabajo separado del frontend; no se modifica `android/` desde el backend.
+**Estado de validación:** GitHub Actions incluye pruebas Python/OpenAPI y una prueba real de Docker Compose que construye la imagen, inicia FastAPI y verifica los endpoints por HTTP. La instalación en la máquina Kali del usuario requiere comprobación local. **Portadas Android:** el backend entrega las rutas actualizadas de 20 juegos (`image` apunta a WebP pixel art para 8 títulos y a SVG para los otros 12). El cliente Android utiliza un resolvedor de drawables locales que no consume automáticamente estas imágenes HTTP; el frontend deberá actualizarse por separado para mostrarlas. No se modifica `android/` desde el backend.
