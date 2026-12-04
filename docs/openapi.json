@@ -185,7 +185,7 @@
           "Games"
         ],
         "summary": "List or search games",
-        "description": "Public catalog. A supplied Bearer JWT must be valid; no sign-in is required when no token is sent. Optional search by title only.",
+        "description": "Public catalog: purchased is based on the authenticated user's actual SQLite licenses across all platforms. Guests see purchased=false; invalid JWTs are rejected. Optional title search.",
         "operationId": "list_games_api_games_get",
         "security": [
           {
@@ -236,35 +236,40 @@
                     "title": "Grand Theft Auto VI",
                     "price": 79.9,
                     "currency": "USD",
-                    "image": "/images/gta-vi.svg"
+                    "image": "/images/gta-vi.svg",
+                    "purchased": true
                   },
                   {
                     "id": 1002,
                     "title": "Call of Duty: Modern Warfare 4",
                     "price": 49.9,
                     "currency": "USD",
-                    "image": "/images/modern-warfare-4.svg"
+                    "image": "/images/modern-warfare-4.svg",
+                    "purchased": false
                   },
                   {
                     "id": 1003,
                     "title": "Resident Evil Requiem",
                     "price": 59.9,
                     "currency": "USD",
-                    "image": "/images/resident-evil-requiem.svg"
+                    "image": "/images/resident-evil-requiem.svg",
+                    "purchased": false
                   },
                   {
                     "id": 1004,
                     "title": "Marvel's Wolverine",
                     "price": 89.9,
                     "currency": "USD",
-                    "image": "/images/marvels-wolverine.svg"
+                    "image": "/images/marvels-wolverine.svg",
+                    "purchased": false
                   },
                   {
                     "id": 1005,
                     "title": "EA SPORTS FC 27",
                     "price": 29.9,
                     "currency": "USD",
-                    "image": "/images/ea-sports-fc-27.svg"
+                    "image": "/images/ea-sports-fc-27.svg",
+                    "purchased": false
                   }
                 ]
               }
@@ -309,7 +314,7 @@
           "Games"
         ],
         "summary": "Game details",
-        "description": "Public game details. A supplied Bearer JWT must be valid; no sign-in is required when no token is sent.",
+        "description": "Public game details, including purchased=true for games with any issued license owned by the JWT user on any platform. Guests see false.",
         "operationId": "game_detail_api_games__id__get",
         "security": [
           {
@@ -346,6 +351,7 @@
                   "price": 79.9,
                   "currency": "USD",
                   "image": "/images/gta-vi.svg",
+                  "purchased": true,
                   "description": "Explore Vice City and the state of Leonida in Rockstar's open-world crime adventure.",
                   "platform": "PS5",
                   "offers": [
@@ -470,7 +476,7 @@
           "Orders"
         ],
         "summary": "Place demo order",
-        "description": "Reseller checkout: repeat game_ids to purchase multiple PS5 keys (legacy clients), or use items with game_id, platform and quantity to purchase up to 20 licenses. Every unit has a unique activation key. Stock is checked atomically for each game/platform; previously purchased titles can be bought again.",
+        "description": "One license per user and game across all platforms. Accept unique game_ids for PS5 or items with game_id, platform and quantity=1. Previously purchased titles return 409 GAME_ALREADY_PURCHASED. Stock checks and checkout are atomic.",
         "operationId": "create_order_api_orders_post",
         "requestBody": {
           "content": {
@@ -481,9 +487,9 @@
               "example": {
                 "items": [
                   {
-                    "game_id": 1001,
+                    "game_id": 1005,
                     "platform": "PS5",
-                    "quantity": 3
+                    "quantity": 1
                   }
                 ]
               }
@@ -538,6 +544,10 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "GAME_ALREADY_PURCHASED",
+                  "message": "You already own this game."
                 }
               }
             }
@@ -777,6 +787,10 @@
           "image": {
             "type": "string",
             "title": "Image"
+          },
+          "purchased": {
+            "type": "boolean",
+            "title": "Purchased"
           }
         },
         "additionalProperties": false,
@@ -785,7 +799,8 @@
           "id",
           "title",
           "price",
-          "image"
+          "image",
+          "purchased"
         ],
         "title": "Game"
       },
@@ -813,6 +828,10 @@
             "type": "string",
             "title": "Image"
           },
+          "purchased": {
+            "type": "boolean",
+            "title": "Purchased"
+          },
           "description": {
             "type": "string",
             "title": "Description"
@@ -836,6 +855,7 @@
           "title",
           "price",
           "image",
+          "purchased",
           "description",
           "platform",
           "offers"
@@ -1109,9 +1129,10 @@
           },
           "quantity": {
             "type": "integer",
-            "maximum": 20.0,
+            "maximum": 1.0,
             "minimum": 1.0,
-            "title": "Quantity"
+            "title": "Quantity",
+            "description": "One license per user and game"
           }
         },
         "additionalProperties": false,
