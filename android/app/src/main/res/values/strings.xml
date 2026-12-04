@@ -19,6 +19,10 @@
     <string name="lab_server_address_missing">Not configured</string>
     <string name="lab_server_address_format">Server: %1$s</string>
     <string name="lab_server_connecting">Checking server connection…</string>
+    <string name="lab_connection_mode_title">Connection Mode</string>
+    <string name="lab_connection_mode_description">Disconnect from the backend to practice using saved games and license keys. Your server address, PIN and local data are kept. Reconnect here to resume online features.</string>
+    <string name="lab_go_offline">Work Offline</string>
+    <string name="lab_reconnect">Reconnect to Server</string>
     <string name="lab_server_connection_failed">Could not connect. Verify the server address and backend availability.</string>
 
     <!-- Header & Server Config -->
@@ -55,7 +59,7 @@
     <string name="store_local_search_error">Local search error</string>
     <string name="store_offline_detail">Saved game details. Purchases require a connection.</string>
     <string name="store_purchase_offline">Unavailable offline</string>
-    <string name="store_checkout_offline">Purchases are unavailable offline. Reconnect from Store.</string>
+    <string name="store_checkout_offline">Purchases are unavailable offline. Reconnect from Lab Settings.</string>
     <string name="store_offline_description_missing">Description unavailable offline.</string>
     <string name="retry">Retry</string>
 
