@@ -8,6 +8,16 @@
     <string name="nav_library">Library</string>
     <string name="nav_orders">Orders</string>
     <string name="nav_account">Account</string>
+    <string name="nav_lab">Lab</string>
+    <string name="lab_screen_title">Lab Settings</string>
+    <string name="lab_screen_subtitle">Configure your lab server and manage demo data.</string>
+    <string name="lab_server_section_title">Server Configuration</string>
+    <string name="lab_server_section_body">Set the backend IP address and port to load the catalog.</string>
+    <string name="lab_server_edit">Configure Server</string>
+    <string name="lab_server_address_missing">Not configured</string>
+    <string name="lab_server_address_format">Server: %1$s</string>
+    <string name="lab_server_connecting">Checking server connection…</string>
+    <string name="lab_server_connection_failed">Could not connect. Verify the server address and backend availability.</string>
 
     <!-- Header & Server Config -->
     <string name="cd_server_settings">Configure server</string>
@@ -21,7 +31,7 @@
     <string name="server_config_invalid">Enter a valid IP:PORT address (e.g. 192.168.1.1:8100).</string>
     <string name="server_config_saved">Server configured: %1$s</string>
     <string name="server_not_configured_title">Configure your server to get started</string>
-    <string name="server_not_configured_body">Tap Settings or the button below to enter the backend IP address and port (e.g. 192.168.1.1:8100).</string>
+    <string name="server_not_configured_body">Open Lab to enter the backend IP address and port (e.g. 192.168.1.1:8100).</string>
     <string name="server_configure_action">Configure server</string>
     <string name="server_current_label">Server: %1$s</string>
 
