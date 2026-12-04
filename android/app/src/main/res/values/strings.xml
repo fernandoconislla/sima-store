@@ -42,6 +42,7 @@
     <string name="store_featured_badge">FEATURED</string>
     <string name="view_game">View game</string>
     <string name="platform_pc">PC</string>
+    <string name="platform_ps5">PS5</string>
     <string name="price_currency_format">%1$s %2$.2f</string>
     <string name="store_empty">No games match your search.</string>
     <string name="store_offline_title">You’re offline</string>
