@@ -148,7 +148,7 @@ public final class JsonParsers {
 
     public static ApiException parseApiError(int statusCode, String body) {
         String errorCode = "http_" + statusCode;
-        String message = "Error HTTP " + statusCode;
+        String message = "HTTP error " + statusCode;
         if (body != null && !body.trim().isEmpty()) {
             try {
                 JSONObject obj = new JSONObject(body);

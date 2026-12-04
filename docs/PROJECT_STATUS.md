@@ -42,6 +42,15 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 - **Migración SQLite v1 → v2**: crea tabla de índice, conserva tabla pin_security y los PIN existentes.
 - **Estado de QA:** prueba instrumental añadida, pero compilación y explotación en emulador aún no ejecutadas.
 
+## Android UI language — English-only audit
+
+- The Android app is English-only; the default `res/values/strings.xml` now contains English copy across login, navigation, Store, cart, Library, orders, PIN, account, profile, backend configuration, offline messages and OWASP lab UI.
+- Previously hardcoded Spanish API-client errors (server address absent, invalid JSON, unreachable server, license validation) are now in English.
+- No `values-es` localization is added; app resources default to English regardless of device locale.
+- **Offline is not the same as unconfigured server:** absence of an IP:port is checked before network requests and displays an English configuration prompt. A configured but unreachable server shows an English connection error. Library offline behavior is unchanged.
+- Backend-supplied error text can be shown as returned by `parseApiError`; changing that language would require separately auditing backend error contracts. Backend remains untouched.
+- Static source check completed; full Android compilation and device-level regression of translations remain outstanding.
+
 ## Principios obligatorios
 
 1. Todos los retos deben ser reproducibles con cuentas demo y sin explotar otro reto como requisito.

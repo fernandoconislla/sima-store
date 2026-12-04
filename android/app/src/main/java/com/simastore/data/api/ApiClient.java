@@ -145,7 +145,7 @@ public class ApiClient {
      */
     public void validateLicense(int gameId, String licenseKey, ApiCallback<Boolean> callback) {
         if (gameId <= 0 || licenseKey == null || licenseKey.trim().isEmpty()) {
-            postError(callback, new ApiException(0, "invalid_license", "Licencia inválida.", false));
+            postError(callback, new ApiException(0, "invalid_license", "Invalid license.", false));
             return;
         }
         execute(
@@ -187,7 +187,7 @@ public class ApiClient {
             postError(callback, new ApiException(
                     0,
                     "server_not_configured",
-                    "Configura primero la IP y puerto del servidor.",
+                    "Configure the server IP address and port first.",
                     true
             ));
             return;
@@ -237,14 +237,14 @@ public class ApiClient {
                 postError(callback, new ApiException(
                         0,
                         "invalid_json",
-                        "Respuesta inválida del servidor.",
+                        "Invalid server response.",
                         false
                 ));
             } catch (IOException e) {
                 postError(callback, new ApiException(
                         0,
                         "network_error",
-                        "No se pudo conectar con " + serverConfigStore.getDisplayAddress(),
+                        "Could not connect to " + serverConfigStore.getDisplayAddress(),
                         true
                 ));
             } finally {
