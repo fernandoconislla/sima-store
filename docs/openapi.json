@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "SIMA Store API",
-    "description": "SIMA Store demo backend: five games, Alice and Bob, and fictional purchases. For educational use only.",
+    "description": "SIMA Store demo backend: twenty games, Alice and Bob, and fictional purchases. For educational use only.",
     "version": "0.2.0"
   },
   "paths": {
@@ -269,6 +269,126 @@
                     "price": 29.9,
                     "currency": "USD",
                     "image": "/images/ea-sports-fc-27.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1006,
+                    "title": "Clair Obscur: Expedition 33",
+                    "price": 49.9,
+                    "currency": "USD",
+                    "image": "/images/clair-obscur-expedition-33.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1007,
+                    "title": "Assassin's Creed Shadows",
+                    "price": 69.9,
+                    "currency": "USD",
+                    "image": "/images/assassins-creed-shadows.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1008,
+                    "title": "DOOM: The Dark Ages",
+                    "price": 69.9,
+                    "currency": "USD",
+                    "image": "/images/doom-the-dark-ages.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1009,
+                    "title": "Monster Hunter Wilds",
+                    "price": 59.9,
+                    "currency": "USD",
+                    "image": "/images/monster-hunter-wilds.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1010,
+                    "title": "Ghost of Yōtei",
+                    "price": 69.9,
+                    "currency": "USD",
+                    "image": "/images/ghost-of-yotei.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1011,
+                    "title": "Death Stranding 2: On the Beach",
+                    "price": 69.9,
+                    "currency": "USD",
+                    "image": "/images/death-stranding-2.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1012,
+                    "title": "Borderlands 4",
+                    "price": 69.9,
+                    "currency": "USD",
+                    "image": "/images/borderlands-4.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1013,
+                    "title": "Kingdom Come: Deliverance II",
+                    "price": 59.9,
+                    "currency": "USD",
+                    "image": "/images/kingdom-come-deliverance-ii.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1014,
+                    "title": "Split Fiction",
+                    "price": 49.9,
+                    "currency": "USD",
+                    "image": "/images/split-fiction.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1015,
+                    "title": "Silent Hill f",
+                    "price": 59.9,
+                    "currency": "USD",
+                    "image": "/images/silent-hill-f.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1016,
+                    "title": "Metal Gear Solid Delta: Snake Eater",
+                    "price": 59.9,
+                    "currency": "USD",
+                    "image": "/images/metal-gear-solid-delta.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1017,
+                    "title": "Elden Ring Nightreign",
+                    "price": 39.9,
+                    "currency": "USD",
+                    "image": "/images/elden-ring-nightreign.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1018,
+                    "title": "Hollow Knight: Silksong",
+                    "price": 29.9,
+                    "currency": "USD",
+                    "image": "/images/hollow-knight-silksong.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1019,
+                    "title": "Battlefield 6",
+                    "price": 69.9,
+                    "currency": "USD",
+                    "image": "/images/battlefield-6.svg",
+                    "purchased": false
+                  },
+                  {
+                    "id": 1020,
+                    "title": "Pragmata",
+                    "price": 59.9,
+                    "currency": "USD",
+                    "image": "/images/pragmata.svg",
                     "purchased": false
                   }
                 ]
