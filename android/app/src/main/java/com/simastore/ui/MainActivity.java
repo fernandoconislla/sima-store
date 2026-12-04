@@ -15,6 +15,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.simastore.R;
 import com.simastore.data.local.CartStore;
 import com.simastore.data.local.SessionStore;
+import com.simastore.data.local.ServerConfigStore;
 
 public class MainActivity extends AppCompatActivity {
     public static final String EXTRA_TARGET_TAB = "extra_target_tab";
@@ -86,13 +87,9 @@ public class MainActivity extends AppCompatActivity {
         bottomNavigation = findViewById(R.id.bottomNavigation);
         InsetsHelper.applyTopInsets(findViewById(R.id.topBar));
 
-        ImageButton btnServerSettings = findViewById(R.id.btnServerSettings);
         ImageButton btnCart = findViewById(R.id.btnCart);
 
-        btnServerSettings.setOnClickListener(v ->
-                ServerConfigDialog.show(this, this::notifyActiveFragmentServerChanged));
-
-        btnCart.setOnClickListener(v ->
+btnCart.setOnClickListener(v ->
                 startActivity(new Intent(this, CartActivity.class)));
 
         bottomNavigation.setOnItemSelectedListener(item -> {
@@ -107,19 +104,28 @@ public class MainActivity extends AppCompatActivity {
                 showFragment(new OrdersFragment());
                 return true;
             } else if (itemId == R.id.nav_account) {
-                // Lab Settings and Reset Lab Data must be available to guests.
                 showFragment(new AccountFragment());
+                return true;
+            } else if (itemId == R.id.nav_lab) {
+                showFragment(new LabFragment());
                 return true;
             }
             return false;
         });
 
-        int initialTab = getIntent().getIntExtra(EXTRA_TARGET_TAB, R.id.nav_store);
+        boolean firstSetup = !new ServerConfigStore(this).isConfigured();
+        int initialTab = firstSetup ? R.id.nav_lab : getIntent().getIntExtra(EXTRA_TARGET_TAB, R.id.nav_store);
         if (initialTab == R.id.nav_library) {
             bottomNavigation.setSelectedItemId(R.id.nav_store);
             openProtectedLibrary();
         } else {
             bottomNavigation.setSelectedItemId(initialTab);
+        }
+        if (firstSetup && savedInstanceState == null) {
+            // Initial onboarding: show the server address dialog inside Lab.
+            getSupportFragmentManager().executePendingTransactions();
+            Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
+            if (current instanceof LabFragment) ((LabFragment) current).openServerConfiguration();
         }
     }
 
@@ -141,6 +147,10 @@ public class MainActivity extends AppCompatActivity {
         updateCartBadge();
     }
 
+    public void showStoreAfterServerConnected() {
+        bottomNavigation.setSelectedItemId(R.id.nav_store);
+    }
+
     public void showStoreAfterLabReset() {
         pendingLibraryUserId = -1;
         pendingLibraryToken = null;
@@ -159,17 +169,6 @@ public class MainActivity extends AppCompatActivity {
             tvCartBadge.setText(String.valueOf(count));
         } else {
             tvCartBadge.setVisibility(View.GONE);
-        }
-    }
-
-    private void notifyActiveFragmentServerChanged() {
-        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
-        if (current instanceof StoreFragment) {
-            ((StoreFragment) current).reloadFromServerChange();
-        } else if (current instanceof OrdersFragment) {
-            ((OrdersFragment) current).reloadFromServerChange();
-        } else if (current instanceof AccountFragment) {
-            ((AccountFragment) current).reloadFromServerChange();
         }
     }
 
