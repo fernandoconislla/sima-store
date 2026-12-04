@@ -26,7 +26,7 @@ sudo docker compose up --build
 
 ### Diseño y función legítima
 
-1. El usuario entra en **Library → View Key**, supera el PIN local y llega a `ActivationKeyActivity`.
+1. El usuario pulsa **Library** desde la navegación inferior, completa la validación o creación del PIN y accede a **Protected Library**. Allí pulsa **View key** para abrir `ActivationKeyActivity` sin volver a introducir el PIN.
 2. Al pulsar **Validate License**, `ApiClient.validateLicense()` envía `game_id` y `license_key` a `POST /license-validator/api/licenses/validate`.
 3. El cliente coloca `X-API-Key: SIMA_LICENSE_VALIDATOR_KEY` **sin JWT**. El secreto está incorporado en `android/app/src/main/java/com/simastore/security/LabServiceCredential.java`.
 4. El backend valida la credencial del servicio, luego busca la combinación licencia/juego en SQLite y devuelve `valid`. La acción no genera ni revela licencias desconocidas.

@@ -12,10 +12,9 @@
         android:paddingTop="8dp"
         android:paddingEnd="16dp"
         android:paddingBottom="10dp"
-        android:text="@string/library_title"
-        android:textColor="@color/sima_white"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:text="@string/protected_library_subtitle"
+        android:textColor="@color/sima_white_70"
+        android:textSize="13sp" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/librarySearchContainer"
