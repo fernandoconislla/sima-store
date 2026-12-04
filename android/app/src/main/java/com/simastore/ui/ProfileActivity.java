@@ -32,6 +32,7 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView tvProfileLastLoginIp;
     private TextView tvProfilePinStatus;
     private TextView tvError;
+    private View rootBlockedCard;
 
     private ApiClient apiClient;
     private SessionStore sessionStore;
@@ -65,11 +66,14 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileLastLoginIp = findViewById(R.id.tvProfileLastLoginIp);
         tvProfilePinStatus = findViewById(R.id.tvProfilePinStatus);
         tvError = findViewById(R.id.tvError);
+        rootBlockedCard = findViewById(R.id.rootBlockedCard);
+        findViewById(R.id.btnRootBlockedBack).setOnClickListener(v -> finish());
 
         btnBack.setOnClickListener(v -> finish());
         // All M7 checks are inside one interceptable gate; run off the UI thread.
         profileCard.setVisibility(View.GONE);
         tvError.setVisibility(View.GONE);
+        rootBlockedCard.setVisibility(View.GONE);
         progressBar.setVisibility(View.VISIBLE);
         new Thread(() -> {
             boolean rooted = RootDetector.isRooted(getApplicationContext());
@@ -77,8 +81,9 @@ public class ProfileActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) return;
                 progressBar.setVisibility(View.GONE);
                 if (rooted) {
-                    tvError.setText(R.string.m7_root_blocked);
-                    tvError.setVisibility(View.VISIBLE);
+                    // Prominent full-screen state, distinct from regular API errors.
+                    profileCard.setVisibility(View.GONE);
+                    rootBlockedCard.setVisibility(View.VISIBLE);
                 } else {
                     loadProfile();
                 }
