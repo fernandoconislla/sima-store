@@ -40,7 +40,9 @@ public class LoginActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<Intent> pinSetupLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                setResult(RESULT_OK);
+                // Login already stored the session, but do not report PIN setup
+                // as complete if the user backed out of its four-digit flow.
+                setResult(result.getResultCode() == RESULT_OK ? RESULT_OK : RESULT_CANCELED);
                 finish();
             });
 
