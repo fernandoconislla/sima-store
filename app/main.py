@@ -15,6 +15,10 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 
 from .db import connect, initialize_database, transaction
+from .demo_examples import (ALICE_CATALOG_EXAMPLE, ALICE_GAME_DETAIL_EXAMPLE,
+                            ALICE_LIBRARY_EXAMPLE, ALICE_LOGIN_EXAMPLE,
+                            ALICE_NEW_ORDER_EXAMPLE, ALICE_ORDERS_EXAMPLE,
+                            ALICE_PROFILE_EXAMPLE)
 from .license_validator import ServiceError, create_license_validator_router
 from .models import (CreateOrderRequest, Error, Game, GameDetail, LibraryItem,
                      LoginRequest, Order, RegisterRequest, Token, User)
@@ -141,7 +145,9 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
     @app.post("/api/auth/login", response_model=Token,
               tags=["Authentication"], summary="Sign in",
               description="Returns a JWT valid for 24 hours. Demo users: alice@sima-store.test and bob@sima-store.test.",
-              responses={400: ERRORS[400],401: ERRORS[401]})
+              responses={400: ERRORS[400],401: ERRORS[401]},
+              openapi_extra={"requestBody": {"content": {"application/json": {
+                  "example": ALICE_LOGIN_EXAMPLE}}}})
     def login(data: LoginRequest):
         with closing(connect(db_file)) as db:
             user = db.execute("SELECT id,email,password_hash FROM users WHERE email=?",
@@ -151,16 +157,20 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
         return dict(token=make_token(user["id"],user["email"],secret),token_type="Bearer",expires_in=86400)
 
     @app.get("/api/me", response_model=User, tags=["Account"], summary="View profile",
-             responses={401: ERRORS[401]})
+             responses={401: ERRORS[401]},
+             openapi_extra={"responses": {"200": {"content": {"application/json": {
+                 "example": ALICE_PROFILE_EXAMPLE}}}}})
     def me(user: Annotated[sqlite3.Row, Depends(get_user)]):
         return dict(user)
 
     @app.get("/api/games", response_model=list[Game], tags=["Games"],
              summary="List or search games", responses={400: ERRORS[400], 401: ERRORS[401]},
              description="Public catalog. A supplied Bearer JWT must be valid; no sign-in is required when no token is sent. Optional search by title only.",
-             openapi_extra={"security": [{}]})
+             openapi_extra={"security": [{}],
+                            "responses": {"200": {"content": {"application/json": {
+                                "example": ALICE_CATALOG_EXAMPLE}}}}})
     def list_games(user: Annotated[sqlite3.Row | None, Depends(optional_user)],
-                   q: Annotated[str | None, Query(min_length=1, max_length=80, description="Search by game title")] = None):
+                   q: Annotated[str | None, Query(min_length=1, max_length=80, description="Search by game title", examples=["Grand"])] = None):
         with closing(connect(db_file)) as db:
             if q is None:
                 rows = db.execute("SELECT * FROM games WHERE active=1 ORDER BY id").fetchall()
@@ -173,7 +183,9 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
     @app.get("/api/games/{id}", response_model=GameDetail, tags=["Games"],
              summary="Game details", responses={400: ERRORS[400],404: ERRORS[404],401: ERRORS[401]},
              description="Public game details. A supplied Bearer JWT must be valid; no sign-in is required when no token is sent.",
-             openapi_extra={"security": [{}]})
+             openapi_extra={"security": [{}],
+                            "responses": {"200": {"content": {"application/json": {
+                                "example": ALICE_GAME_DETAIL_EXAMPLE}}}}})
     def game_detail(id: Annotated[int, ApiPath(ge=1, examples=[1001])],
                     user: Annotated[sqlite3.Row | None, Depends(optional_user)]):
         with closing(connect(db_file)) as db:
@@ -184,8 +196,10 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     @app.post("/api/orders", response_model=Order, status_code=201,
               tags=["Orders"], summary="Place demo order",
-              description="Prices come from the database. Orders issue fictional activation keys; duplicate purchases by the same user are rejected.",
-              responses=ERRORS)
+              description="Prices come from the database. Orders issue fictional activation keys; duplicate purchases by the same user are rejected. In the initial demo, Alice already owns 1001, 1002, and 1003; buy 1005 to try a new order.",
+              responses=ERRORS,
+              openapi_extra={"requestBody": {"content": {"application/json": {
+                  "example": ALICE_NEW_ORDER_EXAMPLE}}}})
     def create_order(data: CreateOrderRequest, user: Annotated[sqlite3.Row, Depends(get_user)]):
         user_id = user["id"]
         with transaction(db_file) as db:
@@ -211,7 +225,9 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     @app.get("/api/orders", response_model=list[Order], tags=["Orders"],
              summary="Order history", responses={401: ERRORS[401]},
-             description="Alice: orders 5001/5002; Bob: orders 5003/5004. Activation keys are not included.")
+             description="Alice: orders 5001/5002; Bob: orders 5003/5004. Activation keys are not included. The example shows Alice's records on a fresh demo database.",
+             openapi_extra={"responses": {"200": {"content": {"application/json": {
+                 "example": ALICE_ORDERS_EXAMPLE}}}}})
     def orders(user: Annotated[sqlite3.Row, Depends(get_user)]):
         with closing(connect(db_file)) as db:
             rows = db.execute("SELECT id FROM orders WHERE user_id=? ORDER BY id DESC",(user["id"],)).fetchall()
@@ -219,7 +235,9 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
     @app.get("/api/library", response_model=list[LibraryItem], tags=["Library"],
              summary="Owned games and activation keys", responses={401: ERRORS[401]},
-             description="Returns only the demo activation keys owned by the authenticated user.")
+             description="Returns only the demo activation keys owned by the authenticated user. The example shows Alice's three seeded licenses.",
+             openapi_extra={"responses": {"200": {"content": {"application/json": {
+                 "example": ALICE_LIBRARY_EXAMPLE}}}}})
     def library(user: Annotated[sqlite3.Row, Depends(get_user)]):
         with closing(connect(db_file)) as db:
             rows = db.execute("""SELECT oi.game_id,oi.title,g.platform,g.image,oi.license_key,

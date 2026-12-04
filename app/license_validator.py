@@ -8,6 +8,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
 from .db import connect
+from .demo_examples import ALICE_LICENSE_REQUEST_EXAMPLE, ALICE_LICENSE_RESULT_EXAMPLE
 from .models import Error
 
 # Deliberately public fixed credential for the OWASP Mobile M1 lab.
@@ -54,6 +55,12 @@ def create_license_validator_router(*, db_path: str) -> APIRouter:
                     "for the specified game. Returns valid=false for unknown or mismatched "
                     "keys; does not require a customer JWT. For training only.",
         responses={401: {"model": Error}, 403: {"model": Error}},
+        openapi_extra={
+            "requestBody": {"content": {"application/json": {
+                "example": ALICE_LICENSE_REQUEST_EXAMPLE}}},
+            "responses": {"200": {"content": {"application/json": {
+                "example": ALICE_LICENSE_RESULT_EXAMPLE}}}},
+        },
     )
     def validate_license(
         data: LicenseValidationRequest,

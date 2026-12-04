@@ -163,6 +163,16 @@ SIMA Store incorpora un **validador de licencias ficticias separado del API come
 
 La clave de servicio es **pública e insegura de manera intencional para el laboratorio M1**, y es independiente del JWT de las cuentas. La integración o extracción de la clave desde una APK Android todavía no está implementada ni probada. Consulta [docs/LICENSE_VALIDATOR.md](docs/LICENSE_VALIDATOR.md) para detalles y comandos de prueba. **Los nueve endpoints aparecen en el mismo Swagger**; las ocho rutas comerciales conservan su comportamiento. Los antiguos enlaces al Swagger/OpenAPI del validador redirigen al contrato unificado.
 
+### Swagger con datos de ejemplo de Alice
+
+El contrato OpenAPI incluye **ejemplos reales del estado inicial de Alice (ID 101)** para `POST /api/auth/login`, `GET /api/me`, `GET /api/games`, `GET /api/games/{id}`, `GET /api/orders`, `GET /api/library` y `POST /license-validator/api/licenses/validate`. Los valores mostrados corresponden a `app/demo_data.py`, no a datos inventados.
+
+- Credenciales en la solicitud de login: `alice@sima-store.test` / `SimaStoreDemo!`.
+- Alice tiene los pedidos `5001` y `5002`; sus licencias muestran las claves ficticias preinstaladas.
+- En `POST /api/orders` el ejemplo propone `{"game_ids":[1005]}`, un videojuego **que Alice aún no ha comprado** en una instalación limpia. Los IDs y fechas de nuevos pedidos se generan durante la operación y no se falsifican como si fueran valores fijos.
+- El campo `token` de login es dinámico; el token real se obtiene ejecutando la petición. Después pulsa **Authorize** en Swagger para utilizarlo.
+- Los ejemplos representan la base de demostración **sin modificaciones**. Si ya hiciste compras o personalizaste la base, las respuestas pueden diferir.
+
 ## Swagger siempre actualizado
 
 El **contrato fuente** de la tienda son las rutas en `app/main.py` y los modelos en `app/models.py`; el del validador está en `app/license_validator.py`. FastAPI genera automáticamente la interfaz Swagger y el JSON OpenAPI en cada ejecución.

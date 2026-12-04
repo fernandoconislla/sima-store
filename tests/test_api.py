@@ -283,3 +283,49 @@ def test_catalog_migration_preserves_orders_and_custom_descriptions():
             assert {x["title"] for x in data} == {
                 "Grand Theft Auto VI", "Call of Duty: Modern Warfare 4",
                 "Resident Evil Requiem"}
+
+
+def test_alice_swagger_examples_match_fresh_seeded_responses():
+    """No imaginary values: the contract matches actual seeded Alice data."""
+    from app.demo_examples import (
+        ALICE_LOGIN_EXAMPLE, ALICE_PROFILE_EXAMPLE, ALICE_CATALOG_EXAMPLE,
+        ALICE_GAME_DETAIL_EXAMPLE, ALICE_ORDERS_EXAMPLE,
+        ALICE_LIBRARY_EXAMPLE, ALICE_NEW_ORDER_EXAMPLE,
+        ALICE_LICENSE_REQUEST_EXAMPLE, ALICE_LICENSE_RESULT_EXAMPLE,
+    )
+    from app.license_validator import LAB_LICENSE_SERVICE_API_KEY
+
+    with TemporaryDirectory() as directory:
+        app = create_app(db_path=str(Path(directory) / "db.sqlite"),
+                         jwt_secret=SECRET, seed_demo_data=True)
+        with TestClient(app) as c:
+            spec = c.get("/api/openapi.json").json()["paths"]
+            def response(path, method="get", code="200"):
+                return spec[path][method]["responses"][code]["content"]["application/json"]["example"]
+            def request(path):
+                return spec[path]["post"]["requestBody"]["content"]["application/json"]["example"]
+
+            assert request("/api/auth/login") == ALICE_LOGIN_EXAMPLE
+            login_response = c.post("/api/auth/login", json=ALICE_LOGIN_EXAMPLE)
+            assert login_response.status_code == 200
+            auth = {"Authorization": "Bearer " + login_response.json()["token"]}
+            assert response("/api/me") == ALICE_PROFILE_EXAMPLE == c.get("/api/me", headers=auth).json()
+            assert response("/api/games") == ALICE_CATALOG_EXAMPLE == c.get("/api/games").json()
+            assert response("/api/games/{id}") == ALICE_GAME_DETAIL_EXAMPLE == c.get("/api/games/1001").json()
+            assert response("/api/orders") == ALICE_ORDERS_EXAMPLE == c.get("/api/orders", headers=auth).json()
+            assert response("/api/library") == ALICE_LIBRARY_EXAMPLE == c.get("/api/library", headers=auth).json()
+
+            assert request("/api/orders") == ALICE_NEW_ORDER_EXAMPLE == {"game_ids": [1005]}
+            assert all(gid not in [item["game_id"] for item in ALICE_LIBRARY_EXAMPLE]
+                       for gid in ALICE_NEW_ORDER_EXAMPLE["game_ids"])
+            validator = "/license-validator/api/licenses/validate"
+            assert request(validator) == ALICE_LICENSE_REQUEST_EXAMPLE
+            assert response(validator, method="post") == ALICE_LICENSE_RESULT_EXAMPLE
+            actual = c.post(validator, json=ALICE_LICENSE_REQUEST_EXAMPLE,
+                            headers={"X-API-Key": LAB_LICENSE_SERVICE_API_KEY})
+            assert actual.status_code == 200 and actual.json() == ALICE_LICENSE_RESULT_EXAMPLE
+
+            # The seeded records must stay valid and a sample checkout must work.
+            purchase = c.post("/api/orders", headers=auth, json=ALICE_NEW_ORDER_EXAMPLE)
+            assert purchase.status_code == 201
+            assert purchase.json()["items"][0]["game_id"] == 1005

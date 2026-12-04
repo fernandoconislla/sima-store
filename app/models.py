@@ -24,7 +24,7 @@ class RegisterRequest(StrictModel):
 
 class LoginRequest(StrictModel):
     email: str = Field(min_length=3, max_length=254, examples=["alice@sima-store.test"], json_schema_extra={"format": "email"})
-    password: str = Field(min_length=1, max_length=128, json_schema_extra={"writeOnly": True})
+    password: str = Field(min_length=1, max_length=128, examples=["SimaStoreDemo!"], json_schema_extra={"writeOnly": True})
 
     @field_validator("email")
     @classmethod
@@ -82,7 +82,7 @@ class LibraryItem(StrictModel):
 
 
 class CreateOrderRequest(StrictModel):
-    game_ids: list[int] = Field(min_length=1, max_length=20, examples=[[1001, 1002]])
+    game_ids: list[int] = Field(min_length=1, max_length=20, examples=[[1005]])
 
     @field_validator("game_ids")
     @classmethod

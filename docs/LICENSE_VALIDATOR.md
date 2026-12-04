@@ -27,3 +27,5 @@ Valid response (HTTP 200):
 A nonexistent key or a valid key for a different game returns HTTP 200 with `{"valid":false,"game_id":null,"game_title":null}`. A missing service API key returns HTTP 401; an incorrect one returns HTTP 403; invalid JSON data returns HTTP 422. Values are retrieved from the existing `order_items` and `games` tables. No second database, extra container or exposed port is needed.
 
 The static service key is **intentionally public for the OWASP Mobile M1 lab**. It must not be treated as a production credential. Its extraction from an Android APK is a **separate future exercise**; the backend alone does not prove M1 exploitation. The service validates fictional activation keys only, not genuine commercial licenses.
+
+Swagger includes an actual seeded Alice example for both the validation request and the successful response. The example is generated from the same data that populates SQLite. No separate Swagger is necessary.

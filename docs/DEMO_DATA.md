@@ -33,3 +33,9 @@ The database is initialized on FastAPI startup without duplicating existing reco
 Existing installations automatically migrate the old default demo password, without modifying custom passwords or orders. Previously seeded Spanish game descriptions are translated to English only when the existing values match the original demo text. Prices are fictional USD amounts, not converted exchange rates.
 
 These are real commercial game titles included only as demo catalog entries. Prices are illustrative, covers are original sample artwork and the activation keys are nonfunctional. SIMA Store is not affiliated with game publishers. Upgrading an existing database renames the legacy sample products and their order-item titles without deleting orders, accounts, license keys or customized descriptions.
+
+## Swagger examples for Alice
+
+The unified OpenAPI document now displays sample request and response JSON backed by the seeded Alice account (ID 101). You can use `POST /api/auth/login` with the demo email and password, then authorize the Swagger HTTPBearer scheme to inspect Alice's profile, two orders, and three digital keys. The existing seeded license `SIMA-00000065-00001389-000003E9` works with game `1001` on the License Validator when the separate service API key is supplied.
+
+The sample request for `POST /api/orders` uses game `1005` because Alice has not purchased it in the initial dataset. The `POST /api/auth/register` operation remains a **new-account** example, because Alice is already registered and repeating her registration correctly yields HTTP 409. JWTs, new order IDs, and creation timestamps are runtime values, not fixed example credentials.
