@@ -24,8 +24,10 @@ jobs:
       - name: Install Android API 37 from runner SDK
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          sdkmanager --install "platforms;android-37"
-          sdkmanager --list_installed
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n1)
+          test -n "$SDKMANAGER"
+          "$SDKMANAGER" --install "platforms;android-37"
+          "$SDKMANAGER" --list_installed
       - name: Build Android and execute JVM unit tests
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
