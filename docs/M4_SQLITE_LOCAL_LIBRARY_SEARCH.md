@@ -1,5 +1,7 @@
 # M4 — Android local SQLite Injection (SIMA Store)
 
+> **Legacy documentation:** This file describes the original M4 laboratory in the Library search before Protected Library became PIN-gated. That SQL query is preserved as a legacy demonstration, but it is **not** the new independent M4 entry point. **For the current M4 challenge use Store → Search games while offline**, backed by SQLite `games_catalog` in `sima_local.db` v3. It uses the five-column payload `' UNION SELECT -1,pin_hash,0,'USD','' FROM pin_security WHERE user_id = 101 -- ` and requires no PIN verification. Full current instructions: [WALKTHROUGH.md → M4](../WALKTHROUGH.md). The old six-column payload below is specific to `library_index` and must not be pasted into Store Search games.
+
 **Status:** implemented in Android source; not yet instrumented or verified in a built APK.
 
 ## Legitimate design
