@@ -47,7 +47,7 @@ cd sima-store
 sudo docker compose up --build
 ```
 
-**Clave JWT fija, sin configuración:** el backend utiliza `SIMA_STORE_LAB_JWT_2026_FIXED_KEY_ONLY_FOR_DEMOS`, directamente en `app/main.py`. No se necesita generar ni guardar secretos, ni crear `.env`. La clave es pública e intencionalmente insegura; **uso exclusivo del laboratorio**.
+**Clave JWT fija, sin configuración:** el backend utiliza `SIMA_STORE_SECRET`, directamente en `app/main.py`. No se necesita generar ni guardar secretos, ni crear `.env`. La clave es pública e intencionalmente insegura; **uso exclusivo del laboratorio**.
 
 Para cambiar opcionalmente la carga de usuarios demo puedes utilizar `.env.example` como referencia de `SEED_DEMO_DATA`.
 
