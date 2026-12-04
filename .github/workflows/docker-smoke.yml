@@ -87,6 +87,21 @@ jobs:
               assert call("GET", "/api/games/1001", token=token)["id"] == 1001
               profile = call("GET", "/api/me", token=token)
               assert profile["email"] == email
+              expected_profiles = {
+                  "alice@sima-store.test": (
+                      101, "Alice Johnson", "+1-202-555-0142",
+                      "100 Demo Street, Seattle", "1995-06-15", "192.0.2.10"
+                  ),
+                  "bob@sima-store.test": (
+                      102, "Bob Smith", "+1-202-555-0168",
+                      "200 Example Avenue, Portland", "1993-09-21", "192.0.2.11"
+                  ),
+              }
+              user_id, name, phone, address, dob, ip = expected_profiles[email]
+              assert profile == {
+                  "id": user_id, "name": name, "email": email, "phone": phone,
+                  "billing_address": address, "date_of_birth": dob, "last_login_ip": ip
+              }, profile
               orders = call("GET", "/api/orders", token=token)
               assert {o["id"] for o in orders} == expected_orders, orders
               assert all(o["currency"] == "USD" for o in orders)

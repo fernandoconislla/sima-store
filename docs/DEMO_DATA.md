@@ -14,8 +14,24 @@
 
 | ID | Name | Email | Password |
 |---:|---|---|---|
-| 101 | Alice | `alice@sima-store.test` | `SimaStoreDemo!` |
-| 102 | Bob | `bob@sima-store.test` | `SimaStoreDemo!` |
+| 101 | Alice Johnson | `alice@sima-store.test` | `SimaStoreDemo!` |
+| 102 | Bob Smith | `bob@sima-store.test` | `SimaStoreDemo!` |
+
+## Fictional personal data for M6
+
+The following seven fields are returned by `GET /api/me` exclusively for the authenticated user. Values are intentionally fictitious, including IP addresses from the reserved TEST-NET-1 documentation range.
+
+| Field | Alice (ID 101) | Bob (ID 102) |
+|---|---|---|
+| `id` | 101 | 102 |
+| `name` | Alice Johnson | Bob Smith |
+| `email` | alice@sima-store.test | bob@sima-store.test |
+| `phone` | +1-202-555-0142 | +1-202-555-0168 |
+| `billing_address` | 100 Demo Street, Seattle | 200 Example Avenue, Portland |
+| `date_of_birth` | 1995-06-15 | 1993-09-21 |
+| `last_login_ip` | 192.0.2.10 | 192.0.2.11 |
+
+Newly registered users keep their existing three-field registration response and receive `null` for the four new optional profile attributes until explicitly populated. The demo importer upgrades older SQLite databases in place, fills absent data without overwriting non-null custom values, and preserves existing orders and password hashes.
 
 ## Seeded orders
 

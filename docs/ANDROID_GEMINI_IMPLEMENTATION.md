@@ -68,7 +68,7 @@ No imponer arquitectura ceremonial; preferir código pequeño, modular y testeab
 ## 4. Recorrido funcional obligatorio
 
 1. Iniciar app → Store catálogo accesible; navegar al detalle de 5 videojuegos y sus portadas originales.
-2. Registrar usuario e iniciar sesión mediante API existente. Cargar usuario con `GET /api/me` porque el endpoint de login **actual solo devuelve token**, no objeto `user`; registrar PII de M6 solo tras cargar el perfil y extender el contrato **únicamente si se decide**.
+2. Registrar usuario e iniciar sesión mediante API existente. Cargar usuario con `GET /api/me` porque el endpoint de login **actual solo devuelve token**, no objeto `user`; registrar PII de M6 solo tras cargar el perfil. El backend ya devuelve siete propiedades ficticias de identidad; su exposición en Logcat requiere una implementación Android posterior y pruebas independientes.
 3. Si el usuario no tiene PIN local asociado a su identidad, abrir `PinActivity` modo `SETUP`: introducir, confirmar y persistir PIN 4 dígitos (ver sección 6). Si ya lo tiene, no exigir configuración adicional.
 4. Store → juego → añadir al carrito local → `POST /api/orders` con IDs → confirmar resultado. Mostrar errores de duplicados/precios/servidor.
 5. Pedidos: `GET /api/orders`; Biblioteca: `GET /api/library`, ambas con Bearer JWT.
@@ -165,7 +165,7 @@ No imponer arquitectura ceremonial; preferir código pequeño, modular y testeab
 ## 4. Recorrido funcional obligatorio
 
 1. Iniciar app → Store catálogo accesible; navegar al detalle de 5 videojuegos y sus portadas originales.
-2. Registrar usuario e iniciar sesión mediante API existente. Cargar usuario con `GET /api/me` porque el endpoint de login **actual solo devuelve token**, no objeto `user`; registrar PII de M6 solo tras cargar el perfil y extender el contrato **únicamente si se decide**.
+2. Registrar usuario e iniciar sesión mediante API existente. Cargar usuario con `GET /api/me` porque el endpoint de login **actual solo devuelve token**, no objeto `user`; registrar PII de M6 solo tras cargar el perfil. El backend ya devuelve siete propiedades ficticias de identidad; su exposición en Logcat requiere una implementación Android posterior y pruebas independientes.
 3. Si el usuario no tiene PIN local asociado a su identidad, abrir `PinActivity` modo `SETUP`: introducir, confirmar y persistir PIN 4 dígitos (ver sección 6). Si ya lo tiene, no exigir configuración adicional.
 4. Store → juego → añadir al carrito local → `POST /api/orders` con IDs → confirmar resultado. Mostrar errores de duplicados/precios/servidor.
 5. Pedidos: `GET /api/orders`; Biblioteca: `GET /api/library`, ambas con Bearer JWT.

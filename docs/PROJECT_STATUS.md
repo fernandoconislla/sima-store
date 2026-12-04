@@ -5,7 +5,7 @@
 - Backend: Python 3.13 + FastAPI, SQLite, JWT HS256 y Docker de un solo contenedor. Puerto 8100; compose con restart: "no".
 - API comercial: ocho operaciones (registro, login, perfil, lista de juegos, detalle, órdenes nueva/listado y biblioteca). Validador de licencias: novena operación REST. Swagger unificado en http://localhost:8100/api/docs, snapshot docs/openapi.json.
 - Credencial de integración del laboratorio M1: SIMA_LICENSE_VALIDATOR_KEY (separada de JWT y AES).
-- Datos de muestra: Alice ID 101 y Bob ID 102; tienda ficticia de claves digitales de videojuegos, precios USD.
+- Datos de muestra: Alice Johnson ID 101 y Bob Smith ID 102; tienda ficticia de claves digitales de videojuegos, precios USD. `GET /api/me` devuelve siete propiedades (id, name, email, phone, billing_address, date_of_birth, last_login_ip) autenticadas por JWT, con datos M6 totalmente ficticios.
 - **Cliente Android completo publicado** en android/ el 4-dic-2026; Java + XML, paquete com.simastore, minSdk 26, compileSdk y targetSdk 37, proyecto Gradle con Java 17, recursos e interfaces.
 - El Android contiene Store, detalle, carrito, login, registro, cuenta, perfil, biblioteca, pedidos, PIN y pantalla de clave/validación de licencia.
 - Se incorporaron correcciones de ciclo de vida de Fragments para los cierres observados al lanzar LoginActivity o PinActivity. Se documentan en android/CRASH_FIX_NOTES.md. Su compilación y reproducción instrumentada aún no se han acreditado.
@@ -23,7 +23,7 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 | M3 brute force PIN local | PIN/UI/verificador implementados; prueba UI-ADB pendiente |
 | M4 SQLi local extracción de hash PIN | **Pendiente de diseño y de implementación** |
 | M5 HTTPS sin certificate pinning | Configuración Android parcialmente preparada; TLS/Burp/comparación pendientes |
-| M6 PII demo en Logcat | Implementado en fuente; prueba adb pendiente |
+| M6 PII demo en Logcat | Backend: perfil JWT ampliado a siete campos con migración SQLite. Android: la evidencia histórica de Logcat cubre solo ID, nombre y correo; consumo/registro de los nuevos datos pendiente de verificación. |
 | M7 root detection bypass solo en perfil | Implementado en fuente; bypass dinámico pendiente |
 | M8.1 release-like debuggable | Configurado; inspección APK pendiente |
 | M8.2 Activity exportada sin comprobación de PIN | Implementado en fuente; prueba ADB pendiente |

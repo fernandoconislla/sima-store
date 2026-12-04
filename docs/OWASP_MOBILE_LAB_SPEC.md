@@ -66,8 +66,8 @@
 - Evidencia: tráfico HTTPS interceptable en build sin pinning; en build con pinning, rechazo. Documentar cómo cambiar la confianza de la CA y resetearla tras prueba.
 
 ### M6 — PII en Logcat
-- Tras login exitoso recuperar perfil: en API vigente `POST /api/auth/login` devuelve token, **no usuario**. `GET /api/me` devuelve solo `id,name,email` actualmente.
-- No inventar `phone,address` como si existieran: si se requieren, extender modelo/API y actualizar Swagger/tests, o dejar el reto con `id,name,email`.
+- Tras login exitoso recuperar perfil: `POST /api/auth/login` devuelve token, **no usuario**. `GET /api/me` devuelve exactamente `id,name,email,phone,billing_address,date_of_birth,last_login_ip` del usuario identificado por el JWT.
+- El modelo y SQLite ya contienen cuatro campos M6 ficticios adicionales; las cuentas nuevas los reciben como `null`, Alice y Bob tienen valores documentados en `docs/DEMO_DATA.md`. El backend no registra datos en Logcat: verificar por separado qué campos emite el cliente Android.
 - Registrar los campos personales seleccionados bajo tag `SIMA_LOGIN`, solo datos de demostración, sin token, password, PIN ni clave AES.
 - Evidencia: `adb logcat -d -s SIMA_LOGIN:D` tras login. Requiere acceso de depuración autorizado y disponibilidad temporal de buffer logcat.
 

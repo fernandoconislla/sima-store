@@ -79,7 +79,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8100
 |---|---|---|---|
 | `POST` | `/api/auth/register` | No | Crear cuenta de cliente |
 | `POST` | `/api/auth/login` | No | Iniciar sesión y devolver JWT |
-| `GET` | `/api/me` | Sí | Consultar perfil propio |
+| `GET` | `/api/me` | Sí | Consultar perfil propio con 7 campos ficticios (M6) |
 | `GET` | `/api/games` | Opcional; validar si se envía | Listar juegos; búsqueda opcional `?q=grand` |
 | `GET` | `/api/games/{id}` | Opcional; validar si se envía | Consultar detalle |
 | `POST` | `/api/orders` | Sí | Compra ficticia, con IDs de videojuegos |
@@ -116,8 +116,8 @@ El backend obtiene los precios desde SQLite y realiza una transacción atómica.
 
 | Usuario | ID de ejemplo | Correo | Contraseña |
 |---|---|---|---|
-| Alice | `101` | `alice@sima-store.test` | `SimaStoreDemo!` |
-| Bob | `102` | `bob@sima-store.test` | `SimaStoreDemo!` |
+| Alice Johnson | `101` | `alice@sima-store.test` | `SimaStoreDemo!` |
+| Bob Smith | `102` | `bob@sima-store.test` | `SimaStoreDemo!` |
 
 Las cuentas se crean automáticamente con `SEED_DEMO_DATA=true`. Los IDs son los esperados en una base nueva; en una base preexistente pueden ser diferentes. El PIN de cuatro dígitos **no tiene un valor predeterminado**: cada usuario lo configura en Android y no se envía al backend.
 
@@ -162,6 +162,16 @@ SIMA Store incorpora un **validador de licencias ficticias separado del API come
 - **Clave incorrecta o asociada a otro juego:** `{"valid":false,"game_id":null,"game_title":null}`.
 
 La clave de servicio es **pública e insegura de manera intencional para el laboratorio M1**, y es independiente del JWT de las cuentas. La integración o extracción de la clave desde una APK Android todavía no está implementada ni probada. Consulta [docs/LICENSE_VALIDATOR.md](docs/LICENSE_VALIDATOR.md) para detalles y comandos de prueba. **Los nueve endpoints aparecen en el mismo Swagger**; las ocho rutas comerciales conservan su comportamiento. Los antiguos enlaces al Swagger/OpenAPI del validador redirigen al contrato unificado.
+
+### M6 — Datos personales ficticios de /api/me
+
+`GET /api/me` devuelve exactamente **siete propiedades** del usuario identificado por su JWT: `id`, `name`, `email`, `phone`, `billing_address`, `date_of_birth`, `last_login_ip`. Los datos ampliados son ficticios y persisten en SQLite. Los campos `id`, `name`, `email` y las respuestas de registro continúan siendo compatibles; `POST /api/auth/register` mantiene sus tres propiedades de respuesta.
+
+**Alice Johnson** (ID 101) tiene el teléfono `+1-202-555-0142`, dirección `100 Demo Street, Seattle`, fecha de nacimiento `1995-06-15` e IP de prueba `192.0.2.10`. **Bob Smith** (ID 102) tiene un perfil independiente. Las IP `192.0.2.x` son direcciones de documentación y **no** provienen de conexiones reales. Los perfiles recién registrados tienen `null` en los cuatro campos opcionales.
+
+Una base SQLite anterior se migra automáticamente sin borrar pedidos, JWT, licencias ni contraseñas. Los nombres anteriores `Alice`/`Bob` solo se expanden si no fueron personalizados; los cuatro campos nuevos se completan únicamente cuando son nulos.
+
+**Alcance M6:** el backend permite que Android consuma los siete campos, pero esta modificación **no** cambia el código Android ni demuestra que las cuatro propiedades nuevas se impriman actualmente en Logcat.
 
 ### Swagger con datos de ejemplo de Alice
 

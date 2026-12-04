@@ -220,7 +220,9 @@ El usuario compartió un extracto de Logcat de `com.simastore` con la siguiente 
 2026-12-04 11:29:19.828 10298-10298 SIMA_LOGIN com.simastore D user_id=101, name=Alice, email=alice@sima-store.test
 ```
 
-**Resultado:** datos de identidad de la cuenta demo expuestos en registros de depuración, recuperables mediante ADB en el entorno probado, sin leer el archivo de preferencias ni modificar el APK. **M6 está validado funcionalmente en esta instalación.**
+**Resultado histórico:** datos de identidad de la cuenta demo expuestos en registros de depuración, recuperables mediante ADB en el entorno probado, sin leer el archivo de preferencias ni modificar el APK. **La prueba observada valida los tres campos originales, no la exposición de los siete campos.**
+
+**Actualización posterior del backend M6:** `GET /api/me` ahora devuelve siete propiedades ficticias para Alice Johnson y Bob Smith (`id`, `name`, `email`, `phone`, `billing_address`, `date_of_birth`, `last_login_ip`). La captura anterior se conserva literalmente como evidencia del estado previo; no demuestra que Android registre ya los cuatro campos nuevos. Requiere una nueva verificación de Logcat tras integrar el consumo en Android. **Ninguna clase ni archivo Android se modificó en esta actualización del backend.**
 
 **Límite de la evidencia:** leer Logcat con ADB en un entorno de depuración **no** demuestra que una aplicación Android ordinaria, sin privilegios ni permisos especiales, pueda leer registros de otras aplicaciones. No se informó una prueba adicional de login fallido ni el hash del APK.
 

@@ -147,12 +147,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/User"
+                  "$ref": "#/components/schemas/UserProfile"
                 },
                 "example": {
                   "id": 101,
-                  "name": "Alice",
-                  "email": "alice@sima-store.test"
+                  "name": "Alice Johnson",
+                  "email": "alice@sima-store.test",
+                  "phone": "+1-202-555-0142",
+                  "billing_address": "100 Demo Street, Seattle",
+                  "date_of_birth": "1995-06-15",
+                  "last_login_ip": "192.0.2.10"
                 }
               }
             }
@@ -1126,6 +1130,78 @@
           "email"
         ],
         "title": "User"
+      },
+      "UserProfile": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "billing_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billing Address"
+          },
+          "date_of_birth": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Of Birth"
+          },
+          "last_login_ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login Ip"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "billing_address",
+          "date_of_birth",
+          "last_login_ip"
+        ],
+        "title": "UserProfile"
       },
       "ValidationError": {
         "properties": {

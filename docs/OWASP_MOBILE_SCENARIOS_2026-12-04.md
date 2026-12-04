@@ -73,9 +73,9 @@
 
 ## M6 — Inadequate Privacy Controls
 
-**Función.** Al autenticar, POST /api/auth/login devuelve token; GET /api/me proporciona id, name y email. **Defecto:** el Android registra esos tres valores ficticios bajo etiqueta SIMA_LOGIN en Logcat, exponiendo información personal a quien disponga del acceso pertinente al registro de laboratorio.
+**Función.** Al autenticar, POST /api/auth/login devuelve token; GET /api/me devuelve siete campos del usuario JWT autenticado: id, name, email, phone, billing_address, date_of_birth y last_login_ip, con datos ficticios de Alice Johnson y Bob Smith. **Defecto existente del cliente:** el Android registra id, name y email bajo la etiqueta SIMA_LOGIN en Logcat. La exposición de los cuatro campos nuevos desde Android aún no está implementada ni verificada.
 
-**Prueba.** Entrar con Alice y ejecutar adb logcat -d -s SIMA_LOGIN:D. Evidenciar ID, nombre y correo. No inventar teléfono/dirección: la API no los contiene. Nunca registrar password, PIN, JWT, frase AES o licencias en este escenario. **Estado:** código integrado; captura de prueba pendiente.
+**Prueba.** Entrar con Alice y ejecutar adb logcat -d -s SIMA_LOGIN:D. La evidencia histórica anterior a este cambio muestra ID, nombre y correo, no los siete campos. La nueva API ya entrega phone, billing_address, date_of_birth y last_login_ip; su registro en Android requiere implementación y una nueva captura de prueba. Nunca registrar password, PIN, JWT, frase AES o licencias en este escenario. **Estado:** backend M6 ampliado; captura ampliada de Android pendiente.
 
 ## M7 — Insufficient Binary Protections
 
