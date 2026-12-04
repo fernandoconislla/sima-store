@@ -34,6 +34,14 @@
     <string name="platform_pc">PC</string>
     <string name="price_currency_format">%1$s %2$.2f</string>
     <string name="store_empty">No games match your search.</string>
+    <string name="store_offline_title">You're offline</string>
+    <string name="store_offline_description">Showing your saved game catalog. Some features may be unavailable.</string>
+    <string name="store_retry_connection">Retry connection</string>
+    <string name="store_no_saved_catalog">No saved games available</string>
+    <string name="store_connect_to_sync">Connect to the server to load the catalog.</string>
+    <string name="store_local_search_error">Local search error</string>
+    <string name="store_offline_detail">Saved game details. Purchases require a connection.</string>
+    <string name="store_offline_description_missing">Description unavailable offline.</string>
     <string name="retry">Retry</string>
 
     <!-- Game Detail -->

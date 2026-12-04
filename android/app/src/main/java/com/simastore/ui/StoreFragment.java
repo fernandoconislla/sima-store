@@ -27,15 +27,23 @@ import com.simastore.R;
 import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
 import com.simastore.data.api.ApiException;
+import com.simastore.data.local.CatalogCacheAsync;
+import com.simastore.data.local.CatalogConnectionState;
 import com.simastore.data.local.ServerConfigStore;
 import com.simastore.data.model.Game;
 
 import java.util.List;
 
+/**
+ * Online-first Store, offline SQLite fallback. Only local search is
+ * intentionally injectable (M4). No Library PIN checks or license data here.
+ */
 public class StoreFragment extends Fragment {
     private EditText etSearch;
     private TextView btnClearSearch;
     private TextView tvServerStatus;
+    private LinearLayout offlineNotice;
+    private MaterialButton btnRetryConnection;
     private SwipeRefreshLayout swipeRefresh;
     private RecyclerView rvGames;
     private ProgressBar progressBar;
@@ -47,17 +55,15 @@ public class StoreFragment extends Fragment {
     private GameAdapter adapter;
     private ApiClient apiClient;
     private ServerConfigStore serverConfigStore;
+    private CatalogConnectionState networkState;
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingSearch;
-    private int requestToken = 0;
+    private int requestToken;
+    private boolean offlineMode;
 
-    @Nullable
-    @Override
-    public View onCreateView(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState
-    ) {
+    @Nullable @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_store, container, false);
     }
 
@@ -66,10 +72,13 @@ public class StoreFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         apiClient = new ApiClient(requireContext());
         serverConfigStore = new ServerConfigStore(requireContext());
-
+        networkState = new CatalogConnectionState(requireContext());
+        offlineMode = networkState.isOffline();
         etSearch = view.findViewById(R.id.etSearch);
         btnClearSearch = view.findViewById(R.id.btnClearSearch);
         tvServerStatus = view.findViewById(R.id.tvServerStatus);
+        offlineNotice = view.findViewById(R.id.storeOfflineNotice);
+        btnRetryConnection = view.findViewById(R.id.btnRetryConnection);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
         rvGames = view.findViewById(R.id.rvGames);
         progressBar = view.findViewById(R.id.progressBar);
@@ -77,6 +86,7 @@ public class StoreFragment extends Fragment {
         tvStateTitle = view.findViewById(R.id.tvStateTitle);
         tvStateBody = view.findViewById(R.id.tvStateBody);
         btnStateAction = view.findViewById(R.id.btnStateAction);
+        btnRetryConnection.setOnClickListener(v -> connectAndLoad(true));
 
         adapter = new GameAdapter(game -> {
             Intent intent = new Intent(requireContext(), GameDetailActivity.class);
@@ -85,9 +95,8 @@ public class StoreFragment extends Fragment {
         });
         rvGames.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvGames.setAdapter(adapter);
-
         swipeRefresh.setColorSchemeResources(R.color.sima_blue);
-        swipeRefresh.setOnRefreshListener(() -> loadGames(false));
+        swipeRefresh.setOnRefreshListener(() -> connectAndLoad(false));
 
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -98,115 +107,173 @@ public class StoreFragment extends Fragment {
         });
 
         etSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                boolean hasQuery = s != null && s.length() > 0;
-                btnClearSearch.setVisibility(hasQuery ? View.VISIBLE : View.GONE);
-                if (pendingSearch != null) {
-                    searchHandler.removeCallbacks(pendingSearch);
-                }
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                btnClearSearch.setVisibility(s != null && s.length() > 0 ? View.VISIBLE : View.GONE);
+                if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
                 pendingSearch = () -> loadGames(false);
                 searchHandler.postDelayed(pendingSearch, 300);
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
+            @Override public void afterTextChanged(Editable s) {}
         });
-
         btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
-        loadGames(true);
+        // Always try server on entry, even if the prior launch was offline.
+        connectAndLoad(true);
     }
 
-    @Override
-    public void onDestroyView() {
+    @Override public void onDestroyView() {
+        if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
+        requestToken++;
         super.onDestroyView();
-        if (pendingSearch != null) {
-            searchHandler.removeCallbacks(pendingSearch);
-        }
-        requestToken++; // Ignore responses targeting the destroyed view.
     }
 
     public void reloadFromServerChange() {
-        if (isAdded() && getView() != null) {
-            loadGames(true);
+        if (isAdded() && getView() != null) connectAndLoad(true);
+    }
+
+    private boolean isCurrent(int request) {
+        return isAdded() && getView() != null && request == requestToken;
+    }
+
+    private void showOffline(boolean offline) {
+        offlineMode = offline;
+        networkState.setOffline(offline);
+        offlineNotice.setVisibility(offline ? View.VISIBLE : View.GONE);
+    }
+
+    private void connectAndLoad(boolean showSpinner) {
+        // A complete unfiltered snapshot is required for reliable offline
+        // search; a filtered response must never replace the full cache.
+        updateServerLabel();
+        int request = ++requestToken;
+        if (showSpinner && !swipeRefresh.isRefreshing()) progressBar.setVisibility(View.VISIBLE);
+        if (!serverConfigStore.isConfigured()) {
+            showOffline(true);
+            searchLocal(request, getQuery());
+            return;
         }
+        apiClient.getGames("", new ApiCallback<>() {
+            @Override public void onSuccess(List<Game> completeCatalog) {
+                if (!isCurrent(request)) return;
+                showOffline(false);
+                // Save full catalog first, then use the server for the current
+                // search. Full-cache persistence never depends on the query.
+                CatalogCacheAsync.save(requireContext().getApplicationContext(),
+                        completeCatalog, (saved, cacheError) -> {
+                    if (!isCurrent(request)) return;
+                    if (cacheError != null) {
+                        android.util.Log.w("SIMA_STORE", "Catalog cache write failed",
+                                cacheError);
+                    }
+                    String query = getQuery();
+                    if (query.isEmpty()) render(completeCatalog, false);
+                    else loadOnlineSearch(request, query);
+                });
+            }
+            @Override public void onError(ApiException error) {
+                if (!isCurrent(request)) return;
+                if (shouldFallback(error)) {
+                    showOffline(true);
+                    searchLocal(request, getQuery());
+                } else {
+                    showApiError(error);
+                }
+            }
+        });
     }
 
     private void loadGames(boolean showSpinner) {
-        updateServerLabel();
-        if (!serverConfigStore.isConfigured()) {
-            swipeRefresh.setRefreshing(false);
-            progressBar.setVisibility(View.GONE);
-            rvGames.setVisibility(View.GONE);
-            stateContainer.setVisibility(View.VISIBLE);
-            tvStateTitle.setText(R.string.server_not_configured_title);
-            tvStateBody.setText(R.string.server_not_configured_body);
-            btnStateAction.setText(R.string.server_configure_action);
-            btnStateAction.setOnClickListener(v ->
-                    ServerConfigDialog.show(requireContext(), this::reloadFromServerChange));
-            return;
+        int request = ++requestToken;
+        if (showSpinner && !swipeRefresh.isRefreshing()) progressBar.setVisibility(View.VISIBLE);
+        if (offlineMode || !serverConfigStore.isConfigured()) {
+            showOffline(true);
+            searchLocal(request, getQuery());
+        } else {
+            loadOnlineSearch(request, getQuery());
         }
+    }
 
-        stateContainer.setVisibility(View.GONE);
-        if (showSpinner && !swipeRefresh.isRefreshing()) {
-            progressBar.setVisibility(View.VISIBLE);
-        }
+    private String getQuery() {
+        return etSearch.getText() == null ? "" : etSearch.getText().toString();
+    }
 
-        final int currentToken = ++requestToken;
-        String query = etSearch.getText() != null ? etSearch.getText().toString().trim() : "";
-
+    private void loadOnlineSearch(int request, String query) {
         apiClient.getGames(query, new ApiCallback<>() {
-            @Override
-            public void onSuccess(List<Game> result) {
-                if (!isAdded() || getView() == null || currentToken != requestToken) {
-                    return;
-                }
-                progressBar.setVisibility(View.GONE);
-                swipeRefresh.setRefreshing(false);
-                if (result.isEmpty()) {
-                    rvGames.setVisibility(View.GONE);
-                    stateContainer.setVisibility(View.VISIBLE);
-                    tvStateTitle.setText(R.string.store_empty);
-                    tvStateBody.setText("");
-                    btnStateAction.setText(R.string.retry);
-                    btnStateAction.setOnClickListener(v -> {
-                        etSearch.setText("");
-                        loadGames(true);
-                    });
+            @Override public void onSuccess(List<Game> result) {
+                if (!isCurrent(request)) return;
+                showOffline(false);
+                render(result, false);
+            }
+            @Override public void onError(ApiException error) {
+                if (!isCurrent(request)) return;
+                if (shouldFallback(error)) {
+                    showOffline(true);
+                    searchLocal(request, query);
                 } else {
-                    stateContainer.setVisibility(View.GONE);
-                    rvGames.setVisibility(View.VISIBLE);
-                    adapter.submitList(result);
+                    showApiError(error);
                 }
             }
+        });
+    }
 
-            @Override
-            public void onError(ApiException error) {
-                if (!isAdded() || getView() == null || currentToken != requestToken) {
-                    return;
-                }
+    private boolean shouldFallback(ApiException error) {
+        return error.isNetworkFailure() || error.getStatusCode() >= 500;
+    }
+
+    private void searchLocal(int request, String query) {
+        CatalogCacheAsync.search(requireContext().getApplicationContext(), query,
+                (games, error) -> {
+            if (!isCurrent(request)) return;
+            if (error != null) {
                 progressBar.setVisibility(View.GONE);
                 swipeRefresh.setRefreshing(false);
                 rvGames.setVisibility(View.GONE);
                 stateContainer.setVisibility(View.VISIBLE);
-                tvStateTitle.setText(error.getMessage());
-                tvStateBody.setText(getString(R.string.network_error, serverConfigStore.getDisplayAddress()));
+                tvStateTitle.setText(R.string.store_local_search_error);
+                tvStateBody.setText(error.getMessage());
                 btnStateAction.setText(R.string.retry);
-                btnStateAction.setOnClickListener(v -> loadGames(true));
+                btnStateAction.setOnClickListener(v -> connectAndLoad(true));
+            } else {
+                render(games, true);
             }
         });
     }
 
-    private void updateServerLabel() {
-        if (serverConfigStore.isConfigured()) {
-            tvServerStatus.setText(serverConfigStore.getDisplayAddress());
+    private void render(List<Game> games, boolean offline) {
+        progressBar.setVisibility(View.GONE);
+        swipeRefresh.setRefreshing(false);
+        if (games == null || games.isEmpty()) {
+            adapter.submitList(null);
+            rvGames.setVisibility(View.GONE);
+            stateContainer.setVisibility(View.VISIBLE);
+            tvStateTitle.setText(offline
+                    ? (getQuery().isEmpty() ? R.string.store_no_saved_catalog
+                            : R.string.store_empty)
+                    : R.string.store_empty);
+            tvStateBody.setText(offline && getQuery().isEmpty()
+                    ? getString(R.string.store_connect_to_sync) : "");
+            btnStateAction.setText(R.string.retry);
+            btnStateAction.setOnClickListener(v -> connectAndLoad(true));
         } else {
-            tvServerStatus.setText(R.string.server_configure_action);
+            stateContainer.setVisibility(View.GONE);
+            rvGames.setVisibility(View.VISIBLE);
+            adapter.submitList(games);
         }
+    }
+
+    private void showApiError(ApiException error) {
+        progressBar.setVisibility(View.GONE);
+        swipeRefresh.setRefreshing(false);
+        rvGames.setVisibility(View.GONE);
+        stateContainer.setVisibility(View.VISIBLE);
+        tvStateTitle.setText(error.getMessage());
+        tvStateBody.setText("");
+        btnStateAction.setText(R.string.retry);
+        btnStateAction.setOnClickListener(v -> connectAndLoad(true));
+    }
+
+    private void updateServerLabel() {
+        tvServerStatus.setText(serverConfigStore.isConfigured()
+                ? serverConfigStore.getDisplayAddress() : getString(R.string.server_configure_action));
     }
 }

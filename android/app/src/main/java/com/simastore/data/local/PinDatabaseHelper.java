@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public class PinDatabaseHelper extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "sima_local.db";
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 3;
 
     public static final String TABLE_PIN_SECURITY = "pin_security";
     public static final String COL_USER_ID = "user_id";
@@ -21,6 +21,18 @@ public class PinDatabaseHelper extends SQLiteOpenHelper {
                     + ")";
 
     public static final String TABLE_LIBRARY_INDEX = "library_index";
+    public static final String TABLE_GAMES_CATALOG = "games_catalog";
+    private static final String SQL_CREATE_CATALOG =
+            "CREATE TABLE IF NOT EXISTS games_catalog ("
+                    + "game_id INTEGER PRIMARY KEY,"
+                    + "title TEXT NOT NULL,"
+                    + "price REAL NOT NULL,"
+                    + "currency TEXT NOT NULL,"
+                    + "image TEXT NOT NULL,"
+                    + "description TEXT NOT NULL DEFAULT '',"
+                    + "platform TEXT NOT NULL DEFAULT 'PC'"
+                    + ")";
+
 
     private static final String SQL_CREATE_LIBRARY_INDEX =
             "CREATE TABLE IF NOT EXISTS library_index ("
@@ -41,11 +53,13 @@ public class PinDatabaseHelper extends SQLiteOpenHelper {
     public void onCreate(SQLiteDatabase db) {
         db.execSQL(SQL_CREATE_PIN_TABLE);
         db.execSQL(SQL_CREATE_LIBRARY_INDEX);
+        db.execSQL(SQL_CREATE_CATALOG);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Migrate existing installs in place; NEVER delete an existing PIN hash.
         if (oldVersion < 2) db.execSQL(SQL_CREATE_LIBRARY_INDEX);
+        if (oldVersion < 3) db.execSQL(SQL_CREATE_CATALOG);
     }
 }
