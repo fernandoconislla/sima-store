@@ -56,8 +56,8 @@ public class ProtectedLibraryActivity extends AppCompatActivity {
         ImageButton back = findViewById(R.id.btnProtectedLibraryBack);
         back.setOnClickListener(v -> finish());
 
-        // Reuse the current synchronization, encrypted M10 vault, SQLite M4
-        // search, purchase ordering and license cards without a second copy.
+        // Reuse synchronization, the encrypted M10 vault, purchase ordering
+        // and license cards without duplicating the Library implementation.
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.protectedLibraryContent, new LibraryFragment())
