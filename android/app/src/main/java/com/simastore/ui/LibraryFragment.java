@@ -1,8 +1,6 @@
 package com.simastore.ui;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,8 +16,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 import com.simastore.R;
 import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
@@ -33,8 +29,8 @@ import java.util.List;
 
 /**
  * Online: refresh the purchased-game index and existing encrypted license vault.
- * Offline: search the last synchronized local index; keys still come from M10.
- * The local search query is intentionally vulnerable for the independent M4 lab.
+ * Offline: display the last synchronized local encrypted vault; keys still come from M10.
+ * The independent M4 SQL injection laboratory remains in Store's offline search.
  */
 public class LibraryFragment extends Fragment {
     private SwipeRefreshLayout swipeRefresh;
@@ -44,17 +40,13 @@ public class LibraryFragment extends Fragment {
     private TextView tvStateTitle;
     private TextView tvStateBody;
     private MaterialButton btnStateAction;
-    private TextInputLayout librarySearchContainer;
-    private TextInputEditText etLibrarySearch;
     private TextView tvLibraryOfflineNotice;
-    private TextView tvLibrarySearchError;
 
     private LibraryAdapter adapter;
     private ApiClient apiClient;
     private SessionStore sessionStore;
     private ServerConfigStore serverConfigStore;
     private boolean hasLocalSnapshot;
-    private int activeSearch;
     private int activeLoad;
 
     @Nullable
@@ -78,22 +70,11 @@ public class LibraryFragment extends Fragment {
         tvStateTitle = view.findViewById(R.id.tvStateTitle);
         tvStateBody = view.findViewById(R.id.tvStateBody);
         btnStateAction = view.findViewById(R.id.btnStateAction);
-        librarySearchContainer = view.findViewById(R.id.librarySearchContainer);
-        etLibrarySearch = view.findViewById(R.id.etLibrarySearch);
         tvLibraryOfflineNotice = view.findViewById(R.id.tvLibraryOfflineNotice);
-        tvLibrarySearchError = view.findViewById(R.id.tvLibrarySearchError);
 
         adapter = new LibraryAdapter(this::handleViewKeyClick);
         rvLibrary.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvLibrary.setAdapter(adapter);
-
-        etLibrarySearch.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int st, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (hasLocalSnapshot) searchLocalLibrary();
-            }
-            @Override public void afterTextChanged(Editable e) {}
-        });
 
         swipeRefresh.setColorSchemeResources(R.color.sima_blue);
         swipeRefresh.setOnRefreshListener(() -> loadLibrary(false));
@@ -126,43 +107,17 @@ public class LibraryFragment extends Fragment {
         btnStateAction.setOnClickListener(click);
     }
 
-    private void showEmptyState(boolean filtering) {
-        rvLibrary.setVisibility(View.GONE);
-        stateContainer.setVisibility(View.VISIBLE);
-        tvStateTitle.setText(filtering ? R.string.library_search_empty : R.string.library_empty_title);
-        tvStateBody.setText(filtering ? "" : getString(R.string.library_empty_body));
-        btnStateAction.setText(R.string.retry);
-        btnStateAction.setOnClickListener(v -> loadLibrary(true));
-    }
-
-    private void searchLocalLibrary() {
-        if (!hasLocalSnapshot || !sessionStore.isLoggedIn()) return;
-        int userId = sessionStore.getUserId();
-        int searchId = ++activeSearch;
-        String query = etLibrarySearch.getText() == null
-                ? "" : etLibrarySearch.getText().toString();
-        tvLibrarySearchError.setVisibility(View.GONE);
-        LicenseSync.search(requireContext(), userId, query, (items, error) -> {
-            if (!isAdded() || getView() == null || !sessionStore.isLoggedIn()
-                    || sessionStore.getUserId() != userId || searchId != activeSearch) return;
-            progressBar.setVisibility(View.GONE);
-            if (error != null) {
-                adapter.submitList(null);
-                rvLibrary.setVisibility(View.GONE);
-                stateContainer.setVisibility(View.GONE);
-                tvLibrarySearchError.setText(getString(R.string.library_search_failed, error));
-                tvLibrarySearchError.setVisibility(View.VISIBLE);
-                return;
-            }
-            if (items == null || items.isEmpty()) {
-                adapter.submitList(null);
-                showEmptyState(!query.isEmpty());
-            } else {
-                stateContainer.setVisibility(View.GONE);
-                rvLibrary.setVisibility(View.VISIBLE);
-                adapter.submitList(items);
-            }
-        });
+    private void displayLibrary(List<LibraryItem> items) {
+        progressBar.setVisibility(View.GONE);
+        if (items == null || items.isEmpty()) {
+            adapter.submitList(null);
+            showState(R.string.library_empty_title, R.string.library_empty_body,
+                    R.string.retry, v -> loadLibrary(true));
+        } else {
+            stateContainer.setVisibility(View.GONE);
+            rvLibrary.setVisibility(View.VISIBLE);
+            adapter.submitList(items);
+        }
     }
 
     private void showNoCacheError(String message) {
@@ -177,10 +132,7 @@ public class LibraryFragment extends Fragment {
 
     private void loadLibrary(boolean showSpinner) {
         int request = ++activeLoad;
-        ++activeSearch;
         hasLocalSnapshot = false;
-        tvLibrarySearchError.setVisibility(View.GONE);
-        librarySearchContainer.setVisibility(View.GONE);
         tvLibraryOfflineNotice.setVisibility(View.GONE);
         swipeRefresh.setRefreshing(false);
 
@@ -203,10 +155,8 @@ public class LibraryFragment extends Fragment {
             if (!isCurrent(request, userId)) return;
             if (items != null) {
                 hasLocalSnapshot = true;
-                librarySearchContainer.setVisibility(View.VISIBLE);
                 tvLibraryOfflineNotice.setVisibility(View.VISIBLE);
-                progressBar.setVisibility(View.GONE);
-                searchLocalLibrary();
+                displayLibrary(items);
             } else if (!serverReady) {
                 showNoCacheError(getString(R.string.server_not_configured_title));
             }
@@ -229,9 +179,8 @@ public class LibraryFragment extends Fragment {
                         return;
                     }
                     hasLocalSnapshot = true;
-                    librarySearchContainer.setVisibility(View.VISIBLE);
                     tvLibraryOfflineNotice.setVisibility(View.GONE);
-                    searchLocalLibrary();
+                    displayLibrary(result);
                 });
             }
 
@@ -242,9 +191,7 @@ public class LibraryFragment extends Fragment {
                 if (error.isUnauthorized()) {
                     sessionStore.clear();
                     ++activeLoad;
-                    ++activeSearch;
                     hasLocalSnapshot = false;
-                    librarySearchContainer.setVisibility(View.GONE);
                     tvLibraryOfflineNotice.setVisibility(View.GONE);
                     // End the protected session on invalid JWT; do not reveal
                     // the previous user's local cached library under a new login.
@@ -261,7 +208,6 @@ public class LibraryFragment extends Fragment {
 
     @Override public void onDestroyView() {
         ++activeLoad;
-        ++activeSearch;
         super.onDestroyView();
     }
 }
