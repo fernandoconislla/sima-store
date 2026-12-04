@@ -16,6 +16,7 @@ import com.simastore.R;
 import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
 import com.simastore.data.api.ApiException;
+import com.simastore.data.local.CatalogConnectionState;
 import com.simastore.data.local.LabResetLocalStore;
 import com.simastore.data.local.ServerConfigStore;
 
@@ -23,6 +24,8 @@ public class LabFragment extends Fragment {
     private TextView serverAddress;
     private TextView connectionStatus;
     private boolean resetInProgress;
+    private MaterialButton offlineButton;
+    private MaterialButton resetButton;
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
             @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -35,8 +38,10 @@ public class LabFragment extends Fragment {
         connectionStatus = view.findViewById(R.id.tvLabConnectionStatus);
         view.<MaterialButton>findViewById(R.id.btnLabConfigureServer)
                 .setOnClickListener(v -> openServerConfiguration());
-        view.<MaterialButton>findViewById(R.id.btnResetLabData)
-                .setOnClickListener(v -> showResetConfirmation());
+        offlineButton = view.findViewById(R.id.btnLabOfflineMode);
+        offlineButton.setOnClickListener(v -> toggleOfflineMode());
+        resetButton = view.findViewById(R.id.btnResetLabData);
+        resetButton.setOnClickListener(v -> showResetConfirmation());
         refreshServerAddress();
     }
 
@@ -47,6 +52,27 @@ public class LabFragment extends Fragment {
                 : getString(R.string.lab_server_address_format, address));
         connectionStatus.setVisibility(address.isEmpty() ? View.GONE : View.VISIBLE);
         if (!address.isEmpty()) connectionStatus.setText(R.string.lab_server_saved_status);
+        refreshOfflineControl();
+    }
+
+    private void refreshOfflineControl() {
+        if (!isAdded() || offlineButton == null || resetButton == null) return;
+        boolean offline = new CatalogConnectionState(requireContext()).isManuallyOffline();
+        offlineButton.setText(offline ? R.string.lab_reconnect : R.string.lab_go_offline);
+        resetButton.setEnabled(!offline && !resetInProgress);
+    }
+
+    private void toggleOfflineMode() {
+        if (resetInProgress) return;
+        CatalogConnectionState state = new CatalogConnectionState(requireContext());
+        if (state.isManuallyOffline()) {
+            state.setManuallyOffline(false);
+            state.setOffline(false);
+        } else {
+            state.setManuallyOffline(true);
+        }
+        refreshOfflineControl();
+        ((MainActivity) requireActivity()).showStoreAfterServerConnected();
     }
 
     public void openServerConfiguration() {
@@ -121,6 +147,8 @@ public class LabFragment extends Fragment {
     @Override public void onDestroyView() {
         serverAddress = null;
         connectionStatus = null;
+        offlineButton = null;
+        resetButton = null;
         super.onDestroyView();
     }
 }
