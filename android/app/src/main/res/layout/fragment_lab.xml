@@ -35,6 +35,20 @@
             android:layout_marginTop="20dp" android:background="@drawable/bg_card"
             android:orientation="vertical" android:padding="20dp">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/lab_connection_mode_title" android:textColor="@color/sima_white"
+                android:textSize="18sp" android:textStyle="bold"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/lab_connection_mode_description"
+                android:textColor="@color/sima_white_70" android:textSize="14sp"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLabOfflineMode" style="@style/Widget.SIMA.PrimaryButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:text="@string/lab_go_offline"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:background="@drawable/bg_card"
+            android:orientation="vertical" android:padding="20dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:text="@string/lab_reset_title" android:textColor="@color/sima_white"
                 android:textSize="18sp" android:textStyle="bold"/>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
