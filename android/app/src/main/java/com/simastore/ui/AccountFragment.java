@@ -1,9 +1,6 @@
 package com.simastore.ui;
 
 import android.content.Intent;
-import android.text.InputType;
-import android.widget.EditText;
-import android.widget.FrameLayout;
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.simastore.data.api.ApiCallback;
@@ -94,41 +91,29 @@ public class AccountFragment extends Fragment {
 
     private void showResetConfirmation() {
         if (resetInProgress || !isAdded()) return;
-        EditText codeInput = new EditText(requireContext());
-        codeInput.setSingleLine(true);
-        codeInput.setHint(R.string.lab_reset_code_hint);
-        codeInput.setInputType(InputType.TYPE_CLASS_TEXT
-                | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-        codeInput.setTextSize(16);
-        FrameLayout wrapper = new FrameLayout(requireContext());
-        int pad = (int) (24 * getResources().getDisplayMetrics().density);
-        wrapper.setPadding(pad, 0, pad, 0);
-        wrapper.addView(codeInput, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.lab_reset_confirm_title)
                 .setMessage(R.string.lab_reset_confirm_message)
-                .setView(wrapper)
                 .setNegativeButton(R.string.server_config_cancel, (d, which) -> {})
                 .setPositiveButton(R.string.lab_reset_confirm_action, null)
                 .create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(v -> {
-                    String code = codeInput.getText().toString().trim();
-                    if (code.isEmpty()) {
-                        codeInput.setError(getString(R.string.lab_reset_code_required));
-                        return;
-                    }
                     if (resetInProgress) return;
                     resetInProgress = true;
+                    dialog.setCancelable(false);
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-                    new ApiClient(requireContext()).resetLab(code, new ApiCallback<>() {
+                    dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);
+                    new ApiClient(requireContext()).resetLab(new ApiCallback<>() {
                         @Override public void onSuccess(Boolean success) {
                             if (!isAdded()) return;
                             if (!Boolean.TRUE.equals(success)) {
                                 resetInProgress = false;
-                                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
-                                codeInput.setError(getString(R.string.lab_reset_backend_failed));
+                                dialog.dismiss();
+                                new MaterialAlertDialogBuilder(requireContext())
+                                        .setTitle(R.string.lab_reset_backend_failed)
+                                        .setPositiveButton(android.R.string.ok, null)
+                                        .show();
                                 return;
                             }
                             LabResetLocalStore.clear(requireContext(), error -> {
@@ -152,8 +137,12 @@ public class AccountFragment extends Fragment {
                         @Override public void onError(ApiException error) {
                             if (!isAdded()) return;
                             resetInProgress = false;
-                            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
-                            codeInput.setError(error.getMessage());
+                            dialog.dismiss();
+                            new MaterialAlertDialogBuilder(requireContext())
+                                    .setTitle(R.string.lab_reset_backend_failed)
+                                    .setMessage(error.getMessage())
+                                    .setPositiveButton(android.R.string.ok, null)
+                                    .show();
                         }
                     });
                 }));

@@ -116,8 +116,8 @@ public class ApiClient {
         );
     }
 
-    /** Administrative lab reset: not bound to a customer's JWT. */
-    public void resetLab(String resetCode, ApiCallback<Boolean> callback) {
+    /** Demo-only reset: Guest-accessible, authorized by an embedded lab credential. */
+    public void resetLab(ApiCallback<Boolean> callback) {
         execute(
                 "POST",
                 "/api/lab/reset",
@@ -126,7 +126,7 @@ public class ApiClient {
                 body -> "reset".equals(new JSONObject(body).getString("status")),
                 callback,
                 "X-Lab-Reset-Code",
-                resetCode
+                LabServiceCredential.LAB_RESET_API_KEY
         );
     }
 

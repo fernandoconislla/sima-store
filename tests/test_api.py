@@ -585,7 +585,7 @@ def test_m6_no_demo_seeding_and_new_registration_have_null_optional_profile():
             assert all(profile[field] is None for field in ("phone", "billing_address", "date_of_birth", "last_login_ip"))
 
 
-def test_lab_reset_guest_requires_code_and_restores_seed_data():
+def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
     from app.db import current_reset_generation
     from app.security import parse_token
     with TemporaryDirectory() as temp:

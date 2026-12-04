@@ -2,7 +2,6 @@
 
 import os
 import hmac
-import secrets
 import logging
 import sqlite3
 from contextlib import asynccontextmanager, closing
@@ -63,7 +62,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
     db_file = db_path or os.environ.get("SQLITE_PATH", "./data/sima.sqlite")
     secret = jwt_secret if jwt_secret is not None else LAB_JWT_SECRET
     seed = seed_demo_data if seed_demo_data is not None else os.environ.get("SEED_DEMO_DATA", "true").lower() != "false"
-    reset_code = os.environ.get("SIMA_LAB_RESET_CODE") or secrets.token_urlsafe(24)
+    reset_code = os.environ.get("SIMA_LAB_RESET_CODE", "SIMA-LAB-RESET-ONLY-LOCAL-TRAINING")
     if len(reset_code) < 16:
         raise RuntimeError("SIMA_LAB_RESET_CODE must have at least 16 characters")
 
@@ -72,7 +71,6 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
         if len(secret) < 16 or secret.startswith("REPLACE_WITH_"):
             raise RuntimeError("JWT signing key must be at least 16 characters long")
         initialize_database(db_file, seed_demo_data=seed)
-        logging.getLogger('sima.lab').warning('SIMA Lab reset code (keep private): %s', reset_code)
         yield
 
     app = FastAPI(
@@ -90,7 +88,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
         ],
     )
     app.openapi_version = "3.0.3"
-    app.state.lab_reset_code = reset_code  # For isolated tests and deployments.
+    app.state.lab_reset_code = reset_code  # Shared demo-only client credential; never a production secret.
 
     @app.exception_handler(StoreError)
     async def store_error(_request: Request, exc: StoreError):
@@ -137,7 +135,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
 
 
     # Administrative lab control only: no customer JWT required, so Guest can reset.
-    # A random, server-side code is printed to Docker logs at startup.
+    # Shared demo-only credential is sent by Android automatically; users only confirm in UI.
     # Keep this out of public Swagger's nine commercial/API operations.
     @app.post("/api/lab/reset", include_in_schema=False)
     def reset_lab(x_lab_reset_code: Annotated[str | None, Header()] = None):
