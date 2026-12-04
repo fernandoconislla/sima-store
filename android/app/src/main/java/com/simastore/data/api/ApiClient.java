@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.simastore.data.local.CatalogConnectionState;
 import com.simastore.data.local.ServerConfigStore;
 import com.simastore.data.local.SessionStore;
 import com.simastore.data.model.AuthToken;
@@ -38,10 +39,12 @@ public class ApiClient {
     private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ServerConfigStore serverConfigStore;
+    private final CatalogConnectionState connectionState;
     private final SessionStore sessionStore;
 
     public ApiClient(Context context) {
         this.serverConfigStore = new ServerConfigStore(context);
+        this.connectionState = new CatalogConnectionState(context);
         this.sessionStore = new SessionStore(context);
     }
 
@@ -196,6 +199,10 @@ public class ApiClient {
             String headerName,
             String headerValue
     ) {
+        if (connectionState.isManuallyOffline()) {
+            postError(callback, manualOfflineError());
+            return;
+        }
         String baseUrl = serverConfigStore.getBaseUrl();
         if (baseUrl == null || baseUrl.isEmpty()) {
             postError(callback, new ApiException(
@@ -208,6 +215,10 @@ public class ApiClient {
         }
 
         EXECUTOR.execute(() -> {
+            if (connectionState.isManuallyOffline()) {
+                postError(callback, manualOfflineError());
+                return;
+            }
             HttpURLConnection connection = null;
             try {
                 URL url = new URL(baseUrl + path);
@@ -241,7 +252,9 @@ public class ApiClient {
                         : connection.getErrorStream();
                 String responseBody = readStream(stream);
 
-                if (status >= 200 && status < 300) {
+                if (connectionState.isManuallyOffline()) {
+                    postError(callback, manualOfflineError());
+                } else if (status >= 200 && status < 300) {
                     T parsed = parser.parse(responseBody);
                     postSuccess(callback, parsed);
                 } else {
@@ -269,6 +282,10 @@ public class ApiClient {
         });
     }
 
+    private static ApiException manualOfflineError() {
+        return new ApiException(0, "manual_offline", "Offline mode is enabled in Lab Settings.", true);
+    }
+
     private static String readStream(InputStream stream) throws IOException {
         if (stream == null) {
             return "";
@@ -285,7 +302,10 @@ public class ApiClient {
     }
 
     private <T> void postSuccess(ApiCallback<T> callback, T result) {
-        mainHandler.post(() -> callback.onSuccess(result));
+        mainHandler.post(() -> {
+            if (connectionState.isManuallyOffline()) callback.onError(manualOfflineError());
+            else callback.onSuccess(result);
+        });
     }
 
     private <T> void postError(ApiCallback<T> callback, ApiException error) {
