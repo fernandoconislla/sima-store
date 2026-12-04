@@ -1,6 +1,6 @@
 # SIMA Store — Matriz de escenarios OWASP Mobile Top 10:2024
 
-**Versión de diseño:** 2026-12-03. **No representa implementaciones ni exploits verificados.**  
+**Versión de revisión:** 2026-12-04. La matriz original conserva los acuerdos de diseño; consultar también [escenarios detallados y estado verificado](OWASP_MOBILE_SCENARIOS_2026-12-04.md). Código presente no implica explotación comprobada.  
 **Objetivo:** MVP con un escenario por categoría M1–M10; M8 contiene **dos** casos elegidos, por lo que el total previsto de este tramo es **11 pruebas**. Fase posterior: dos por categoría (20 casos), sujeto a reconsiderar el conteo de M8.
 
 ## Reglas obligatorias
@@ -11,13 +11,13 @@
 4. El producto principal ya dispone de backend **FastAPI Python 3.13**, SQLite, JWT HS256 y 8 operaciones comerciales REST y 1 operación de validador, ambas en el mismo Swagger; mantenerlas salvo autorización explícita para reducirlas.
 5. Vulnerabilidades deliberadas solo en perfiles de laboratorio; no trasladarlas inadvertidamente a producción ni usar datos reales.
 6. Documentar el estado exacto: **definido**, **propuesto**, **pendiente de mecanismo**, **implementado**, **validado** son cosas diferentes.
-7. Para M1, M2, M3, M5, M6, M7, M9, M10 existe dirección acordada. M4 tiene objetivo acordado pero entrada de inyección **por cerrar**; M8.2 es una propuesta concreta aún **no formalmente aprobada**.
+7. Para M1, M2, M3, M5, M6, M7, M9, M10 existe dirección acordada. M4 tiene objetivo acordado pero entrada de inyección **por cerrar**; M8.2 ya está incorporada al código del laboratorio; M4 sigue pendiente de diseñar su entrada SQLi local.
 
 ## Matriz
 
 | ID | Categoría | Escenario | Objetivo de ataque | Estado de diseño |
 |---|---|---|---|---|
-| M1 | Improper Credential Usage | API key de servicio hardcodeada en Android | Extraer la credencial del APK y usarla con un servicio demo | Backend del validador implementado; integración en APK pendiente |
+| M1 | Improper Credential Usage | API key de servicio hardcodeada en Android | Extraer la credencial del APK y usarla con un servicio demo | Backend y Android integrados en fuente; extracción del APK pendiente de prueba |
 | M2 | Inadequate Supply Chain Security | jsoup 1.14.3 / CVE-2022-36033 | Identificar dependencia/version vulnerable en APK | Acordado: dependencia solamente, **sin explotación por ahora** |
 | M3 | Insecure Authentication/Authorization | PIN local de 4 dígitos sin limitación de intentos | Automatizar fuerza bruta de 0000–9999 con ADB; obtener PIN por la UI | Acordado |
 | M4 | Insufficient Input/Output Validation | SQL Injection SQLite para revelar hash del PIN | Enumerar esquema y extraer hash; NO recuperar PIN ni romper hash | Objetivo acordado; falta entrada realista |
@@ -25,7 +25,7 @@
 | M6 | Inadequate Privacy Controls | PII en Logcat tras iniciar sesión | Recuperar nombre/email y demás PII ficticia con ADB autorizado | Acordado |
 | M7 | Insufficient Binary Protections | Root Detection Bypass en Mi perfil | En Android rooteado, modificar veredicto de detección con Frida/parche y entrar a perfil | Acordado |
 | M8.1 | Security Misconfiguration | `android:debuggable=true` | Identificar build de tipo producción depurable y adjuntar depurador con acceso ADB | Seleccionado |
-| M8.2 | Security Misconfiguration | `ActivationKeyActivity` exportada | Iniciar directamente Activity con `game_id` y omitir UI de PIN | Diseño propuesto, pendiente de confirmación formal |
+| M8.2 | Security Misconfiguration | `ActivationKeyActivity` exportada | Iniciar directamente Activity con `game_id` y omitir UI de PIN | Incorporado en fuente; prueba ADB pendiente |
 | M9 | Insecure Data Storage | JWT sin cifrar en SharedPreferences privadas | Obtener token con acceso ADB/root de laboratorio, reutilizarlo en API si vigente | Acordado |
 | M10 | Insufficient Cryptography | Clave AES hardcodeada | Extraer clave del APK y descifrar JSON local con claves de activación ficticias | Aprobado |
 
@@ -36,7 +36,7 @@
 - Defecto: credencial de autenticación de **servicio** incorporada en APK, común a instalaciones.
 - Ataque: decompilar APK, recuperar credencial y demostrar acceso a un endpoint de laboratorio que requiera esa misma credencial.
 - Evidencia: petición autorizada con credencial recuperada, petición 401/403 sin ella. Mantener entidad de servicio separada de credenciales de sesión y claves AES.
-- **Backend M1 implementado:** `POST /license-validator/api/licenses/validate` con `X-API-Key`, Swagger unificado en `/api/docs` (categoría **License Validator**). La credencial demo `SIMA_LICENSE_VALIDATOR_KEY` es pública intencionalmente; **aún falta integrarla en Android y validar extracción del APK**. El servicio comparte SQLite y contenedor, pero no la identidad JWT del cliente.
+- **Backend M1 implementado:** `POST /license-validator/api/licenses/validate` con `X-API-Key`, Swagger unificado en `/api/docs` (categoría **License Validator**). La credencial demo `SIMA_LICENSE_VALIDATOR_KEY` es pública intencionalmente; **la integración Android existe en fuente; falta validar extracción desde el APK**. El servicio comparte SQLite y contenedor, pero no la identidad JWT del cliente.
 
 ### M2 — Vulnerable Third-Party Dependency
 - Incluir `org.jsoup:jsoup:1.14.3` en el APK principal cuando corresponda; conservar evidencia de versión en build y probar presencia real en DEX/APK.
@@ -82,7 +82,7 @@
 - Ojo: los builds `debug` de Android son naturalmente debuggable: usar uno etiquetado como release-like deliberadamente incorrecto y compararlo con el release correcto; no declarar éxito viendo un build debug estándar.
 - El root de M7 no puede bloquear esta prueba.
 
-### M8.2 — Exported ActivationKeyActivity (propuesta)
+### M8.2 — Exported ActivationKeyActivity (implementada en fuente)
 - Flujo normal: biblioteca → `PinActivity VERIFY` → `ActivationKeyActivity` para mostrar clave de juego comprado.
 - Manifest intencional de laboratorio: `android:exported=true` en `ActivationKeyActivity`, sin requerir permisos para lanzar. `PinActivity` permanece no exportada.
 - Defecto complementario: `ActivationKeyActivity` acepta Intent `game_id` y no verifica token local de PIN validado; por eso un `am start -n com.sima.store/.ActivationKeyActivity --ei game_id 1001` puede mostrar clave ya disponible legítimamente en la sesión.
@@ -98,7 +98,7 @@
 
 ### M10 — Hardcoded AES Encryption Key
 - Guardar una **copia local** de claves de activación ficticias de juegos comprados en archivo JSON cifrado con **AES-256-GCM** y clave AES fija hardcodeada en APK (no KDF/PBKDF2).
-- Serialización propuesta por juego: `game_id`, `nonce_b64` (12 bytes), `ciphertext_b64` que incluye etiqueta GCM. Nonce único por operación de cifrado; formato documentado.
+- Formato real del archivo por usuario `licenses_<user_id>.json`: sobre JSON `version`, `user_id`, `algorithm`, `iv` (nonce GCM de 12 bytes), `ciphertext` (incluye tag). El texto descifrado contiene los juegos y licencias; nonce nuevo en cada cifrado, AAD de `user_id`.
 - El defecto es gestión insegura de clave secreta, **no** vulnerabilidad del algoritmo AES-GCM. No reutilizar nonces.
 - Ataque: JADX recupera clave fija; ADB obtiene JSON del dispositivo de prueba; herramienta offline descifra al menos una clave.
 - La prueba es independiente de PIN/M3, SQLi/M4, y actividad exportada/M8: el JSON se obtiene mediante acceso local de laboratorio autorizado, no explotando otra vulnerabilidad.
