@@ -169,6 +169,10 @@ public class MainActivity extends AppCompatActivity {
         updateCartBadge();
     }
 
+    public void showLabSettings() {
+        bottomNavigation.setSelectedItemId(R.id.nav_lab);
+    }
+
     public void showStoreAfterServerConnected() {
         bottomNavigation.setSelectedItemId(R.id.nav_store);
     }
