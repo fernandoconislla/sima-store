@@ -97,8 +97,11 @@ public class AccountFragment extends Fragment {
                 .setNegativeButton(R.string.server_config_cancel, (d, which) -> {})
                 .setPositiveButton(R.string.lab_reset_confirm_action, null)
                 .create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(v -> {
+        dialog.setOnShowListener(ignored -> {
+            // Destructive action: distinguish Reset lab from the neutral Cancel action.
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.sima_error));
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                     if (resetInProgress) return;
                     resetInProgress = true;
                     dialog.setCancelable(false);
@@ -145,7 +148,8 @@ public class AccountFragment extends Fragment {
                                     .show();
                         }
                     });
-                }));
+                });
+        });
         dialog.show();
     }
 
