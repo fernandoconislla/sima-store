@@ -14,6 +14,8 @@
     <string name="lab_server_section_title">Server Configuration</string>
     <string name="lab_server_section_body">Set the backend IP address and port to load the catalog.</string>
     <string name="lab_server_edit">Configure Server</string>
+    <string name="lab_server_save_connect">Save &amp; Connect</string>
+    <string name="lab_server_saved_status">Server address saved. Availability may change.</string>
     <string name="lab_server_address_missing">Not configured</string>
     <string name="lab_server_address_format">Server: %1$s</string>
     <string name="lab_server_connecting">Checking server connection…</string>
