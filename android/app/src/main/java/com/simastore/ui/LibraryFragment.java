@@ -184,9 +184,7 @@ public class LibraryFragment extends Fragment {
                     LicenseSync.load(requireContext(), userId, persisted -> {
                         if (!isCurrent(request, userId)) return;
                         if (persisted == null) {
-                            if (!hasLocalSnapshot) {
-                                showNoCacheError(getString(R.string.m10_cache_save_failed));
-                            }
+                            showNoCacheError(getString(R.string.m10_cache_save_failed));
                             return;
                         }
                         hasLocalSnapshot = true;
