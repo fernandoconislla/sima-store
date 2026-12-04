@@ -1,6 +1,15 @@
 package com.simastore.ui;
 
 import android.content.Intent;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.simastore.data.api.ApiCallback;
+import com.simastore.data.api.ApiClient;
+import com.simastore.data.api.ApiException;
+import com.simastore.data.local.LabResetLocalStore;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,6 +36,7 @@ public class AccountFragment extends Fragment {
     private TextView tvUserEmail;
 
     private SessionStore sessionStore;
+    private boolean resetInProgress;
 
     private final ActivityResultLauncher<Intent> authLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> refreshUi());
@@ -54,6 +64,8 @@ public class AccountFragment extends Fragment {
         MaterialButton btnLogin = view.findViewById(R.id.btnLogin);
         MaterialButton btnMyProfile = view.findViewById(R.id.btnMyProfile);
         MaterialButton btnLogout = view.findViewById(R.id.btnLogout);
+        MaterialButton btnResetLabData = view.findViewById(R.id.btnResetLabData);
+        btnResetLabData.setOnClickListener(v -> showResetConfirmation());
 
         btnLogin.setOnClickListener(v ->
                 authLauncher.launch(new Intent(requireContext(), LoginActivity.class)));
@@ -78,6 +90,74 @@ public class AccountFragment extends Fragment {
         if (isAdded()) {
             refreshUi();
         }
+    }
+
+    private void showResetConfirmation() {
+        if (resetInProgress || !isAdded()) return;
+        EditText codeInput = new EditText(requireContext());
+        codeInput.setSingleLine(true);
+        codeInput.setHint(R.string.lab_reset_code_hint);
+        codeInput.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        codeInput.setTextSize(16);
+        FrameLayout wrapper = new FrameLayout(requireContext());
+        int pad = (int) (24 * getResources().getDisplayMetrics().density);
+        wrapper.setPadding(pad, 0, pad, 0);
+        wrapper.addView(codeInput, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.lab_reset_confirm_title)
+                .setMessage(R.string.lab_reset_confirm_message)
+                .setView(wrapper)
+                .setNegativeButton(R.string.server_config_cancel, (d, which) -> {})
+                .setPositiveButton(R.string.lab_reset_confirm_action, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String code = codeInput.getText().toString().trim();
+                    if (code.isEmpty()) {
+                        codeInput.setError(getString(R.string.lab_reset_code_required));
+                        return;
+                    }
+                    if (resetInProgress) return;
+                    resetInProgress = true;
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+                    new ApiClient(requireContext()).resetLab(code, new ApiCallback<>() {
+                        @Override public void onSuccess(Boolean success) {
+                            if (!isAdded()) return;
+                            if (!Boolean.TRUE.equals(success)) {
+                                resetInProgress = false;
+                                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                                codeInput.setError(getString(R.string.lab_reset_backend_failed));
+                                return;
+                            }
+                            LabResetLocalStore.clear(requireContext(), error -> {
+                                if (!isAdded()) return;
+                                resetInProgress = false;
+                                dialog.dismiss();
+                                if (error != null) {
+                                    new MaterialAlertDialogBuilder(requireContext())
+                                            .setTitle(R.string.lab_reset_local_failed_title)
+                                            .setMessage(getString(R.string.lab_reset_local_failed,
+                                                    error.getMessage()))
+                                            .setPositiveButton(android.R.string.ok, null)
+                                            .show();
+                                } else {
+                                    Toast.makeText(requireContext(), R.string.lab_reset_success,
+                                            Toast.LENGTH_LONG).show();
+                                    ((MainActivity) requireActivity()).showStoreAfterLabReset();
+                                }
+                            });
+                        }
+                        @Override public void onError(ApiException error) {
+                            if (!isAdded()) return;
+                            resetInProgress = false;
+                            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                            codeInput.setError(error.getMessage());
+                        }
+                    });
+                }));
+        dialog.show();
     }
 
     private void refreshUi() {

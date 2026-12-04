@@ -26,16 +26,6 @@ public class MainActivity extends AppCompatActivity {
     private int pendingLibraryUserId = -1;
     private String pendingLibraryToken;
 
-    // Login is a separate full-screen Activity. A cancelled login leaves Store visible.
-    private final ActivityResultLauncher<Intent> accountLoginLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (sessionStore.isLoggedIn()) {
-                    bottomNavigation.setSelectedItemId(R.id.nav_account);
-                } else {
-                    bottomNavigation.setSelectedItemId(R.id.nav_store);
-                }
-            });
-
     // Library is not a tab/Fragment in the main activity anymore.
     // Both launchers are lifecycle-registered and keep the previous tab selected.
     private final ActivityResultLauncher<Intent> libraryLoginLauncher =
@@ -117,12 +107,7 @@ public class MainActivity extends AppCompatActivity {
                 showFragment(new OrdersFragment());
                 return true;
             } else if (itemId == R.id.nav_account) {
-                if (!sessionStore.isLoggedIn()) {
-                    // Avoid an intermediate Guest screen. The bottom bar remains behind LoginActivity.
-                    bottomNavigation.setSelectedItemId(R.id.nav_store);
-                    accountLoginLauncher.launch(new Intent(this, LoginActivity.class));
-                    return false;
-                }
+                // Lab Settings and Reset Lab Data must be available to guests.
                 showFragment(new AccountFragment());
                 return true;
             }
@@ -153,6 +138,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        updateCartBadge();
+    }
+
+    public void showStoreAfterLabReset() {
+        pendingLibraryUserId = -1;
+        pendingLibraryToken = null;
+        bottomNavigation.setSelectedItemId(R.id.nav_store);
         updateCartBadge();
     }
 

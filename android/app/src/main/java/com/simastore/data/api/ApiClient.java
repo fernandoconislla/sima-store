@@ -116,6 +116,20 @@ public class ApiClient {
         );
     }
 
+    /** Administrative lab reset: not bound to a customer's JWT. */
+    public void resetLab(String resetCode, ApiCallback<Boolean> callback) {
+        execute(
+                "POST",
+                "/api/lab/reset",
+                null,
+                null,
+                body -> "reset".equals(new JSONObject(body).getString("status")),
+                callback,
+                "X-Lab-Reset-Code",
+                resetCode
+        );
+    }
+
     public void getOrders(String token, ApiCallback<List<Order>> callback) {
         execute(
                 "GET",
