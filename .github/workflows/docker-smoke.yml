@@ -63,6 +63,7 @@ jobs:
           games = call("GET", "/api/games")
           assert [g["id"] for g in games] == [1001, 1002, 1003, 1004, 1005], games
           assert all(g["currency"] == "USD" for g in games), games
+          assert all(g["purchased"] is False for g in games), games
           assert games[0]["price"] == 79.9
           assert [g["title"] for g in games] == ["Grand Theft Auto VI","Call of Duty: Modern Warfare 4","Resident Evil Requiem","Marvel's Wolverine","EA SPORTS FC 27"]
           assert all(call("GET", "/api/games/" + str(g["id"]))["platform"] == "PS5" for g in games)
@@ -71,6 +72,7 @@ jobs:
           assert detail["title"] == "Grand Theft Auto VI" and detail["currency"] == "USD"
           assert detail["description"].startswith("Explore Vice City")
           assert detail["image"] == "/images/gta-vi.svg"
+          assert detail["purchased"] is False
           assert call("GET", "/api/orders", expected=401)["message"] == "Sign in to continue"
           call("GET", "/api/games", token="invalid", expected=401)
           call("GET", "/api/games/1001", token="invalid", expected=401)
@@ -83,8 +85,11 @@ jobs:
               login = call("POST", "/api/auth/login",
                            {"email":email,"password":"SimaStoreDemo!"})
               token = login["token"]
-              assert len(call("GET", "/api/games", token=token)) == 5
+              catalog = call("GET", "/api/games", token=token)
+              assert len(catalog) == 5
+              assert {g["id"] for g in catalog if g["purchased"]} == expected_games
               assert call("GET", "/api/games/1001", token=token)["id"] == 1001
+              assert call("GET", "/api/games/1001", token=token)["purchased"] == (1001 in expected_games)
               profile = call("GET", "/api/me", token=token)
               assert profile["email"] == email
               expected_profiles = {
@@ -119,15 +124,26 @@ jobs:
                   assert created["currency"] == "USD"
                   assert len(call("GET", "/api/orders", token=token)) == 2
                   assert len(call("GET", "/api/library", token=token)) == 2
-                  multi = call("POST", "/api/orders", {"items":[
-                      {"game_id":1001,"platform":"PS5","quantity":3}
-                  ]}, token=token, expected=201)
-                  assert multi["total"] == 239.7
-                  assert [x["game_id"] for x in multi["items"]] == [1001,1001,1001]
-                  assert len(call("GET", "/api/orders",token=token)) == 3
-                  assert len(call("GET", "/api/library",token=token)) == 5
-                  assert call("GET", "/api/games/1001")["offers"][0]["available"] == 6
-                  print("Alice: repeated titles and 3 distinct bulk licenses")
+                  assert call("GET", "/api/games/1005", token=token)["purchased"] is True
+                  repeated = call("POST", "/api/orders", {"game_ids":[1001]},
+                                  token=token, expected=409)
+                  assert repeated == {
+                      "error":"GAME_ALREADY_PURCHASED",
+                      "message":"You already own this game."
+                  }
+                  cross_platform = call("POST", "/api/orders", {"items":[
+                      {"game_id":1001,"platform":"Xbox Series X|S","quantity":1}
+                  ]}, token=token, expected=409)
+                  assert cross_platform == repeated
+                  assert call("POST", "/api/orders", {"game_ids":[1002,1002]},
+                              token=token, expected=400)["error"] == "VALIDATION_ERROR"
+                  assert call("POST", "/api/orders", {"items":[
+                      {"game_id":1002,"platform":"PS5","quantity":3}
+                  ]}, token=token, expected=400)["error"] == "VALIDATION_ERROR"
+                  assert len(call("GET", "/api/orders",token=token)) == 2
+                  assert len(call("GET", "/api/library",token=token)) == 2
+                  assert call("GET", "/api/games/1001")["offers"][0]["available"] == 9
+                  print("Alice: purchased=true, duplicate purchases blocked across platforms")
 
           print("Docker HTTP smoke tests: OK")
           PY

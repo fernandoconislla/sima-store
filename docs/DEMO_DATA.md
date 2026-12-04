@@ -42,25 +42,22 @@ Newly registered users keep their existing three-field registration response and
 
 Alice's initial library includes `[1001]`; Bob's initial library includes `[1004]`. Each fictional activation key follows the format `SIMA-XXXXXXXX-XXXXXXXX-XXXXXXXX`.
 
-The database is initialized on FastAPI startup without duplicating existing records. On older volumes, the retired seed orders `5002` and `5004` are deleted only when the customer, timestamp, total, game IDs, prices, and original license keys still match; customized and newly placed orders are preserved. If an existing SQLite file contains conflicting IDs, demo account IDs may differ. Use a new database for the original IDs.
+The database is initialized on FastAPI startup without duplicating existing records. Existing orders, including former demo orders `5002` and `5004` and historic duplicate licenses, are preserved without any automatic deletion. If an existing SQLite file contains conflicting IDs, demo account IDs may differ. Use a new database for the original IDs.
 
 Existing installations automatically migrate the old default demo password, without modifying custom passwords or orders. Previously seeded Spanish game descriptions are translated to English only when the existing values match the original demo text. Prices are fictional USD amounts, not converted exchange rates.
 
 These are real commercial game titles included only as demo catalog entries. Prices are illustrative, covers are original sample artwork and the activation keys are nonfunctional. SIMA Store is not affiliated with game publishers. Upgrading an existing database renames the legacy sample products and their order-item titles without deleting orders, accounts, license keys or customized descriptions.
 
-## Reseller stock and bulk licenses
+## Stock, owned games, and one license per game
 
 Each platform offer begins with ten fictitious license units, less existing issued keys.
-`GET /api/games/{id}` lists `offers` with platform, price, currency and remaining units. 
-`POST /api/orders` accepts either legacy `game_ids` (repetitions mean separate PS5 units) or 
-`items`, e.g. `{"items":[{"game_id":1001,"platform":"PS5","quantity":3}]}`. A three-unit order issues 
-three unique activation keys, each with its own `order_items` record; the library returns all three.
-Purchases are transactional, so any unavailable platform or insufficient stock rejects the entire order.
-The stock is derived from the total number of issued keys across all users, never client-supplied.
-Historical `order_items` rows are migrated to PS5 without changing key values or user purchases.
+`GET /api/games` and `GET /api/games/{id}` add `purchased`: true for any game with an existing license belonging to the JWT user, across platforms; false for guests or users without a purchase.
+
+`POST /api/orders` accepts legacy `{"game_ids":[1005]}` and `{"items":[{"game_id":1005,"platform":"PS5","quantity":1}]}`. A customer can purchase each game only once, regardless of platform. Duplicate IDs or `quantity` above one are invalid (HTTP 400). Existing ownership returns `409 GAME_ALREADY_PURCHASED`. Stock is enforced atomically per platform, and a database insert trigger prevents newly issued duplicates. Historical duplicated licenses remain unchanged; no prior order is removed automatically during initialization.
+Reset Lab Data restores exactly one seeded purchase for Alice (1001) and Bob (1004).
 
 ## Swagger examples for Alice
 
 The unified OpenAPI document now displays sample request and response JSON backed by the seeded Alice account (ID 101). You can use `POST /api/auth/login` with the demo email and password, then authorize the Swagger HTTPBearer scheme to inspect Alice's profile, one order, and one digital key. The existing seeded license `SIMA-00000065-00001389-000003E9` works with game `1001` on the License Validator when the separate service API key is supplied.
 
-The sample request for `POST /api/orders` buys three PS5 licenses for game `1001`, which Alice already owns, to demonstrate reseller repeat purchases. The `POST /api/auth/register` operation remains a **new-account** example, because Alice is already registered and repeating her registration correctly yields HTTP 409. JWTs, new order IDs, and creation timestamps are runtime values, not fixed example credentials.
+The sample request for `POST /api/orders` purchases one PS5 license for game `1005`, which Alice does not own in the fresh demo. The `POST /api/auth/register` operation remains a **new-account** example, because Alice is already registered and repeating her registration correctly yields HTTP 409. JWTs, new order IDs, and creation timestamps are runtime values, not fixed example credentials.
