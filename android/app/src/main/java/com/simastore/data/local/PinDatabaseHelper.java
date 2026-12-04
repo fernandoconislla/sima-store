@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public class PinDatabaseHelper extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "sima_local.db";
-    public static final int DATABASE_VERSION = 3;
+    public static final int DATABASE_VERSION = 4;
 
     public static final String TABLE_PIN_SECURITY = "pin_security";
     public static final String COL_USER_ID = "user_id";
@@ -37,13 +37,14 @@ public class PinDatabaseHelper extends SQLiteOpenHelper {
     private static final String SQL_CREATE_LIBRARY_INDEX =
             "CREATE TABLE IF NOT EXISTS library_index ("
             + "user_id INTEGER NOT NULL,"
+            + "license_slot INTEGER NOT NULL,"
             + "game_id INTEGER NOT NULL,"
             + "title TEXT NOT NULL,"
             + "platform TEXT NOT NULL,"
             + "image TEXT NOT NULL,"
             + "order_id INTEGER NOT NULL,"
             + "purchased_at TEXT NOT NULL,"
-            + "PRIMARY KEY(user_id, game_id))";
+            + "PRIMARY KEY(user_id, license_slot))";
 
     public PinDatabaseHelper(Context context) {
         super(context.getApplicationContext(), DATABASE_NAME, null, DATABASE_VERSION);
@@ -61,5 +62,11 @@ public class PinDatabaseHelper extends SQLiteOpenHelper {
         // Migrate existing installs in place; NEVER delete an existing PIN hash.
         if (oldVersion < 2) db.execSQL(SQL_CREATE_LIBRARY_INDEX);
         if (oldVersion < 3) db.execSQL(SQL_CREATE_CATALOG);
+        if (oldVersion < 4) {
+            // This is only a derived metadata index, rebuilt from encrypted vault.
+            // Never drop pin_security or games_catalog during this migration.
+            db.execSQL("DROP TABLE IF EXISTS library_index");
+            db.execSQL(SQL_CREATE_LIBRARY_INDEX);
+        }
     }
 }

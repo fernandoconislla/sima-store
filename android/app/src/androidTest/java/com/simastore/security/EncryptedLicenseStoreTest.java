@@ -47,6 +47,27 @@ public class EncryptedLicenseStoreTest {
         }
     }
 
+    @Test public void duplicateGameKeysCanBeResolvedIndependently() throws Exception {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        int demoUser = 9192;
+        EncryptedLicenseStore store = new EncryptedLicenseStore(app);
+        java.io.File file = new java.io.File(app.getFilesDir(), "licenses_" + demoUser + ".json");
+        try {
+            store.save(demoUser, Arrays.asList(
+                    new LibraryItem(1001, "Game", "PS5", "", "KEY-A", 5001, "date"),
+                    new LibraryItem(1001, "Game", "PS5", "", "KEY-B", 5001, "date"),
+                    new LibraryItem(1001, "Game", "PC", "", "KEY-C", 5002, "date")));
+            assertEquals(3, store.read(demoUser).size());
+            assertEquals("KEY-A", store.findAt(demoUser, 0, 1001, 5001).getLicenseKey());
+            assertEquals("KEY-B", store.findAt(demoUser, 1, 1001, 5001).getLicenseKey());
+            assertEquals("KEY-C", store.findAt(demoUser, 2, 1001, 5002).getLicenseKey());
+            assertNull(store.findAt(demoUser, 2, 1001, 5001));
+            assertNull(store.findAt(demoUser, 7, 1001, 5001));
+        } finally {
+            file.delete();
+        }
+    }
+
     @Test public void m10HardcodedNonceAndLegacyEnvelope() throws Exception {
         JSONObject first = LicenseCrypto.encrypt(101, "[]");
         JSONObject second = LicenseCrypto.encrypt(101, "[]");

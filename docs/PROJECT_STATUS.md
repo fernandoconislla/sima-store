@@ -85,3 +85,10 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 - El AAD sigue siendo el ID de usuario proporcionado por la sesión; el descifrado valida el identificador dentro del JSON cifrado. El nombre del archivo continúa revelando el ID.
 - Compatibilidad con archivos antiguos que incluían `version`, `user_id`, `algorithm` e `iv`; las nuevas escrituras usan solo ciphertext. El script `android/labs/m10/decrypt_licenses.py` acepta el formato nuevo y el legado.
 - Pruebas unitarias Python y Android instrumentadas actualizadas; ejecución en dispositivo pendiente.
+
+## Compatibilidad Android con compras múltiples del backend
+
+- El backend permite cantidades mayores que una licencia por videojuego y plataforma, con `GET /api/library` retornando una fila por clave emitida (incluidos game_id repetidos). El formato de `licenses_<user>.json` continúa siendo **únicamente** `{\"ciphertext\": \"...\"}` y guarda todas las licencias.
+- El índice SQLite derivado `library_index` ahora tiene clave `(user_id, license_slot)` para no perder compras repetidas. Se reconstruye al migrar a v4 desde el archivo cifrado, sin modificar los hashes de PIN ni el catálogo offline M4.
+- Protected Library pasa el `license_slot` local a ActivationKeyActivity (interna/no exportada), que resuelve una licencia específica y valida game_id y order_id. El bypass M8.2 de ProtectedLibraryActivity permanece sin extras ni PIN. Las búsquedas SQL deliberadamente vulnerables siguen presentes.
+- Pruebas instrumentadas de claves repetidas agregadas; ejecución en dispositivo pendiente.

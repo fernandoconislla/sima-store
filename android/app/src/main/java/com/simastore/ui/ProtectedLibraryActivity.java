@@ -86,6 +86,7 @@ public class ProtectedLibraryActivity extends AppCompatActivity {
         }
         Intent intent = new Intent(this, ActivationKeyActivity.class);
         intent.putExtra(ActivationKeyActivity.EXTRA_GAME_ID, item.getGameId());
+        intent.putExtra(ActivationKeyActivity.EXTRA_LICENSE_SLOT, item.getLicenseSlot());
         intent.putExtra(ActivationKeyActivity.EXTRA_TITLE, item.getTitle());
         intent.putExtra(ActivationKeyActivity.EXTRA_PLATFORM, item.getPlatform());
         intent.putExtra(ActivationKeyActivity.EXTRA_IMAGE, item.getImage());

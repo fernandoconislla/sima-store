@@ -27,6 +27,7 @@ import com.simastore.data.model.LibraryItem;
 public class ActivationKeyActivity extends AppCompatActivity {
     private static final ExecutorService KEY_EXECUTOR = Executors.newSingleThreadExecutor();
     public static final String EXTRA_GAME_ID = "extra_game_id";
+    public static final String EXTRA_LICENSE_SLOT = "extra_license_slot";
     public static final String EXTRA_TITLE = "extra_title";
     public static final String EXTRA_PLATFORM = "extra_platform";
     public static final String EXTRA_IMAGE = "extra_image";
@@ -52,6 +53,7 @@ public class ActivationKeyActivity extends AppCompatActivity {
         String platform = getIntent().getStringExtra(EXTRA_PLATFORM);
         String image = getIntent().getStringExtra(EXTRA_IMAGE);
         int orderId = getIntent().getIntExtra(EXTRA_ORDER_ID, 0);
+        int licenseSlot = getIntent().getIntExtra(EXTRA_LICENSE_SLOT, -1);
 
         ImageButton btnBack = findViewById(R.id.btnBack);
         ImageView ivCover = findViewById(R.id.ivCover);
@@ -75,7 +77,8 @@ public class ActivationKeyActivity extends AppCompatActivity {
         // Real ownership remains bound to the logged-in user's encrypted snapshot.
         KEY_EXECUTOR.execute(() -> {
             LibraryItem localItem = null;
-            try { localItem = new EncryptedLicenseStore(getApplicationContext()).find(userId, requestedGameId); }
+            try { localItem = new EncryptedLicenseStore(getApplicationContext()).findAt(
+                    userId, licenseSlot, requestedGameId, orderId); }
             catch (Exception ignored) { }
             final LibraryItem found = localItem;
             new Handler(Looper.getMainLooper()).post(() -> {

@@ -31,9 +31,11 @@ public final class LibraryIndexStore {
         try {
             db.delete(PinDatabaseHelper.TABLE_LIBRARY_INDEX, "user_id = ?",
                     new String[]{String.valueOf(userId)});
-            for (LibraryItem item : items) {
+            for (int slot = 0; slot < items.size(); slot++) {
+                LibraryItem item = items.get(slot);
                 ContentValues v = new ContentValues();
                 v.put("user_id", userId);
+                v.put("license_slot", slot);
                 v.put("game_id", item.getGameId());
                 v.put("title", item.getTitle());
                 v.put("platform", item.getPlatform());
@@ -70,7 +72,7 @@ public final class LibraryIndexStore {
     public List<LibraryItem> search(int userId, String searchTerm) {
         if (userId <= 0) return new ArrayList<>();
         String term = searchTerm == null ? "" : searchTerm;
-        String sql = "SELECT game_id, title, platform, image, order_id, purchased_at "
+        String sql = "SELECT game_id, title, platform, image, order_id, purchased_at, license_slot "
                 + "FROM library_index WHERE user_id = " + userId
                 + " AND title LIKE '%" + term
                 + "%' ORDER BY purchased_at DESC, order_id DESC, game_id DESC";
@@ -79,7 +81,7 @@ public final class LibraryIndexStore {
             while (c.moveToNext()) {
                 // No license_key is loaded from this table, by design.
                 matches.add(new LibraryItem(c.getInt(0), c.getString(1), c.getString(2),
-                        c.getString(3), "", c.getInt(4), c.getString(5)));
+                        c.getString(3), "", c.getInt(4), c.getString(5), c.getInt(6)));
             }
         }
         return matches;

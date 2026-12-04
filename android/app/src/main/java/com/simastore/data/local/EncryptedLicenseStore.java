@@ -86,6 +86,17 @@ public final class EncryptedLicenseStore {
         return items;
     }
 
+    /** Resolve one specific issued key; gameId alone is no longer unique. */
+    public synchronized LibraryItem findAt(int userId, int licenseSlot,
+            int gameId, int orderId) throws Exception {
+        List<LibraryItem> records = read(userId);
+        if (licenseSlot < 0 || licenseSlot >= records.size()) return null;
+        LibraryItem record = records.get(licenseSlot);
+        return record.getGameId() == gameId && record.getOrderId() == orderId
+                ? record : null;
+    }
+
+    /** Legacy helper for old callers; not suitable for selecting repeat purchases. */
     public synchronized LibraryItem find(int userId, int gameId) throws Exception {
         for (LibraryItem item : read(userId)) {
             if (item.getGameId() == gameId) return item;

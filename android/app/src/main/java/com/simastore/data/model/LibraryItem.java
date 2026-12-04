@@ -8,6 +8,8 @@ public class LibraryItem {
     private final String licenseKey;
     private final int orderId;
     private final String purchasedAt;
+    // Position in the current user's encrypted snapshot. -1 for API objects.
+    private final int licenseSlot;
 
     public LibraryItem(
             int gameId,
@@ -18,6 +20,11 @@ public class LibraryItem {
             int orderId,
             String purchasedAt
     ) {
+        this(gameId, title, platform, image, licenseKey, orderId, purchasedAt, -1);
+    }
+
+    public LibraryItem(int gameId, String title, String platform, String image,
+            String licenseKey, int orderId, String purchasedAt, int licenseSlot) {
         this.gameId = gameId;
         this.title = title;
         this.platform = platform;
@@ -25,6 +32,7 @@ public class LibraryItem {
         this.licenseKey = licenseKey;
         this.orderId = orderId;
         this.purchasedAt = purchasedAt;
+        this.licenseSlot = licenseSlot;
     }
 
     public int getGameId() {
@@ -53,5 +61,9 @@ public class LibraryItem {
 
     public String getPurchasedAt() {
         return purchasedAt;
+    }
+
+    public int getLicenseSlot() {
+        return licenseSlot;
     }
 }
