@@ -13,4 +13,11 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q
-      - run: python -m app.export_openapi --check
+      - name: Check generated Swagger/OpenAPI snapshot
+        shell: bash
+        run: |
+          if ! python -m app.export_openapi --check; then
+            python -m app.export_openapi
+            git diff -- docs/openapi.json
+            exit 1
+          fi
