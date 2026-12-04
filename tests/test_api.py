@@ -50,6 +50,9 @@ def test_openapi_exactly_nine_operations(client):
     assert client.get("/api/docs").status_code == 200
     assert "PurchaseLine" in info["components"]["schemas"]
     assert "GameOffer" in info["components"]["schemas"]
+    assert info["components"]["schemas"]["Game"]["properties"]["purchased"]["type"] == "boolean"
+    assert info["components"]["schemas"]["GameDetail"]["properties"]["purchased"]["type"] == "boolean"
+    assert info["components"]["schemas"]["PurchaseLine"]["properties"]["quantity"]["maximum"] == 1
 
 
 def test_registration_auth_catalog_and_checkout(client):
@@ -86,10 +89,9 @@ def test_registration_auth_catalog_and_checkout(client):
     assert len(library) == 2
     assert re.fullmatch(r"SIMA-[A-F0-9]{8}-[A-F0-9]{8}-[A-F0-9]{8}",library[0]["license_key"])
     repeat = client.post("/api/orders",json={"game_ids":[1001]},headers=auth)
-    assert repeat.status_code == 201
-    assert repeat.json()["items"][0]["game_id"] == 1001
-    assert repeat.json()["items"][0]["platform"] == "PS5"
-    assert len({x["license_key"] for x in client.get("/api/library",headers=auth).json()}) == 3
+    assert repeat.status_code == 409
+    assert repeat.json() == {"error": "GAME_ALREADY_PURCHASED", "message": "You already own this game."}
+    assert len({x["license_key"] for x in client.get("/api/library",headers=auth).json()}) == 2
     assert client.post("/api/orders",json={"game_ids":[1001,1002]},headers={"Authorization":"Bearer invalid"}).status_code == 401
     assert client.post("/api/auth/register",json={"name":"Bob","email":"bob@example.com","password":"Password!123456"}).status_code == 201
     other=login(client,"bob@example.com","Password!123456")
@@ -133,7 +135,7 @@ def test_seeds_and_idempotent_restart():
                 assert db.execute("select count(*) from order_items").fetchone()[0]==2
 
 
-def test_legacy_extra_demo_orders_are_removed_without_touching_custom_purchases():
+def test_historical_demo_orders_and_custom_purchases_are_preserved():
     from app.db import initialize_database
     from app.demo_data import GAMES, LEGACY_EXTRA_DEMO_ORDERS
 
@@ -172,78 +174,166 @@ def test_legacy_extra_demo_orders_are_removed_without_touching_custom_purchases(
         initialize_database(path, seed_demo_data=True)
         initialize_database(path, seed_demo_data=True)
         with sqlite3.connect(path) as db:
-            assert [r[0] for r in db.execute("SELECT id FROM orders ORDER BY id")] == [5001, 5003, 6001]
-            assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 3
+            assert [r[0] for r in db.execute("SELECT id FROM orders ORDER BY id")] == [5001, 5002, 5003, 5004, 6001]
+            assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 7
             assert db.execute("SELECT COUNT(*) FROM order_items WHERE order_id=6001").fetchone()[0] == 1
         with TestClient(create_app(db_path=path, jwt_secret=SECRET, seed_demo_data=True)) as c:
             alice_orders = c.get("/api/orders", headers=login(c)).json()
             bob_orders = c.get("/api/orders", headers=login(c, "bob@sima-store.test")).json()
-            assert [o["id"] for o in alice_orders] == [6001, 5001]
-            assert [o["id"] for o in bob_orders] == [5003]
+            assert [o["id"] for o in alice_orders] == [6001, 5002, 5001]
+            assert [o["id"] for o in bob_orders] == [5004, 5003]
 
 
-def test_reseller_bulk_checkout_platform_inventory_and_atomicity():
+def test_catalog_purchased_flags_single_license_and_atomic_checkout():
     from app.license_validator import LAB_LICENSE_SERVICE_API_KEY
     with TemporaryDirectory() as directory:
         path = str(Path(directory) / "sima.sqlite")
         with TestClient(create_app(db_path=path, jwt_secret=SECRET, seed_demo_data=True)) as c:
             alice = login(c)
-            offers = {x["platform"]: x for x in c.get("/api/games/1001").json()["offers"]}
-            assert offers["PS5"]["available"] == 9
-            assert offers["Xbox Series X|S"]["available"] == 10
-            assert "PC" not in offers
+            bob = login(c, "bob@sima-store.test")
+            assert all(x["purchased"] is False for x in c.get("/api/games").json())
+            assert c.get("/api/games/1001").json()["purchased"] is False
+            assert {x["id"] for x in c.get("/api/games",headers=alice).json() if x["purchased"]} == {1001}
+            assert {x["id"] for x in c.get("/api/games",headers=bob).json() if x["purchased"]} == {1004}
+            assert c.get("/api/games/1001",headers=alice).json()["purchased"] is True
+            assert c.get("/api/games/1001",headers=bob).json()["purchased"] is False
+            assert c.get("/api/games?q=Grand",headers=alice).json()[0]["purchased"] is True
+            assert c.get("/api/games?q=Grand").json()[0]["purchased"] is False
 
-            body = {"items": [
-                {"game_id": 1001, "platform": "PS5", "quantity": 3},
-                {"game_id": 1001, "platform": "Xbox Series X|S", "quantity": 2},
-            ]}
-            order = c.post("/api/orders", headers=alice, json=body)
-            assert order.status_code == 201, order.text
-            assert order.json()["total"] == 399.5
-            assert len(order.json()["items"]) == 5
-            assert [i["platform"] for i in order.json()["items"]] == ["PS5"]*3+["Xbox Series X|S"]*2
-            owned = [x for x in c.get("/api/library",headers=alice).json() if x["order_id"] == order.json()["id"]]
-            assert len(owned) == 5
-            assert len({x["license_key"] for x in owned}) == 5
-            for lic in owned:
-                validated = c.post("/license-validator/api/licenses/validate",
-                                   headers={"X-API-Key": LAB_LICENSE_SERVICE_API_KEY},
-                                   json={"game_id": 1001, "license_key": lic["license_key"]})
-                assert validated.status_code == 200 and validated.json()["valid"] is True
+            first_orders = c.get("/api/orders",headers=alice).json()
+            first_library = c.get("/api/library",headers=alice).json()
+            first_stock = c.get("/api/games/1001").json()["offers"]
+            for payload in (
+                {"game_ids":[1001]},
+                {"items":[{"game_id":1001,"platform":"Xbox Series X|S","quantity":1}]},
+                {"game_ids":[1002,1001]},
+            ):
+                rejected = c.post("/api/orders",headers=alice,json=payload)
+                assert rejected.status_code == 409, rejected.text
+                assert rejected.json() == {
+                    "error":"GAME_ALREADY_PURCHASED",
+                    "message":"You already own this game."
+                }
+            for payload in (
+                {"game_ids":[1002,1002]},
+                {"items":[{"game_id":1002,"platform":"PS5","quantity":2}]},
+                {"items":[
+                    {"game_id":1002,"platform":"PS5","quantity":1},
+                    {"game_id":1002,"platform":"PC","quantity":1}
+                ]},
+            ):
+                assert c.post("/api/orders",headers=alice,json=payload).status_code == 400
+            assert c.get("/api/orders",headers=alice).json() == first_orders
+            assert c.get("/api/library",headers=alice).json() == first_library
+            assert c.get("/api/games/1001").json()["offers"] == first_stock
 
-            updated = {x["platform"]: x for x in c.get("/api/games/1001").json()["offers"]}
-            assert updated["PS5"]["available"] == 6
-            assert updated["Xbox Series X|S"]["available"] == 8
-            before_orders = len(c.get("/api/orders",headers=alice).json())
-            rejected = c.post("/api/orders",headers=alice,json={"items":[
-                {"game_id":1001,"platform":"PS5","quantity":7},
-                {"game_id":1001,"platform":"Xbox Series X|S","quantity":1},
+            # A new purchase on Xbox prevents repurchase on PS5.
+            purchase = c.post("/api/orders",headers=alice,json={"items":[
+                {"game_id":1002,"platform":"Xbox Series X|S","quantity":1}
             ]})
-            assert rejected.status_code == 409
-            assert rejected.json()["error"] == "INSUFFICIENT_LICENSE_STOCK"
-            assert len(c.get("/api/orders",headers=alice).json()) == before_orders
-            assert {x["platform"]: x["available"] for x in c.get("/api/games/1001").json()["offers"]} == {
-                x["platform"]: x["available"] for x in updated.values()
-            }
-            assert c.post("/api/orders",headers=alice,json={"items":[
-                {"game_id":1001,"platform":"PC","quantity":1}
-            ]}).status_code == 404
-            assert c.post("/api/orders",headers=alice,json={"items":[
-                {"game_id":1001,"platform":"PS5","quantity":21}
-            ]}).status_code == 400
-            assert c.post("/api/orders",headers=alice,json={
-                "game_ids":[1001], "items":[{"game_id":1001,"quantity":1}]
-            }).status_code == 400
+            assert purchase.status_code == 201, purchase.text
+            assert purchase.json()["total"] == 49.9
+            assert len(purchase.json()["items"]) == 1
+            assert purchase.json()["items"][0]["platform"] == "Xbox Series X|S"
+            assert c.get("/api/games/1002",headers=alice).json()["purchased"] is True
+            assert next(x for x in c.get("/api/games",headers=alice).json() if x["id"]==1002)["purchased"] is True
+            orders = c.get("/api/orders",headers=alice).json()
+            library = c.get("/api/library",headers=alice).json()
+            offers = c.get("/api/games/1002").json()["offers"]
+            blocked = c.post("/api/orders",headers=alice,json={"items":[
+                {"game_id":1002,"platform":"PS5","quantity":1}
+            ]})
+            assert blocked.status_code == 409
+            assert blocked.json()["error"] == "GAME_ALREADY_PURCHASED"
+            assert c.get("/api/orders",headers=alice).json() == orders
+            assert c.get("/api/library",headers=alice).json() == library
+            assert c.get("/api/games/1002").json()["offers"] == offers
+            for game_id in (1001,1002):
+                lic = next(x for x in library if x["game_id"]==game_id)
+                valid = c.post("/license-validator/api/licenses/validate",
+                               headers={"X-API-Key":LAB_LICENSE_SERVICE_API_KEY},
+                               json={"game_id":game_id,"license_key":lic["license_key"]})
+                assert valid.status_code == 200 and valid.json()["valid"] is True
 
-            repeated = c.post("/api/orders", headers=alice, json={"game_ids":[1001,1001,1001]})
-            assert repeated.status_code == 201
-            assert len(repeated.json()["items"]) == 3
-            assert all(x["platform"] == "PS5" for x in repeated.json()["items"])
-            assert c.get("/api/games/1001").json()["offers"][0]["available"] == 3
-            assert c.post("/api/orders",headers=alice,json={"game_ids":[1001]*4}).status_code == 409
+            # Stock is checked for unowned titles and a failing cart is atomic.
+            with sqlite3.connect(path) as db:
+                db.execute("UPDATE game_offers SET stock_total=0 WHERE game_id=1003 AND platform='PS5'")
+                db.commit()
+            stock_before = c.get("/api/games/1005").json()["offers"]
+            no_stock = c.post("/api/orders",headers=alice,json={"game_ids":[1005,1003]})
+            assert no_stock.status_code == 409
+            assert no_stock.json()["error"] == "INSUFFICIENT_LICENSE_STOCK"
+            assert c.get("/api/orders",headers=alice).json() == orders
+            assert c.get("/api/library",headers=alice).json() == library
+            assert c.get("/api/games/1005").json()["offers"] == stock_before
+            # Ownership is scoped to user, not global stock or another owner.
+            other_user = c.post("/api/orders",headers=bob,json={"game_ids":[1001]})
+            assert other_user.status_code == 201
+            assert c.get("/api/games/1001",headers=bob).json()["purchased"] is True
+
+
+def test_historical_duplicate_licenses_are_preserved_and_trigger_blocks_new_ones():
+    from app.db import initialize_database
+    with TemporaryDirectory() as directory:
+        path = str(Path(directory) / "historical.sqlite")
+        initialize_database(path, seed_demo_data=True)
+        historical_key = "SIMA-00000065-00002000-000003E9"
+        with sqlite3.connect(path) as db:
+            # Simulate licenses created before the purchase restriction.
+            db.execute("DROP TRIGGER trg_one_purchase_per_user_game")
+            db.execute("INSERT INTO orders (id,user_id,total_cents,created_at) VALUES (?,?,?,?)",
+                       (8192,101,7990,"2026-12-01T20:00:00Z"))
+            db.execute("""INSERT INTO order_items
+                (order_id,game_id,platform,title,price_cents,license_key)
+                VALUES (?,?,?,?,?,?)""",
+                (8192,1001,"Xbox Series X|S","Grand Theft Auto VI",7990,historical_key))
+            db.commit()
+        initialize_database(path, seed_demo_data=True)
+        initialize_database(path, seed_demo_data=True)
+        with sqlite3.connect(path) as db:
+            assert db.execute("""SELECT COUNT(*) FROM order_items oi
+                JOIN orders o ON o.id=oi.order_id
+                WHERE o.user_id=101 AND oi.game_id=1001""").fetchone()[0] == 2
+            assert db.execute("SELECT license_key FROM order_items WHERE order_id=8192").fetchone()[0] == historical_key
+            assert db.execute("SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='trg_one_purchase_per_user_game'").fetchone()
+            db.execute("INSERT INTO orders (id,user_id,total_cents,created_at) VALUES (?,?,?,?)",
+                       (8193,101,7990,"2026-12-01T21:00:00Z"))
+            with pytest.raises(sqlite3.IntegrityError, match="GAME_ALREADY_PURCHASED"):
+                db.execute("""INSERT INTO order_items
+                    (order_id,game_id,platform,title,price_cents,license_key)
+                    VALUES (?,?,?,?,?,?)""",
+                    (8193,1001,"PS5","Grand Theft Auto VI",7990,"SIMA-NEW-FORBIDDEN-KEY"))
+            db.rollback()
         with TestClient(create_app(db_path=path,jwt_secret=SECRET,seed_demo_data=True)) as c:
-            assert c.get("/api/games/1001").json()["offers"][0]["available"] == 3
-            assert len([x for x in c.get("/api/library",headers=login(c)).json() if x["game_id"]==1001]) == 9
+            alice = login(c)
+            assert c.get("/api/games/1001",headers=alice).json()["purchased"] is True
+            assert len([x for x in c.get("/api/library",headers=alice).json() if x["game_id"]==1001]) == 2
+            before = c.get("/api/orders",headers=alice).json()
+            rejected = c.post("/api/orders",headers=alice,json={"game_ids":[1001]})
+            assert rejected.status_code == 409 and rejected.json()["error"] == "GAME_ALREADY_PURCHASED"
+            assert c.get("/api/orders",headers=alice).json() == before
+
+
+def test_simultaneous_checkouts_cannot_duplicate_purchases():
+    from concurrent.futures import ThreadPoolExecutor
+    with TemporaryDirectory() as directory:
+        path = str(Path(directory) / "concurrent.sqlite")
+        with TestClient(create_app(db_path=path,jwt_secret=SECRET,seed_demo_data=True)) as c:
+            auth = login(c)
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                responses = list(pool.map(
+                    lambda _: c.post("/api/orders",headers=auth,json={"game_ids":[1005]}),
+                    range(4)
+                ))
+            assert sorted(r.status_code for r in responses) == [201,409,409,409]
+            assert all(r.json() == {"error":"GAME_ALREADY_PURCHASED",
+                                   "message":"You already own this game."}
+                       for r in responses if r.status_code == 409)
+            assert sum(x["game_id"]==1005 for x in c.get("/api/library",headers=auth).json()) == 1
+            with sqlite3.connect(path) as db:
+                assert db.execute("""SELECT COUNT(*) FROM order_items oi
+                    JOIN orders o ON o.id=oi.order_id
+                    WHERE o.user_id=101 AND oi.game_id=1005""").fetchone()[0] == 1
 
 
 def test_scrypt_roundtrip_compatible_format():
@@ -440,7 +530,7 @@ def test_alice_swagger_examples_match_fresh_seeded_responses():
             assert response("/api/library") == ALICE_LIBRARY_EXAMPLE == c.get("/api/library", headers=auth).json()
 
             assert request("/api/orders") == ALICE_NEW_ORDER_EXAMPLE == {
-                "items": [{"game_id": 1001, "platform": "PS5", "quantity": 3}]
+                "items": [{"game_id": 1005, "platform": "PS5", "quantity": 1}]
             }
             validator = "/license-validator/api/licenses/validate"
             assert request(validator) == ALICE_LICENSE_REQUEST_EXAMPLE
@@ -452,8 +542,8 @@ def test_alice_swagger_examples_match_fresh_seeded_responses():
             # The seeded records must stay valid and a sample checkout must work.
             purchase = c.post("/api/orders", headers=auth, json=ALICE_NEW_ORDER_EXAMPLE)
             assert purchase.status_code == 201
-            assert [item["game_id"] for item in purchase.json()["items"]] == [1001] * 3
-            assert len({x["license_key"] for x in c.get("/api/library",headers=auth).json()}) == 4
+            assert [item["game_id"] for item in purchase.json()["items"]] == [1005]
+            assert len({x["license_key"] for x in c.get("/api/library",headers=auth).json()}) == 2
 
 
 def test_m6_profile_owner_isolation_and_exact_seven_fields():
@@ -601,10 +691,12 @@ def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
             assert c.post("/api/auth/register", json={
                 "name": "Eva", "email": "eva@example.com", "password": "Password!123456"
             }).status_code == 201
+            assert c.get("/api/games/1001",headers=old_auth).json()["purchased"] is True
             order = c.post("/api/orders", headers=old_auth, json={
-                "items": [{"game_id": 1001, "platform": "PS5", "quantity": 2}]
+                "items": [{"game_id": 1002, "platform": "PS5", "quantity": 1}]
             })
             assert order.status_code == 201, order.text
+            assert c.get("/api/games/1002",headers=old_auth).json()["purchased"] is True
             with sqlite3.connect(path) as db:
                 db.execute("UPDATE game_offers SET stock_total=3 WHERE game_id=1001 AND platform='PS5'")
                 db.commit()
@@ -622,7 +714,12 @@ def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
             alice = login(c)
             assert [o["id"] for o in c.get("/api/orders", headers=alice).json()] == [5001]
             assert len(c.get("/api/library", headers=alice).json()) == 1
+            assert c.get("/api/games/1001",headers=alice).json()["purchased"] is True
+            assert c.get("/api/games/1002",headers=alice).json()["purchased"] is False
+            assert c.get("/api/games/1001").json()["purchased"] is False
             assert c.get("/api/games/1001").json()["offers"][0]["available"] == 9
+            assert c.get("/api/games/1002").json()["offers"][0]["available"] == 10
+            assert c.post("/api/orders",headers=alice,json={"game_ids":[1001]}).status_code == 409
             assert c.get("/api/openapi.json").status_code == 200
             assert "/api/lab/reset" not in c.get("/api/openapi.json").json()["paths"]
             again = c.post("/api/lab/reset", headers={"X-Lab-Reset-Code": app.state.lab_reset_code})
