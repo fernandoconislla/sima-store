@@ -175,7 +175,10 @@ public class MainActivity extends AppCompatActivity {
     public void showStoreAfterLabReset() {
         pendingLibraryUserId = -1;
         pendingLibraryToken = null;
-        bottomNavigation.setSelectedItemId(R.id.nav_store);
+        // Reset removes the server configuration: return to the inline IP:PORT input.
+        // Replace the fragment even when Lab is already the selected tab.
+        bottomNavigation.setSelectedItemId(R.id.nav_lab);
+        showFragment(new LabFragment());
         updateCartBadge();
     }
 
