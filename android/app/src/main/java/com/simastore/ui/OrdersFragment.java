@@ -150,6 +150,7 @@ public class OrdersFragment extends Fragment {
                 swipeRefresh.setRefreshing(false);
                 rvOrders.setVisibility(View.GONE);
                 stateContainer.setVisibility(View.VISIBLE);
+                btnStateAction.setVisibility(View.VISIBLE);
 
                 if (error.isUnauthorized()) {
                     sessionStore.clear();
@@ -159,10 +160,21 @@ public class OrdersFragment extends Fragment {
                     btnStateAction.setOnClickListener(v ->
                             loginLauncher.launch(new Intent(requireContext(), LoginActivity.class)));
                 } else {
-                    tvStateTitle.setText(error.getMessage());
-                    tvStateBody.setText("");
-                    btnStateAction.setText(R.string.retry);
-                    btnStateAction.setOnClickListener(v -> loadOrders(true));
+                    ApiErrorPresentation presentation =
+                            ApiErrorPresentation.describe(requireContext(), error);
+                    tvStateTitle.setText(presentation.title);
+                    tvStateBody.setText(presentation.description);
+                    if (presentation.action == ApiErrorPresentation.Action.OPEN_LAB) {
+                        btnStateAction.setText(R.string.nav_lab);
+                        btnStateAction.setOnClickListener(v ->
+                                ((MainActivity) requireActivity()).showLabSettings());
+                    } else if (presentation.action == ApiErrorPresentation.Action.NONE) {
+                        btnStateAction.setVisibility(View.GONE);
+                        btnStateAction.setOnClickListener(null);
+                    } else {
+                        btnStateAction.setText(R.string.retry);
+                        btnStateAction.setOnClickListener(v -> loadOrders(true));
+                    }
                 }
             }
         });
