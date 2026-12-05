@@ -84,6 +84,33 @@ def test_svg_cover_migration_preserves_custom_values_and_licenses(tmp_path):
         assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 2
 
 
+
+def test_migrates_cross_assigned_webp_covers_without_losing_custom_paths(tmp_path):
+    db_path = str(tmp_path / "covers.sqlite")
+    initialize_database(db_path, seed_demo_data=True)
+    canonical = {game[0]: game[5] for game in GAMES}
+    with sqlite3.connect(db_path) as db:
+        demo_key = db.execute("SELECT license_key FROM order_items WHERE order_id=5001").fetchone()[0]
+        # Old volumes can contain a different title's *valid* WebP path.
+        db.execute("UPDATE games SET image=? WHERE id=1001", (canonical[1002],))
+        db.execute("UPDATE games SET image=? WHERE id=1002", (canonical[1001],))
+        # A genuine custom image is not one of the seeded covers.
+        db.execute("UPDATE games SET image=? WHERE id=1003", ("/images/my-custom-art.webp",))
+        db.execute("UPDATE games SET image=? WHERE id=1004", ("/custom/external-cover.webp",))
+        db.commit()
+
+    initialize_database(db_path, seed_demo_data=True)
+    initialize_database(db_path, seed_demo_data=True)  # Idempotent on restarts.
+    with sqlite3.connect(db_path) as db:
+        images = dict(db.execute("SELECT id, image FROM games").fetchall())
+        assert images[1001] == canonical[1001]
+        assert images[1002] == canonical[1002]
+        assert images[1003] == "/images/my-custom-art.webp"
+        assert images[1004] == "/custom/external-cover.webp"
+        assert db.execute("SELECT license_key FROM order_items WHERE order_id=5001").fetchone()[0] == demo_key
+        assert db.execute("SELECT COUNT(*) FROM order_items").fetchone()[0] == 2
+
+
 def test_reset_cannot_be_bypassed_by_checkout_authenticated_before_reset(tmp_path, monkeypatch):
     store_main = importlib.import_module("backend.main")
     original_transaction = store_main.transaction
