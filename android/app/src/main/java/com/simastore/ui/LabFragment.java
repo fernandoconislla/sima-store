@@ -79,7 +79,9 @@ public class LabFragment extends Fragment {
         modeStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
                 requireContext(), offline ? R.color.sima_error : R.color.sima_success));
         resetButton.setEnabled(!offline && !resetInProgress);
-        configureButton.setEnabled(!offline && !resetInProgress);
+        // Server settings must stay accessible while manually disconnected.
+        // Saving a candidate explicitly tests that address; regular API calls remain offline.
+        configureButton.setEnabled(!resetInProgress);
     }
 
     public void openServerConfiguration() {
