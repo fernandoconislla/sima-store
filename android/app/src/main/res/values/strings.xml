@@ -27,7 +27,7 @@
     <string name="lab_disabled">Disabled</string>
     <string name="lab_checking">Checking…</string>
     <string name="lab_server_configure_first">Configure the server first.</string>
-    <string name="lab_connection_mode_description">Use saved data without connecting to the server.</string>
+    <string name="lab_connection_mode_description">Enabled allows server requests. Connection status shows whether the server is reachable. Disable to use saved data offline.</string>
     <string name="lab_go_offline">Go Offline</string>
     <string name="lab_reconnect">Reconnect</string>
     <string name="lab_connected">Connected</string>
