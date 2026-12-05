@@ -11,5 +11,8 @@ services:
     volumes:
       - sima_data:/data
     restart: "no"
+    # Let Uvicorn finish pending requests; do not wait the default 10s on a hung process.
+    # Does not limit delays caused by an unresponsive Kali Docker daemon.
+    stop_grace_period: 5s
 volumes:
   sima_data:

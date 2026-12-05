@@ -27,8 +27,10 @@ Las vistas estáticas `/brand/` y `/images/` no son operaciones comerciales y no
 ```bash
 git clone https://github.com/fernandoconislla/sima-store.git
 cd sima-store
-sudo docker compose up --build
+sudo docker compose up -d --build
 ```
+
+El contenedor arranca en segundo plano. Consulta los logs con `sudo docker compose logs -f api`; **Ctrl+C solo deja de seguir los logs**, no detiene el backend. Detén el servicio con `sudo docker compose stop` y reinícialo con `sudo docker compose start`. `stop_grace_period: 5s` limita la espera de Docker si Uvicorn no responde, pero no la de un Docker Engine o Kali bloqueados.
 
 **Inicio preconfigurado:** la clave JWT educativa está hardcodeada como `LAB_JWT_SECRET` en `app/main.py`. Su valor público es `SIMA_STORE_SECRET`. No se usa `.env`, ni generación automática de secretos, ni un script de arranque. Solo `SEED_DEMO_DATA` es configurable opcionalmente.
 

@@ -45,8 +45,16 @@ Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca
 ```bash
 git clone https://github.com/fernandoconislla/sima-store.git
 cd sima-store
-sudo docker compose up --build
+sudo docker compose up -d --build
 ```
+
+El contenedor se inicia en segundo plano. Para ver los logs:
+
+```bash
+sudo docker compose logs -f api
+```
+
+**Ctrl+C deja de seguir los logs sin apagar la API.** Para detener el servicio, utiliza `sudo docker compose stop`. Compose dispone de `stop_grace_period: 5s` para limitar la espera si el proceso no responde; no corrige bloqueos de Docker Engine o de la VM de Kali. Si detener tarda mucho más de cinco segundos, inspecciona `sudo journalctl -u docker -n 80 --no-pager` y `sudo journalctl -k -b -n 80 --no-pager`.
 
 **Clave JWT fija, sin configuración:** el backend utiliza `SIMA_STORE_SECRET`, directamente en `app/main.py`. No se necesita generar ni guardar secretos, ni crear `.env`. La clave es pública e intencionalmente insegura; **uso exclusivo del laboratorio**.
 
@@ -55,7 +63,7 @@ Para cambiar opcionalmente la carga de usuarios demo puedes utilizar `.env.examp
 - **API:** `http://localhost:8100`
 - **Swagger UI único (9 operaciones):** `http://localhost:8100/api/docs`
 - **OpenAPI JSON:** `http://localhost:8100/api/openapi.json`
-- **Detener:** `sudo docker compose down`
+- **Detener sin borrar SQLite:** `sudo docker compose stop`. Para retirar contenedor y red preservando el volumen: `sudo docker compose down`
 - **No reinicio automático:** `restart: "no"`.
 
 > Si aún tienes el backend Node.js ejecutándose en el puerto `8100`, detén ese contenedor antes de levantar el backend Python. No es necesario arrancar dos backends.
