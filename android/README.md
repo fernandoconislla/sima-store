@@ -38,7 +38,7 @@ Offline Store search is deliberately SQL injectable for M4. Avoid modifying this
 
 ## Lab reset
 
-Lab > **Reset Lab Data** (red) prompts for confirmation and calls the existing lab-only endpoint. Backend reset completes first, then Android clears its PINs, encrypted licenses, catalog index/cache, local cart, network state and session. The saved server IP/port is cleared. The app returns to Lab's empty Server input as Guest. Reset does not import old purchases.
+Lab > **Reset Lab Data** (red) prompts for confirmation and calls the existing lab-only endpoint. Backend reset completes first, then Android clears its PINs, encrypted licenses, catalog index/cache, local cart and session. The saved server IP/port and connection preference are preserved. The app returns to Store as Guest and reloads the demo catalog. Reset does not import old purchases.
 
 ## API contract
 
@@ -62,7 +62,7 @@ Backend/OpenAPI schema is read-only for the Android developer; any requested bac
 - Alice and Bob authenticate independently; purchased games are marked, cannot be repurchased, and are listed in each user's Library.
 - Canceling PIN setup/verification does not open Protected Library; successful verification does.
 - Library and Activation Key work from the last synchronized encrypted vault offline.
-- Reset Lab restores backend data, clears local data and saved server configuration, and returns to Lab.
+- Reset Lab restores backend data and clears local lab data, but retains server address and connection settings; returns to Store.
 - Educational M1–M10 validation is separate from app compilation.
 
 See [CURRENT_STATE.md](CURRENT_STATE.md) and [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md).
@@ -73,7 +73,7 @@ Lab Settings shows two separate concepts: **Connect to Server** is the user-cont
 
 | Case | UI and behavior |
 | --- | --- |
-| First launch or Reset Lab, no saved IP | Disabled / Disconnected, switch OFF; blank IP:PORT |
+| First launch, no saved IP | Disabled / Disconnected, switch OFF; blank IP:PORT |
 | Turn ON with no saved IP | Switch returns OFF; focus address and show "Configure the server first." |
 | Invalid IP:PORT | Inline input error; previous address unchanged |
 | Valid but unreachable new address | Inline error, new address not stored |
@@ -85,7 +85,7 @@ Lab Settings shows two separate concepts: **Connect to Server** is the user-cont
 | Enter Lab with an address and online mode | Check reachability asynchronously; never infer Connected from an IP alone |
 | Edit server IP | Verify candidate before replacing the previous working address |
 | Relaunch while manually offline | Offline preference persists; no automatic connectivity probe |
-| Reset Lab succeeds | Backend demo reset, local data/IP cleared; Lab opens with switch OFF |
+| Reset Lab succeeds | Backend demo reset, local data cleared; IP and online connection retained; Store opens as Guest |
 
 The switch controls only the SIMA Store backend, **not Wi-Fi/mobile data**. Offline Store search preserves the intentionally vulnerable local M4 SQLite implementation. Library and activation keys use the previously synchronized encrypted M10 vault. Purchases and remote license validation are unavailable offline. Reset requires a verified online connection. No backend or Swagger modifications.
 
