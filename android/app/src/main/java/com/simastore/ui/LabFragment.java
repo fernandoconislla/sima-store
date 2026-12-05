@@ -99,11 +99,26 @@ public class LabFragment extends Fragment {
         resetButton = view.findViewById(R.id.btnResetLabData);
         resetButton.setOnClickListener(v -> showResetConfirmation());
         refreshServerAddress();
+        // The initial check runs in onResume so opening Lab and returning to Lab
+        // share the same lifecycle path without duplicate network probes.
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (getView() == null || resetInProgress) return;
         ServerConfigStore server = new ServerConfigStore(requireContext());
-        if (server.isConfigured()
-                && !new CatalogConnectionState(requireContext()).isManuallyOffline()) {
-            probeServer(server.getBaseUrl(), null);
+        CatalogConnectionState network = new CatalogConnectionState(requireContext());
+        if (!server.isConfigured() || network.isManuallyOffline()) {
+            connectionVerified = false;
+            refreshOfflineControl();
+            return;
         }
+        // Do not overlap requests when a probe is still finishing.
+        if (serverProbeRunning) return;
+        // The previous result may be stale after a Docker or network restart.
+        connectionVerified = false;
+        refreshOfflineControl();
+        probeServer(server.getBaseUrl(), null);
     }
 
     public void refreshServerAddress() {
