@@ -64,6 +64,7 @@ public class ActivationKeyActivity extends AppCompatActivity {
         MaterialButton btnCopyKey = findViewById(R.id.btnCopyKey);
         MaterialButton btnValidateLicense = findViewById(R.id.btnValidateLicense);
         TextView tvValidationStatus = findViewById(R.id.tvValidationStatus);
+        TextView tvValidationDetail = findViewById(R.id.tvValidationDetail);
         btnValidateLicense.setEnabled(false);
 
         btnBack.setOnClickListener(v -> finish());
@@ -101,13 +102,24 @@ public class ActivationKeyActivity extends AppCompatActivity {
                 btnValidateLicense.setOnClickListener(v -> {
                     btnValidateLicense.setEnabled(false);
                     tvValidationStatus.setText(R.string.m1_validation_loading);
+                    tvValidationStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
+                            this, R.color.sima_white_70));
+                    tvValidationDetail.setVisibility(android.view.View.GONE);
                     new ApiClient(getApplicationContext()).validateLicense(
                             found.getGameId(), found.getLicenseKey(), new ApiCallback<Boolean>() {
                                 @Override
                                 public void onSuccess(Boolean valid) {
                                     if (isFinishing() || isDestroyed()) return;
-                                    tvValidationStatus.setText(Boolean.TRUE.equals(valid)
+                                    boolean success = Boolean.TRUE.equals(valid);
+                                    tvValidationStatus.setText(success
                                             ? R.string.m1_validation_valid : R.string.m1_validation_invalid);
+                                    tvValidationStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
+                                            ActivationKeyActivity.this,
+                                            success ? R.color.sima_success : R.color.sima_error));
+                                    tvValidationDetail.setText(success
+                                            ? R.string.m1_validation_valid_detail
+                                            : R.string.m1_validation_invalid_detail);
+                                    tvValidationDetail.setVisibility(android.view.View.VISIBLE);
                                     btnValidateLicense.setEnabled(true);
                                 }
 
@@ -116,6 +128,9 @@ public class ActivationKeyActivity extends AppCompatActivity {
                                     if (isFinishing() || isDestroyed()) return;
                                     tvValidationStatus.setText(getString(
                                             R.string.m1_validation_error, error.getMessage()));
+                                    tvValidationStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
+                                            ActivationKeyActivity.this, R.color.sima_error));
+                                    tvValidationDetail.setVisibility(android.view.View.GONE);
                                     btnValidateLicense.setEnabled(true);
                                 }
                             });
