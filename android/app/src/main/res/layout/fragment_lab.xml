@@ -72,7 +72,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnResetLabData" style="@style/Widget.SIMA.PrimaryButton"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="14dp" android:text="@string/lab_reset_title"
+                android:layout_marginTop="14dp" android:text="@string/lab_reset_confirm_action"
                 android:textColor="@color/sima_white" app:backgroundTint="@color/sima_error"/>
         </LinearLayout>
     </LinearLayout>
