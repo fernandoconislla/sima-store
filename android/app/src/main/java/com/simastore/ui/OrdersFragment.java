@@ -88,6 +88,7 @@ public class OrdersFragment extends Fragment {
     }
 
     private void loadOrders(boolean showSpinner) {
+        btnStateAction.setVisibility(View.VISIBLE);
         if (!sessionStore.isLoggedIn()) {
             swipeRefresh.setRefreshing(false);
             progressBar.setVisibility(View.GONE);
