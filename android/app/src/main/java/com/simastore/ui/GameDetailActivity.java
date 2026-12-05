@@ -155,7 +155,33 @@ public class GameDetailActivity extends AppCompatActivity {
                 } else {
                     progressBar.setVisibility(View.GONE);
                     errorContainer.setVisibility(View.VISIBLE);
-                    tvError.setText(ApiErrorPresentation.message(GameDetailActivity.this, error));
+                    ApiErrorPresentation presentation =
+                            ApiErrorPresentation.describe(GameDetailActivity.this, error);
+                    tvError.setText(presentation.title + "\n" + presentation.description);
+                    switch (presentation.action) {
+                        case SIGN_IN:
+                            btnRetry.setText(R.string.action_login);
+                            btnRetry.setOnClickListener(v ->
+                                    startActivity(new Intent(GameDetailActivity.this, LoginActivity.class)));
+                            break;
+                        case OPEN_LAB:
+                            btnRetry.setText(R.string.nav_lab);
+                            btnRetry.setOnClickListener(v -> {
+                                Intent lab = new Intent(GameDetailActivity.this, MainActivity.class);
+                                lab.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                                lab.putExtra(MainActivity.EXTRA_TARGET_TAB, R.id.nav_lab);
+                                startActivity(lab);
+                            });
+                            break;
+                        case NONE:
+                            btnRetry.setText(R.string.cd_back);
+                            btnRetry.setOnClickListener(v -> finish());
+                            break;
+                        case RETRY:
+                            btnRetry.setText(R.string.retry);
+                            btnRetry.setOnClickListener(v -> loadGameDetail());
+                            break;
+                    }
                 }
             }
         });
