@@ -52,6 +52,12 @@
                         android:text="@string/lab_connection_mode_title"
                         android:textColor="@color/sima_white"
                         android:textSize="18sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="@string/lab_connection_mode_description"
+                        android:textColor="@color/sima_white_70"
+                        android:textSize="12sp"/>
                     <TextView android:id="@+id/tvLabModeStatus"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="5dp" android:text="@string/lab_disabled"
