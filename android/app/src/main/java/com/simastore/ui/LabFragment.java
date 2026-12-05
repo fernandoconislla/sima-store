@@ -7,16 +7,19 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
-import com.google.android.material.switchmaterial.SwitchMaterial;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.core.content.ContextCompat;
+
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.simastore.R;
 import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
@@ -31,9 +34,12 @@ public class LabFragment extends Fragment {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private int serverProbeGeneration;
     private boolean serverProbeRunning;
+    private boolean connectionVerified;
+    private boolean suppressSwitchListener;
     private boolean resetInProgress;
     private SwitchMaterial offlineSwitch;
     private TextView modeStatus;
+    private TextView connectionHealth;
     private MaterialButton configureButton;
     private MaterialButton resetButton;
 
@@ -49,42 +55,70 @@ public class LabFragment extends Fragment {
         configureButton = view.findViewById(R.id.btnLabConfigureServer);
         configureButton.setOnClickListener(v -> openServerConfiguration());
         modeStatus = view.findViewById(R.id.tvLabModeStatus);
+        connectionHealth = view.findViewById(R.id.tvLabConnectionHealth);
         offlineSwitch = view.findViewById(R.id.switchLabOfflineMode);
-        offlineSwitch.setOnCheckedChangeListener((button, checked) -> {
-            if (resetInProgress) {
+        offlineSwitch.setOnCheckedChangeListener((button, enabled) -> {
+            if (suppressSwitchListener) return;
+            if (resetInProgress || serverProbeRunning) {
                 refreshOfflineControl();
                 return;
             }
-            CatalogConnectionState network = new CatalogConnectionState(requireContext());
-            if (network.isManuallyOffline() == !checked) return;
-            network.setManuallyOffline(!checked);
-            if (checked) network.setOffline(false);
-            refreshOfflineControl();
+            if (!enabled) {
+                // Explicit disconnect: unlike network failure, this disables all ApiClient calls.
+                CatalogConnectionState network = new CatalogConnectionState(requireContext());
+                network.setManuallyOffline(true);
+                connectionVerified = false;
+                refreshOfflineControl();
+            } else {
+                ServerConfigStore server = new ServerConfigStore(requireContext());
+                if (!server.isConfigured()) {
+                    serverInputLayout.setError(getString(R.string.lab_server_configure_first));
+                    serverAddress.requestFocus();
+                    refreshOfflineControl();
+                    return;
+                }
+                // A connection is not considered enabled until the backend responds.
+                probeServer(server.getBaseUrl(), null);
+            }
         });
         resetButton = view.findViewById(R.id.btnResetLabData);
         resetButton.setOnClickListener(v -> showResetConfirmation());
         refreshServerAddress();
+        ServerConfigStore server = new ServerConfigStore(requireContext());
+        if (server.isConfigured()
+                && !new CatalogConnectionState(requireContext()).isManuallyOffline()) {
+            probeServer(server.getBaseUrl(), null);
+        }
     }
 
     public void refreshServerAddress() {
         if (!isAdded() || getView() == null) return;
-        String address = new ServerConfigStore(requireContext()).getDisplayAddress();
-        if (!serverProbeRunning) serverAddress.setText(address);
+        if (!serverProbeRunning) {
+            serverAddress.setText(new ServerConfigStore(requireContext()).getDisplayAddress());
+        }
         refreshOfflineControl();
     }
 
+    /** Enabled/Disabled = permission to connect; Connection Status = actual reachability. */
     private void refreshOfflineControl() {
-        if (!isAdded() || offlineSwitch == null || resetButton == null) return;
-        boolean offline = new CatalogConnectionState(requireContext()).isManuallyOffline();
-        // Enabled means the user allows the app to connect to its configured server.
-        if (offlineSwitch.isChecked() == offline) offlineSwitch.setChecked(!offline);
-        offlineSwitch.setEnabled(!resetInProgress);
-        modeStatus.setText(offline ? R.string.lab_disconnected : R.string.lab_connected);
-        modeStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
-                requireContext(), offline ? R.color.sima_error : R.color.sima_success));
-        resetButton.setEnabled(!offline && !resetInProgress);
-        // Server settings must stay accessible while manually disconnected.
-        // Saving a candidate explicitly tests that address; regular API calls remain offline.
+        if (!isAdded() || getView() == null || offlineSwitch == null || resetButton == null) return;
+        CatalogConnectionState network = new CatalogConnectionState(requireContext());
+        boolean configured = new ServerConfigStore(requireContext()).isConfigured();
+        boolean enabled = configured && !network.isManuallyOffline()
+                && !network.isOffline() && connectionVerified;
+        suppressSwitchListener = true;
+        offlineSwitch.setChecked(enabled);
+        suppressSwitchListener = false;
+        offlineSwitch.setEnabled(!resetInProgress && !serverProbeRunning);
+        modeStatus.setText(enabled ? R.string.lab_enabled : R.string.lab_disabled);
+        modeStatus.setTextColor(ContextCompat.getColor(requireContext(),
+                enabled ? R.color.sima_success : R.color.sima_white_70));
+        connectionHealth.setText(serverProbeRunning ? R.string.lab_checking
+                : enabled ? R.string.lab_connected : R.string.lab_disconnected);
+        connectionHealth.setTextColor(ContextCompat.getColor(requireContext(),
+                serverProbeRunning ? R.color.sima_white_70
+                        : enabled ? R.color.sima_success : R.color.sima_error));
+        resetButton.setEnabled(!resetInProgress && enabled);
         configureButton.setEnabled(!resetInProgress && !serverProbeRunning);
         serverAddress.setEnabled(!resetInProgress && !serverProbeRunning);
     }
@@ -98,37 +132,51 @@ public class LabFragment extends Fragment {
             serverInputLayout.setError(getString(R.string.server_config_invalid));
             return;
         }
+        probeServer(parsed.baseUrl, input);
+    }
 
+    /** Only one probe may run at once. The previous saved address survives failed changes. */
+    private void probeServer(String baseUrl, @Nullable String candidateAddress) {
+        if (serverProbeRunning || !isAdded()) return;
         serverInputLayout.setError(null);
         serverInputLayout.setHelperText(getString(R.string.lab_server_connecting));
         serverProbeRunning = true;
         final int request = ++serverProbeGeneration;
         refreshOfflineControl();
         new Thread(() -> {
-            boolean verified = ServerConfigDialog.verifyCatalog(parsed.baseUrl);
+            boolean verified = ServerConfigDialog.verifyCatalog(baseUrl);
             mainHandler.post(() -> {
                 if (!isAdded() || getView() == null || request != serverProbeGeneration) return;
                 serverProbeRunning = false;
                 serverInputLayout.setHelperText(null);
-                refreshOfflineControl();
                 if (!verified) {
+                    // A failed new candidate does not invalidate an existing working server.
+                    if (candidateAddress == null) {
+                        connectionVerified = false;
+                        new CatalogConnectionState(requireContext()).setOffline(true);
+                    }
                     serverInputLayout.setError(getString(R.string.lab_server_connection_failed));
+                    refreshOfflineControl();
                     return;
                 }
-                if (!new ServerConfigStore(requireContext()).saveAddress(input)) {
+                if (candidateAddress != null
+                        && !new ServerConfigStore(requireContext()).saveAddress(candidateAddress)) {
                     serverInputLayout.setError(getString(R.string.server_config_invalid));
+                    refreshOfflineControl();
                     return;
                 }
-                // An explicit successful Connect leaves the app online.
-                CatalogConnectionState connection = new CatalogConnectionState(requireContext());
-                connection.setManuallyOffline(false);
-                connection.setOffline(false);
+                CatalogConnectionState network = new CatalogConnectionState(requireContext());
+                network.setManuallyOffline(false);
+                network.setOffline(false);
+                connectionVerified = true;
                 refreshOfflineControl();
-                Toast.makeText(requireContext(), R.string.lab_server_connected_toast,
-                        Toast.LENGTH_SHORT).show();
-                ((MainActivity) requireActivity()).showStoreAfterServerConnected();
+                if (candidateAddress != null) {
+                    Toast.makeText(requireContext(), R.string.lab_server_connected_toast,
+                            Toast.LENGTH_SHORT).show();
+                    ((MainActivity) requireActivity()).showStoreAfterServerConnected();
+                }
             });
-        }, "SIMA-Inline-Server-Probe").start();
+        }, "SIMA-Lab-Connection-Probe").start();
     }
 
     private void showResetConfirmation() {
@@ -195,6 +243,7 @@ public class LabFragment extends Fragment {
         serverProbeRunning = false;
         serverAddress = null;
         serverInputLayout = null;
+        connectionHealth = null;
         offlineSwitch = null;
         modeStatus = null;
         configureButton = null;
