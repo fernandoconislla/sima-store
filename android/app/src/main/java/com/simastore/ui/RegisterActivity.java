@@ -84,7 +84,7 @@ public class RegisterActivity extends AppCompatActivity {
             @Override
             public void onError(ApiException error) {
                 setLoading(false);
-                showError(error.getMessage());
+                showError(ApiErrorPresentation.message(RegisterActivity.this, error));
             }
         });
     }
