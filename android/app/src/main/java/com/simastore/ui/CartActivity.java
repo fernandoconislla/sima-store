@@ -178,7 +178,7 @@ public class CartActivity extends AppCompatActivity {
             @Override public void onError(ApiException error) {
                 if (isFinishing() || isDestroyed()) return;
                 finishValidation();
-                tvCartError.setText(error.getMessage());
+                tvCartError.setText(ApiErrorPresentation.message(CartActivity.this, error));
                 tvCartError.setVisibility(View.VISIBLE);
             }
         });
@@ -222,7 +222,7 @@ public class CartActivity extends AppCompatActivity {
                     Toast.makeText(CartActivity.this, R.string.session_expired, Toast.LENGTH_SHORT).show();
                     loginLauncher.launch(new Intent(CartActivity.this, LoginActivity.class));
                 } else {
-                    tvCartError.setText(error.getMessage());
+                    tvCartError.setText(ApiErrorPresentation.message(CartActivity.this, error));
                     tvCartError.setVisibility(View.VISIBLE);
                 }
             }
