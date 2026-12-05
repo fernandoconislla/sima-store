@@ -1,4 +1,5 @@
 """Twenty-title digital catalog, image delivery, ownership and reset contract."""
+import hashlib
 import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -65,6 +66,7 @@ def test_all_twenty_products_have_unique_covers_and_valid_platform_offers():
             bob = login(client, "bob@sima-store.test")
             assert {g["id"] for g in client.get("/api/games", headers=alice).json() if g["purchased"]} == {1001}
             assert {g["id"] for g in client.get("/api/games", headers=bob).json() if g["purchased"]} == {1004}
+            cover_digests = set()
             for gid, title, description, platform, cents, image in GAMES:
                 detail = client.get(f"/api/games/{gid}")
                 signed = client.get(f"/api/games/{gid}", headers=alice)
@@ -91,6 +93,10 @@ def test_all_twenty_products_have_unique_covers_and_valid_platform_offers():
                     assert "svg" in cover.headers["content-type"]
                     assert ElementTree.fromstring(cover.content).tag.endswith("svg")
                     assert "DEMO COVER" in cover.text
+                digest = hashlib.sha256(cover.content).digest()
+                assert digest not in cover_digests, f"Duplicate cover asset for game {gid}"
+                cover_digests.add(digest)
+            assert len(cover_digests) == 20
             assert [g["id"] for g in client.get("/api/games?q=Silksong").json()] == [1018]
             assert [g["id"] for g in client.get("/api/games?q=SHADOWS").json()] == [1007]
             assert client.get("/api/games?q=%25").json() == []
