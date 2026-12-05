@@ -10,10 +10,13 @@
     <string name="nav_account">Account</string>
     <string name="nav_lab">Lab</string>
     <string name="lab_screen_title">Lab Settings</string>
-    <string name="lab_screen_subtitle">Configure your lab server and manage demo data.</string>
-    <string name="lab_server_section_title">Server Configuration</string>
+    <string name="lab_screen_subtitle">Server and lab controls</string>
+    <string name="lab_server_section_title">Server</string>
     <string name="lab_server_section_body">Set the backend IP address and port to load the catalog.</string>
-    <string name="lab_server_edit">Configure Server</string>
+    <string name="lab_server_edit">Connect</string>
+    <string name="lab_server_input_label">IP address:port</string>
+    <string name="lab_server_connect_action">Connect</string>
+    <string name="lab_server_connected_toast">Server connected</string>
     <string name="lab_server_save_connect">Save &amp; Connect</string>
     <string name="lab_server_saved_status">Server address saved. Availability may change.</string>
     <string name="lab_server_address_missing">Not configured</string>
@@ -25,7 +28,7 @@
     <string name="lab_reconnect">Reconnect</string>
     <string name="lab_connected">Connected</string>
     <string name="lab_disconnected">Disconnected</string>
-    <string name="lab_server_connection_failed">Could not connect. Verify the server address and backend availability.</string>
+    <string name="lab_server_connection_failed">Connection failed. Check the address and server.</string>
 
     <!-- Header & Server Config -->
     <string name="cd_server_settings">Configure server</string>
@@ -36,7 +39,7 @@
     <string name="server_config_hint">192.168.1.1:8100</string>
     <string name="server_config_save">Save</string>
     <string name="server_config_cancel">Cancel</string>
-    <string name="server_config_invalid">Enter a valid IP:PORT address (e.g. 192.168.1.1:8100).</string>
+    <string name="server_config_invalid">Enter an IP address and port (e.g. 192.168.1.1:8100).</string>
     <string name="server_config_saved">Server configured: %1$s</string>
     <string name="server_not_configured_title">Configure your server to get started</string>
     <string name="server_not_configured_body">Open Lab to enter the backend IP address and port (e.g. 192.168.1.1:8100).</string>
