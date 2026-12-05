@@ -6,10 +6,10 @@ from pathlib import Path
 from threading import Event
 
 from fastapi.testclient import TestClient
-from app.db import initialize_database
-from app.demo_data import GAMES
-from app.main import create_app
-from app.license_validator import LAB_LICENSE_SERVICE_API_KEY
+from backend.db import initialize_database
+from backend.demo_data import GAMES
+from backend.main import create_app
+from backend.license_validator import LAB_LICENSE_SERVICE_API_KEY
 
 SECRET = "0123456789abcdef0123456789abcdef0123456789abcdef"
 
@@ -85,7 +85,7 @@ def test_svg_cover_migration_preserves_custom_values_and_licenses(tmp_path):
 
 
 def test_reset_cannot_be_bypassed_by_checkout_authenticated_before_reset(tmp_path, monkeypatch):
-    store_main = importlib.import_module("app.main")
+    store_main = importlib.import_module("backend.main")
     original_transaction = store_main.transaction
     entered = Event()
     proceed = Event()
@@ -128,5 +128,5 @@ def test_deployment_configuration_tracks_sqlite_timeout_and_port():
     assert "healthcheck:" in compose
     assert "/api/games" in compose
     assert "PORT=8100" in dockerfile
-    assert "exec uvicorn app.main:app" in dockerfile
+    assert "exec uvicorn backend.main:app" in dockerfile
     assert '$PORT' in dockerfile

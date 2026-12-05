@@ -7,18 +7,18 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
 python -m pytest -q
-python -m app.export_openapi --check
+python -m backend.export_openapi --check
 ```
 
 ## Swagger es parte del contrato
 
 Todo cambio que afecte una ruta, validación, código HTTP o modelo de respuesta requiere:
 
-1. Actualizar `app/main.py` y `app/models.py`.
+1. Actualizar `backend/main.py` y `backend/models.py`.
 2. Ampliar las pruebas en `tests/`.
-3. Regenerar `docs/openapi.json` con `python -m app.export_openapi`.
+3. Regenerar `docs/openapi.json` con `python -m backend.export_openapi`.
 4. Actualizar README y ejemplos de consumo del Android cuando corresponda.
-5. Ejecutar `python -m pytest -q` y `python -m app.export_openapi --check`.
+5. Ejecutar `python -m pytest -q` y `python -m backend.export_openapi --check`.
 
 Las vistas estáticas `/brand/` y `/images/` no son operaciones comerciales y no se listan como endpoints de Swagger.
 
@@ -32,7 +32,7 @@ sudo docker compose up -d --build
 
 El contenedor arranca en segundo plano. Consulta los logs con `sudo docker compose logs -f api`; **Ctrl+C solo deja de seguir los logs**, no detiene el backend. Detén el servicio con `sudo docker compose stop` y reinícialo con `sudo docker compose start`. `stop_grace_period: 15s` limita la espera de Docker si Uvicorn no responde, pero no la de un Docker Engine o Kali bloqueados.
 
-**Inicio preconfigurado:** la clave JWT educativa está hardcodeada como `LAB_JWT_SECRET` en `app/main.py`. Su valor público es `SIMA_STORE_SECRET`. No se usa `.env`, ni generación automática de secretos, ni un script de arranque. Solo `SEED_DEMO_DATA` es configurable opcionalmente.
+**Inicio preconfigurado:** la clave JWT educativa está hardcodeada como `LAB_JWT_SECRET` en `backend/main.py`. Su valor público es `SIMA_STORE_SECRET`. No se usa `.env`, ni generación automática de secretos, ni un script de arranque. Solo `SEED_DEMO_DATA` es configurable opcionalmente.
 
 La imagen usa `exec` para que Uvicorn sea PID 1 y respeta `PORT` (por defecto, `8100`). El `healthcheck` reutiliza `GET /api/games`, sin crear endpoints adicionales. OpenAPI se exporta en versión 3.1.0; los errores de validación comercial son 400 y los del validador M1 son 422.
 
@@ -62,4 +62,4 @@ FastAPI / Python 3.13   :8100
 
 The educational license validator is an **APIRouter included in the same FastAPI application**, container, and SQLite database. Its endpoint remains `POST /license-validator/api/licenses/validate`, under the **License Validator** tag in the **single Swagger UI** at `http://localhost:8100/api/docs`. Authentication uses the fixed `X-API-Key` header, not the customer JWT. The previous validator docs URLs redirect to the unified UI. See `docs/LICENSE_VALIDATOR.md`.
 
-`python -m app.export_openapi` now generates **one** `docs/openapi.json` with nine operations and two independent security schemes (`HTTPBearer`, `APIKeyHeader`). The `--check` mode validates this unified snapshot. Keep the original eight commercial routes unchanged.
+`python -m backend.export_openapi` now generates **one** `docs/openapi.json` with nine operations and two independent security schemes (`HTTPBearer`, `APIKeyHeader`). The `--check` mode validates this unified snapshot. Keep the original eight commercial routes unchanged.

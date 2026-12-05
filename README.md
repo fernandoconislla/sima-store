@@ -35,7 +35,7 @@ Paleta: **negro azulado `#10131B`** (base), **azul eléctrico `#2672E8`** (marca
 
 - **Python 3.13 + FastAPI**, Pydantic y Uvicorn.
 - **SQLite** mediante `sqlite3` de la biblioteca estándar; sin servidor adicional.
-- Autenticación mediante **JWT HS256**, expiración de 24 h y clave de laboratorio fija en `app/main.py`. Hashes de contraseña **scrypt**.
+- Autenticación mediante **JWT HS256**, expiración de 24 h y clave de laboratorio fija en `backend/main.py`. Hashes de contraseña **scrypt**.
 - **Swagger UI autogenerado** desde los tipos Pydantic y las mismas rutas de FastAPI.
 - **Un contenedor Docker**, base persistente en volumen; `restart: "no"`.
 - Puerto `8100`. Veinte portadas pixel art individuales WebP (640 × 960), originales y no oficiales; los SVG anteriores se conservan como respaldo.
@@ -56,7 +56,7 @@ sudo docker compose logs -f api
 
 **Ctrl+C deja de seguir los logs sin apagar la API.** El contenedor incluye un `healthcheck` que consulta el catálogo por HTTP; verifica `healthy` con `sudo docker compose ps`. Para detener el servicio, utiliza `sudo docker compose stop`. Compose dispone de `stop_grace_period: 15s` para limitar la espera si el proceso no responde; no corrige bloqueos de Docker Engine o de la VM de Kali. Si detener tarda mucho más de cinco segundos, inspecciona `sudo journalctl -u docker -n 80 --no-pager` y `sudo journalctl -k -b -n 80 --no-pager`.
 
-**Clave JWT fija, sin configuración:** el backend utiliza `SIMA_STORE_SECRET`, directamente en `app/main.py`. No se necesita generar ni guardar secretos, ni crear `.env`. La clave es pública e intencionalmente insegura; **uso exclusivo del laboratorio**.
+**Clave JWT fija, sin configuración:** el backend utiliza `SIMA_STORE_SECRET`, directamente en `backend/main.py`. No se necesita generar ni guardar secretos, ni crear `.env`. La clave es pública e intencionalmente insegura; **uso exclusivo del laboratorio**.
 
 Para cambiar opcionalmente la carga de usuarios demo puedes utilizar `.env.example` como referencia de `SEED_DEMO_DATA`.
 
@@ -78,7 +78,7 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 export SQLITE_PATH="./data/sima.sqlite"
 export SEED_DEMO_DATA=true
-uvicorn app.main:app --host 0.0.0.0 --port 8100
+uvicorn backend.main:app --host 0.0.0.0 --port 8100
 ```
 
 ## API: 9 endpoints (8 comerciales + 1 validador)
@@ -134,7 +134,7 @@ Las cuentas se crean automáticamente con `SEED_DEMO_DATA=true`. Los IDs son los
 | Uso | Valor fijo de laboratorio | Dónde se utiliza |
 |---|---|---|
 | **M1 — API Key del validador** | `SIMA_LICENSE_VALIDATOR_KEY` | Header `X-API-Key` en `POST /license-validator/api/licenses/validate` |
-| **JWT — secreto de firma del backend** | `SIMA_STORE_SECRET` | `app/main.py`, firma/verificación de JWT HS256; **no es una contraseña de usuario** |
+| **JWT — secreto de firma del backend** | `SIMA_STORE_SECRET` | `backend/main.py`, firma/verificación de JWT HS256; **no es una contraseña de usuario** |
 | **M10 — frase criptográfica prevista para Android** | `SIMA-Store-Secret-Key` | Clave derivada por SHA-256 para AES-256-GCM en el cliente de laboratorio; **no es la API Key M1** |
 
 La frase M10 procede del diseño del cliente Android y se documenta como parámetro de integración; esta sección no certifica que el APK publicado en GitHub ya contenga dicho código. No hay un PIN común entre usuarios ni una contraseña de administrador adicional definida.
@@ -197,7 +197,7 @@ Each account can acquire **one license per game, across all platforms**. Repeate
 
 ### Swagger con datos de ejemplo de Alice
 
-El contrato OpenAPI incluye **ejemplos reales del estado inicial de Alice (ID 101)** para `POST /api/auth/login`, `GET /api/me`, `GET /api/games`, `GET /api/games/{id}`, `GET /api/orders`, `GET /api/library` y `POST /license-validator/api/licenses/validate`. Los valores mostrados corresponden a `app/demo_data.py`, no a datos inventados.
+El contrato OpenAPI incluye **ejemplos reales del estado inicial de Alice (ID 101)** para `POST /api/auth/login`, `GET /api/me`, `GET /api/games`, `GET /api/games/{id}`, `GET /api/orders`, `GET /api/library` y `POST /license-validator/api/licenses/validate`. Los valores mostrados corresponden a `backend/demo_data.py`, no a datos inventados.
 
 - Credenciales en la solicitud de login: `alice@sima-store.test` / `SimaStoreDemo!`.
 - Alice tiene únicamente el pedido inicial `5001`, con una licencia ficticia preinstalada.
@@ -207,7 +207,7 @@ El contrato OpenAPI incluye **ejemplos reales del estado inicial de Alice (ID 10
 
 ## Swagger siempre actualizado
 
-El **contrato fuente** de la tienda son las rutas en `app/main.py` y los modelos en `app/models.py`; el del validador está en `app/license_validator.py`. FastAPI genera automáticamente la interfaz Swagger y el JSON OpenAPI en cada ejecución.
+El **contrato fuente** de la tienda son las rutas en `backend/main.py` y los modelos en `backend/models.py`; el del validador está en `backend/license_validator.py`. FastAPI genera automáticamente la interfaz Swagger y el JSON OpenAPI en cada ejecución.
 
 En cambios futuros **se modifican juntos**:
 
@@ -222,8 +222,8 @@ Comandos para pruebas y documentación:
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest -q
-python -m app.export_openapi
-python -m app.export_openapi --check
+python -m backend.export_openapi
+python -m backend.export_openapi --check
 ```
 
 El workflow de GitHub Actions ejecuta las pruebas y el **modo `--check`**, que falla si el OpenAPI confirmado no corresponde al código Python. La prueba también verifica que existen exactamente las nueve operaciones previstas.

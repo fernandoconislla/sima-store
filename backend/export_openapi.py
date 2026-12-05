@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from app.main import create_app
+from backend.main import create_app
 
 
 def main():
@@ -16,7 +16,7 @@ def main():
     rendered = json.dumps(create_app().openapi(), ensure_ascii=False, indent=2) + "\n"
     if args.check:
         if not output.is_file() or output.read_text(encoding="utf-8") != rendered:
-            raise SystemExit(f"Outdated OpenAPI: run python -m app.export_openapi ({output})")
+            raise SystemExit(f"Outdated OpenAPI: run python -m backend.export_openapi ({output})")
         print(f"Swagger/OpenAPI synchronized: {output}")
     else:
         output.parent.mkdir(parents=True, exist_ok=True)

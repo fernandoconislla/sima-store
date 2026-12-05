@@ -7,8 +7,8 @@ from xml.etree import ElementTree
 
 from fastapi.testclient import TestClient
 
-from app.demo_data import DEMO_PASSWORD, GAMES, GAME_OFFERS
-from app.main import create_app
+from backend.demo_data import DEMO_PASSWORD, GAMES, GAME_OFFERS
+from backend.main import create_app
 
 SECRET = "0123456789abcdef0123456789abcdef0123456789abcdef"
 
@@ -103,7 +103,7 @@ def test_all_twenty_products_have_unique_covers_and_valid_platform_offers():
 
 
 def test_new_title_purchase_ownership_validator_and_reset_baseline():
-    from app.license_validator import LAB_LICENSE_SERVICE_API_KEY
+    from backend.license_validator import LAB_LICENSE_SERVICE_API_KEY
     with TemporaryDirectory() as folder:
         db_file = str(Path(folder) / "store.sqlite")
         app = create_app(db_path=db_file, jwt_secret=SECRET, seed_demo_data=True)

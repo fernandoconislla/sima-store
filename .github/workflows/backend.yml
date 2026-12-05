@@ -16,8 +16,8 @@ jobs:
       - name: Check generated Swagger/OpenAPI snapshot
         shell: bash
         run: |
-          if ! python -m app.export_openapi --check; then
-            python -m app.export_openapi
+          if ! python -m backend.export_openapi --check; then
+            python -m backend.export_openapi
             git diff -- docs/openapi.json
             exit 1
           fi

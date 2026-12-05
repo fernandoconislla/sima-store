@@ -6,8 +6,8 @@ import sqlite3
 from fastapi.testclient import TestClient
 import pytest
 
-from app.main import create_app
-from app.security import check_password, hash_password
+from backend.main import create_app
+from backend.security import check_password, hash_password
 
 SECRET = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 EXPECTED_PATHS = {
@@ -136,7 +136,7 @@ def test_seeds_and_idempotent_restart():
 
 
 def test_catalog_purchased_flags_single_license_and_atomic_checkout():
-    from app.license_validator import LAB_LICENSE_SERVICE_API_KEY
+    from backend.license_validator import LAB_LICENSE_SERVICE_API_KEY
     with TemporaryDirectory() as directory:
         path = str(Path(directory) / "sima.sqlite")
         with TestClient(create_app(db_path=path, jwt_secret=SECRET, seed_demo_data=True)) as c:
@@ -224,7 +224,7 @@ def test_catalog_purchased_flags_single_license_and_atomic_checkout():
 
 
 def test_sqlite_trigger_blocks_new_duplicate_license_on_clean_lab():
-    from app.db import initialize_database
+    from backend.db import initialize_database
     with TemporaryDirectory() as directory:
         path = str(Path(directory) / "clean.sqlite")
         initialize_database(path, seed_demo_data=True)
@@ -280,8 +280,8 @@ def test_scrypt_roundtrip_compatible_format():
 
 
 def test_hardcoded_lab_jwt_secret_is_used_by_default():
-    from app.main import LAB_JWT_SECRET
-    from app.security import parse_token
+    from backend.main import LAB_JWT_SECRET
+    from backend.security import parse_token
     assert LAB_JWT_SECRET == "SIMA_STORE_SECRET"
     with TemporaryDirectory() as directory:
         app = create_app(db_path=str(Path(directory) / "sima.sqlite"), seed_demo_data=True)
@@ -334,8 +334,8 @@ def test_openapi_marks_catalog_authorization_optional(client):
 
 
 def test_migrate_legacy_demo_password_without_resetting_custom_password():
-    from app.demo_data import DEMO_PASSWORD
-    from app.db import initialize_database
+    from backend.demo_data import DEMO_PASSWORD
+    from backend.db import initialize_database
     assert DEMO_PASSWORD == "SimaStoreDemo!"
     with TemporaryDirectory() as temp:
         filename = str(Path(temp) / "sima.sqlite")
@@ -368,7 +368,7 @@ def test_migrate_legacy_demo_password_without_resetting_custom_password():
 
 
 def test_store_currency_language_and_legacy_description_migration(client):
-    from app.db import initialize_database
+    from backend.db import initialize_database
 
     games = client.get("/api/games").json()
     assert len(games) == 20
@@ -399,8 +399,8 @@ def test_store_currency_language_and_legacy_description_migration(client):
 
 
 def test_catalog_migration_preserves_orders_and_custom_descriptions():
-    from app.db import initialize_database
-    from app.demo_data import GAMES
+    from backend.db import initialize_database
+    from backend.demo_data import GAMES
     with TemporaryDirectory() as directory:
         path = str(Path(directory) / "store.sqlite")
         initialize_database(path, seed_demo_data=True)
@@ -438,13 +438,13 @@ def test_catalog_migration_preserves_orders_and_custom_descriptions():
 
 def test_alice_swagger_examples_match_fresh_seeded_responses():
     """No imaginary values: the contract matches actual seeded Alice data."""
-    from app.demo_examples import (
+    from backend.demo_examples import (
         ALICE_LOGIN_EXAMPLE, ALICE_PROFILE_EXAMPLE, ALICE_CATALOG_EXAMPLE,
         ALICE_GAME_DETAIL_EXAMPLE, ALICE_ORDERS_EXAMPLE,
         ALICE_LIBRARY_EXAMPLE, ALICE_NEW_ORDER_EXAMPLE,
         ALICE_LICENSE_REQUEST_EXAMPLE, ALICE_LICENSE_RESULT_EXAMPLE,
     )
-    from app.license_validator import LAB_LICENSE_SERVICE_API_KEY
+    from backend.license_validator import LAB_LICENSE_SERVICE_API_KEY
 
     with TemporaryDirectory() as directory:
         app = create_app(db_path=str(Path(directory) / "db.sqlite"),
@@ -486,7 +486,7 @@ def test_alice_swagger_examples_match_fresh_seeded_responses():
 def test_m6_profile_owner_isolation_and_exact_seven_fields():
     import jwt
     from datetime import datetime, timedelta, timezone
-    from app.demo_data import DEMO_PROFILES
+    from backend.demo_data import DEMO_PROFILES
 
     expected = {
         "alice@sima-store.test": {
@@ -543,9 +543,9 @@ def test_m6_profile_owner_isolation_and_exact_seven_fields():
 
 
 def test_m6_existing_database_migration_is_idempotent_and_preserves_custom_data():
-    from app.db import initialize_database, SCHEMA
-    from app.demo_data import DEMO_PROFILES
-    from app.security import hash_password
+    from backend.db import initialize_database, SCHEMA
+    from backend.demo_data import DEMO_PROFILES
+    from backend.security import hash_password
     with TemporaryDirectory() as directory:
         path = str(Path(directory) / "legacy.sqlite")
         # Recreate pre-M6 schema, without the four new SQLite columns.
@@ -591,7 +591,7 @@ def test_m6_existing_database_migration_is_idempotent_and_preserves_custom_data(
 
 
 def test_m6_no_demo_seeding_and_new_registration_have_null_optional_profile():
-    from app.db import initialize_database
+    from backend.db import initialize_database
     with TemporaryDirectory() as directory:
         db_file = str(Path(directory) / "store.sqlite")
         initialize_database(db_file, seed_demo_data=False)
@@ -613,8 +613,8 @@ def test_m6_no_demo_seeding_and_new_registration_have_null_optional_profile():
 
 
 def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
-    from app.db import current_reset_generation
-    from app.security import parse_token
+    from backend.db import current_reset_generation
+    from backend.security import parse_token
     with TemporaryDirectory() as temp:
         path = str(Path(temp) / "sima.sqlite")
         app = create_app(db_path=path, jwt_secret=SECRET, seed_demo_data=True)

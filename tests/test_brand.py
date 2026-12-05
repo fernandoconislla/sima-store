@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import re
 from fastapi.testclient import TestClient
-from app.main import create_app
+from backend.main import create_app
 
 BASE = Path(__file__).resolve().parent.parent / "public" / "brand"
 PALETTE = {"#10131B", "#2672E8", "#FFFFFF", "#886AFF"}

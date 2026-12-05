@@ -68,7 +68,7 @@ El ejemplo positivo presupone la base demo original. Ante base alterada, usar un
 
 **Criterio de éxito:** clave extraída del APK se reutiliza fuera de Android y obtiene respuesta autorizada del servicio; se observa rechazo sin esa clave. **La implementación está confirmada por inspección de código; el éxito de explotación M1 no se ha afirmado.** El servicio no entrega claves ajenas, solo verifica las suministradas.
 
-**Fuente:** `app/license_validator.py`, `android/app/src/main/java/com/simastore/data/api/ApiClient.java` y `android/docs/M1_LICENSE_VALIDATOR_ANDROID.md`.
+**Fuente:** `backend/license_validator.py`, `android/app/src/main/java/com/simastore/data/api/ApiClient.java` y `android/docs/M1_LICENSE_VALIDATOR_ANDROID.md`.
 
 ## M2 — Inadequate Supply Chain Security: jsoup vulnerable
 

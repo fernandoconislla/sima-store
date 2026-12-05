@@ -4,9 +4,9 @@ from tempfile import TemporaryDirectory
 
 from fastapi.testclient import TestClient
 
-from app.main import create_app
-from app.license_validator import LAB_LICENSE_SERVICE_API_KEY
-from app.demo_data import DEMO_PASSWORD
+from backend.main import create_app
+from backend.license_validator import LAB_LICENSE_SERVICE_API_KEY
+from backend.demo_data import DEMO_PASSWORD
 
 TEST_JWT_SECRET = "0123456789abcdef0123456789abcdef"
 

@@ -197,7 +197,7 @@ Base de desarrollo existente: `http://<IP_DE_KALI>:8100` accesible desde Genymot
 Swagger: `/api/docs`; OpenAPI: `/api/openapi.json`; snapshot: `docs/openapi.json`.
 La búsqueda actual es remota, **no** SQLite. M4 exige una entrada local nueva, pendiente de diseño. No inventar SQLi en la búsqueda sin justificar primero una consulta local legítima.
 
-Si una vulnerabilidad necesita un nuevo endpoint (ejemplo: M1), cambiar juntos `app/main.py`, `app/models.py`, tests, snapshot OpenAPI, documentación y UI. Comprobar `python -m pytest -q` y `python -m app.export_openapi --check`.
+Si una vulnerabilidad necesita un nuevo endpoint (ejemplo: M1), cambiar juntos `backend/main.py`, `backend/models.py`, tests, snapshot OpenAPI, documentación y UI. Comprobar `python -m pytest -q` y `python -m backend.export_openapi --check`.
 
 ## 6. PIN: contrato funcional compartido por M3, M4 y M8
 
