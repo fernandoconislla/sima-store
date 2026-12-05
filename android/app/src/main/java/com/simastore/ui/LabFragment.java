@@ -49,9 +49,9 @@ public class LabFragment extends Fragment {
                 return;
             }
             CatalogConnectionState network = new CatalogConnectionState(requireContext());
-            if (network.isManuallyOffline() == checked) return;
-            network.setManuallyOffline(checked);
-            if (!checked) network.setOffline(false);
+            if (network.isManuallyOffline() == !checked) return;
+            network.setManuallyOffline(!checked);
+            if (checked) network.setOffline(false);
             refreshOfflineControl();
         });
         resetButton = view.findViewById(R.id.btnResetLabData);
@@ -72,7 +72,8 @@ public class LabFragment extends Fragment {
     private void refreshOfflineControl() {
         if (!isAdded() || offlineSwitch == null || resetButton == null) return;
         boolean offline = new CatalogConnectionState(requireContext()).isManuallyOffline();
-        if (offlineSwitch.isChecked() != offline) offlineSwitch.setChecked(offline);
+        // Enabled means the user allows the app to connect to its configured server.
+        if (offlineSwitch.isChecked() == offline) offlineSwitch.setChecked(!offline);
         offlineSwitch.setEnabled(!resetInProgress);
         modeStatus.setText(offline ? R.string.lab_disconnected : R.string.lab_connected);
         modeStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
