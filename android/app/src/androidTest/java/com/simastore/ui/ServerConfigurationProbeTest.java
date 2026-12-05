@@ -26,6 +26,8 @@ public class ServerConfigurationProbeTest {
         assertTrue(probeFakeServer("[{\"id\":1001}]", "application/json"));
         assertFalse(probeFakeServer("<html>Not SIMA</html>", "text/html"));
         assertFalse(probeFakeServer("{\"status\":\"ok\"}", "application/json"));
+        assertTrue("A recovered server can be verified again without changing IP",
+                probeFakeServer("[{\"id\":1001}]", "application/json"));
     }
 
     private static boolean probeFakeServer(String body, String contentType) throws Exception {
