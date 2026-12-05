@@ -42,7 +42,6 @@ import java.util.List;
 public class StoreFragment extends Fragment {
     private EditText etSearch;
     private TextView btnClearSearch;
-    private TextView tvServerStatus;
     private LinearLayout offlineNotice;
     private MaterialButton btnRetryConnection;
     private SwipeRefreshLayout swipeRefresh;
@@ -80,7 +79,6 @@ public class StoreFragment extends Fragment {
         offlineMode = networkState.isOffline();
         etSearch = view.findViewById(R.id.etSearch);
         btnClearSearch = view.findViewById(R.id.btnClearSearch);
-        tvServerStatus = view.findViewById(R.id.tvServerStatus);
         offlineNotice = view.findViewById(R.id.storeOfflineNotice);
         btnRetryConnection = view.findViewById(R.id.btnRetryConnection);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
@@ -173,7 +171,6 @@ public class StoreFragment extends Fragment {
     private void connectAndLoad(boolean showSpinner) {
         // A complete unfiltered snapshot is required for reliable offline
         // search; a filtered response must never replace the full cache.
-        updateServerLabel();
         int request = ++requestToken;
         if (showSpinner && !swipeRefresh.isRefreshing()) progressBar.setVisibility(View.VISIBLE);
         if (networkState.isManuallyOffline() || !serverConfigStore.isConfigured()) {
@@ -315,8 +312,5 @@ public class StoreFragment extends Fragment {
         btnStateAction.setOnClickListener(v -> connectAndLoad(true));
     }
 
-    private void updateServerLabel() {
-        tvServerStatus.setText(serverConfigStore.isConfigured()
-                ? serverConfigStore.getDisplayAddress() : getString(R.string.server_configure_action));
-    }
+
 }
