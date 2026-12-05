@@ -87,25 +87,46 @@ public class ApiClient {
             String encoded = Uri.encode(query.trim());
             path = "/api/games?q=" + encoded;
         }
-        execute(
-                "GET",
-                path,
-                sessionStore.isLoggedIn() ? sessionStore.getToken() : null,
-                null,
-                JsonParsers::parseGames,
-                callback
-        );
+        executePublicCatalog(path, JsonParsers::parseGames, callback);
     }
 
     public void getGameDetail(int gameId, ApiCallback<GameDetail> callback) {
-        execute(
-                "GET",
-                "/api/games/" + gameId,
-                sessionStore.isLoggedIn() ? sessionStore.getToken() : null,
-                null,
-                JsonParsers::parseGameDetail,
-                callback
-        );
+        executePublicCatalog("/api/games/" + gameId, JsonParsers::parseGameDetail, callback);
+    }
+
+    /**
+     * Public catalog endpoints include ownership when a session is valid.
+     * A rejected saved JWT must not lock guests out of public game information.
+     * Retry just once without Authorization; never retry protected endpoints.
+     * Clear only the rejected session, so an intervening login is not removed.
+     */
+    private <T> void executePublicCatalog(String path, ResponseParser<T> parser,
+            ApiCallback<T> callback) {
+        final String token = sessionStore.isLoggedIn() ? sessionStore.getToken() : null;
+        if (token == null || token.isEmpty()) {
+            execute("GET", path, null, null, parser, callback);
+            return;
+        }
+        execute("GET", path, token, null, parser, new ApiCallback<T>() {
+            @Override public void onSuccess(T response) {
+                callback.onSuccess(response);
+            }
+
+            @Override public void onError(ApiException error) {
+                if (!error.isUnauthorized()) {
+                    callback.onError(error);
+                    return;
+                }
+                // The active account may have changed while the request was running.
+                if (!token.equals(sessionStore.getToken())) {
+                    callback.onError(error);
+                    return;
+                }
+                sessionStore.clear();
+                // No token is sent on this second and final public catalog request.
+                execute("GET", path, null, null, parser, callback);
+            }
+        });
     }
 
     public void createOrder(String token, List<Integer> gameIds, ApiCallback<Order> callback) {
