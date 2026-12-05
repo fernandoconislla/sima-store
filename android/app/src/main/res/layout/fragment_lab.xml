@@ -54,9 +54,14 @@
                         android:textSize="18sp" android:textStyle="bold"/>
                     <TextView android:id="@+id/tvLabModeStatus"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp" android:text="@string/lab_connected"
-                        android:textColor="@color/sima_success"
+                        android:layout_marginTop="5dp" android:text="@string/lab_disabled"
+                        android:textColor="@color/sima_white_70"
                         android:textSize="13sp" android:textStyle="bold"/>
+                    <TextView android:id="@+id/tvLabConnectionHealth"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp" android:text="@string/lab_disconnected"
+                        android:textColor="@color/sima_error"
+                        android:textSize="12sp"/>
                 </LinearLayout>
                 <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/switchLabOfflineMode"
