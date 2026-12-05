@@ -11,7 +11,7 @@ It simulates a digital video game store where customers can browse games, purcha
 <p align="center">
   <img src="screenshots/store.webp" alt="SIMA Store — digital game catalog" width="30%" />
   <img src="screenshots/pin.webp" alt="SIMA Store — local PIN verification" width="30%" />
-  <img src="screenshots/key.webp" alt="SIMA Store — activation key and license validation" width="30%" />
+  <img src="screenshots/activation-key.webp" alt="SIMA Store — activation key and license validation" width="30%" />
 </p>
 
 ---
