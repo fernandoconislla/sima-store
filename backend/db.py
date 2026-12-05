@@ -154,10 +154,20 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
         for offer in GAME_OFFERS:
             db.execute("""INSERT OR IGNORE INTO game_offers
                 (game_id,platform,price_cents,stock_total) VALUES (?,?,?,?)""", offer)
-        # Migrate obsolete built-in SVG covers without overwriting custom images or purchases.
+        # Correct stale bundled cover assignments in persistent SQLite volumes.
+        # Older SVG assets and a cover belonging to a *different* seeded game
+        # are legacy mistakes. Preserve deliberate custom paths, even WebP ones.
+        bundled_covers = {game[5] for game in GAMES}
         for game in GAMES:
-            db.execute("UPDATE games SET image=? WHERE id=? AND image LIKE '/images/%.svg'",
-                       (game[5], game[0]))
+            game_id, canonical_cover = game[0], game[5]
+            current = db.execute("SELECT image FROM games WHERE id=?", (game_id,)).fetchone()
+            if current is None:
+                continue
+            image = current["image"]
+            obsolete_svg = image.startswith("/images/") and image.lower().endswith(".svg")
+            wrong_bundled_cover = image in bundled_covers and image != canonical_cover
+            if obsolete_svg or wrong_bundled_cover:
+                db.execute("UPDATE games SET image=? WHERE id=?", (canonical_cover, game_id))
         db.execute("UPDATE games SET active=0 WHERE id=1006 AND title='Iron Circuit'")
         # Replace only known legacy demo titles; retain IDs and prices.
         legacy_games = (
