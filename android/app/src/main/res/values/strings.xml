@@ -22,7 +22,11 @@
     <string name="lab_server_address_missing">Not configured</string>
     <string name="lab_server_address_format">Server: %1$s</string>
     <string name="lab_server_connecting">Checking server connection…</string>
-    <string name="lab_connection_mode_title">Server Connection</string>
+    <string name="lab_connection_mode_title">Connect to Server</string>
+    <string name="lab_enabled">Enabled</string>
+    <string name="lab_disabled">Disabled</string>
+    <string name="lab_checking">Checking…</string>
+    <string name="lab_server_configure_first">Configure the server first.</string>
     <string name="lab_connection_mode_description">Use saved data without connecting to the server.</string>
     <string name="lab_go_offline">Go Offline</string>
     <string name="lab_reconnect">Reconnect</string>
