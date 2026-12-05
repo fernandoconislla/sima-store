@@ -210,7 +210,7 @@ public class LibraryFragment extends Fragment {
                     requireActivity().finish();
                 } else if (!hasLocalSnapshot) {
                     // The local read may still be running: it can display the cache later.
-                    showNoCacheError(error.getMessage());
+                    showNoCacheError(ApiErrorPresentation.message(requireContext(), error));
                 } else {
                     tvLibraryOfflineNotice.setVisibility(View.VISIBLE);
                 }
