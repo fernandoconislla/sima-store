@@ -37,6 +37,30 @@ sudo systemctl enable docker --now
 
 ---
 
+## Architecture
+
+SIMA Store consists of an Android application and a Docker-hosted **FastAPI backend with SQLite**. The app communicates with the backend over HTTP on port **8100**. Two deployment architectures are supported.
+
+### VirtualBox — Recommended
+
+Run **Android Studio and the Android emulator** on the host computer, with **Kali Linux in VirtualBox** hosting the Docker container. Use a NAT adapter for Internet access and a Host-only adapter for communication with the Android app.
+
+<p align="center">
+  <img src="assets/architecture-virtualbox.svg" alt="SIMA Store architecture with Android Studio on the host and Docker inside a Kali Linux VirtualBox VM" width="90%" />
+</p>
+
+### Local — Alternative
+
+Run **Android Studio, the Android emulator, and Docker** on the same computer, without a virtual machine. The Android emulator can reach the host backend at `10.0.2.2:8100`.
+
+<p align="center">
+  <img src="assets/architecture-local.svg" alt="SIMA Store architecture with Android Studio and Docker on the same computer" width="90%" />
+</p>
+
+You can adapt either architecture to your own lab environment, provided the Android app can reach the backend on port **8100**.
+
+---
+
 ## Installation and Deployment
 
 ### 1. Download the project
