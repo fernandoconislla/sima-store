@@ -136,12 +136,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             bottomNavigation.setSelectedItemId(initialTab);
         }
-        if (firstSetup && savedInstanceState == null) {
-            // Initial onboarding: show the server address dialog inside Lab.
-            getSupportFragmentManager().executePendingTransactions();
-            Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
-            if (current instanceof LabFragment) ((LabFragment) current).openServerConfiguration();
-        }
+        // First setup opens Lab with its inline IP:PORT input; no pop-up dialog.
     }
 
     @Override
