@@ -77,7 +77,12 @@ public class LabFragment extends Fragment {
                     refreshOfflineControl();
                     return;
                 }
-                // A connection is not considered enabled until the backend responds.
+                // The switch represents user intent, not probe success.
+                // Allow requests immediately; availability is shown separately.
+                CatalogConnectionState network = new CatalogConnectionState(requireContext());
+                network.setManuallyOffline(false);
+                connectionVerified = false;
+                refreshOfflineControl();
                 probeServer(server.getBaseUrl(), null);
             }
         });
@@ -104,8 +109,10 @@ public class LabFragment extends Fragment {
         if (!isAdded() || getView() == null || offlineSwitch == null || resetButton == null) return;
         CatalogConnectionState network = new CatalogConnectionState(requireContext());
         boolean configured = new ServerConfigStore(requireContext()).isConfigured();
-        boolean enabled = configured && !network.isManuallyOffline()
-                && !network.isOffline() && connectionVerified;
+        // Enabled/Disabled is exclusively the user's permission to send HTTP requests.
+        // A failed availability check must not silently switch this preference off.
+        boolean enabled = configured && !network.isManuallyOffline();
+        boolean connected = enabled && !network.isOffline() && connectionVerified;
         suppressSwitchListener = true;
         offlineSwitch.setChecked(enabled);
         suppressSwitchListener = false;
@@ -114,11 +121,12 @@ public class LabFragment extends Fragment {
         modeStatus.setTextColor(ContextCompat.getColor(requireContext(),
                 enabled ? R.color.sima_success : R.color.sima_white_70));
         connectionHealth.setText(serverProbeRunning ? R.string.lab_checking
-                : enabled ? R.string.lab_connected : R.string.lab_disconnected);
+                : connected ? R.string.lab_connected : R.string.lab_disconnected);
         connectionHealth.setTextColor(ContextCompat.getColor(requireContext(),
                 serverProbeRunning ? R.color.sima_white_70
-                        : enabled ? R.color.sima_success : R.color.sima_error));
-        resetButton.setEnabled(!resetInProgress && enabled);
+                        : connected ? R.color.sima_success : R.color.sima_error));
+        // Reset requires a confirmed online server, not just the Enabled preference.
+        resetButton.setEnabled(!resetInProgress && !serverProbeRunning && connected);
         configureButton.setEnabled(!resetInProgress && !serverProbeRunning);
         serverAddress.setEnabled(!resetInProgress && !serverProbeRunning);
     }
@@ -150,7 +158,8 @@ public class LabFragment extends Fragment {
                 serverProbeRunning = false;
                 serverInputLayout.setHelperText(null);
                 if (!verified) {
-                    // A failed new candidate does not invalidate an existing working server.
+                    // Candidate failure preserves the previous verified server and preferences.
+                    // A failed current-server probe changes reachability only.
                     if (candidateAddress == null) {
                         connectionVerified = false;
                         new CatalogConnectionState(requireContext()).setOffline(true);
