@@ -137,7 +137,18 @@
             android:accessibilityLiveRegion="polite"
             android:text="@string/m1_validation_idle"
             android:textColor="@color/sima_white_70"
-            android:textSize="13sp" />
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvValidationDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="@color/sima_white_70"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <TextView
             android:layout_width="match_parent"
