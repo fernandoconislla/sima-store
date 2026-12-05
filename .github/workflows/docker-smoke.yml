@@ -280,7 +280,9 @@ jobs:
                   except subprocess.TimeoutExpired:
                       raise AssertionError("Compose did not exit within 12s after SIGINT")
                   elapsed = time.monotonic() - started
-                  assert status == 0, f"Compose exited with code {status}"
+                  # In a headless process group, SIGINT can yield 130 rather than 0.
+                  # Container state below is the definitive shutdown assertion.
+                  assert status in (0, 130), f"Compose exited with code {status}"
                   assert elapsed < 12, f"Compose shutdown took {elapsed:.2f}s"
                   state = subprocess.check_output(
                       ["docker", "inspect", "-f", "{{.State.Running}}", cid],
