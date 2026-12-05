@@ -155,7 +155,7 @@ public class GameDetailActivity extends AppCompatActivity {
                 } else {
                     progressBar.setVisibility(View.GONE);
                     errorContainer.setVisibility(View.VISIBLE);
-                    tvError.setText(error.getMessage());
+                    tvError.setText(ApiErrorPresentation.message(GameDetailActivity.this, error));
                 }
             }
         });
