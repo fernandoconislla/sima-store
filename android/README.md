@@ -70,3 +70,7 @@ See [CURRENT_STATE.md](CURRENT_STATE.md) and [docs/IMPLEMENTATION_REPORT.md](doc
 ## Manual offline mode
 
 Lab Settings > **Server Connection** (switch OFF, status **Disconnected**) disconnects the Android client from the backend while preserving the configured IP/port, JWT session, local PIN, encrypted M10 license vault and cached catalog. Switching it ON (status **Connected**) re-enables the app's normal online-first behavior. Explicit offline mode persists across app relaunches, and is separate from automatic network-failure fallback. Store and Game Details use their SQLite snapshots, Store's intentionally vulnerable M4 offline search still functions, and Library reads its encrypted local licenses. All outgoing ApiClient operations are blocked, including login, checkout and validator; Reset Lab Data is disabled while offline because reset requires a successful server operation. Connect online and synchronize data once before disconnecting to populate caches. No backend or Swagger changes.
+
+### Server address (Lab)
+
+Lab Settings shows the backend **IP address:port** directly in an editable field. Enter an address and tap **Connect**; the app probes `GET /api/games` before saving and then opens Store. Validation errors appear below the field, leaving the previous saved address intact. The first launch shows Lab without opening a dialog. The existing Server Connection toggle still controls manual offline mode; a successful explicit Connect re-enables the client.
