@@ -124,7 +124,7 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onError(ApiException error) {
                 setLoading(false);
-                showError(ApiErrorPresentation.authenticationMessage(LoginActivity.this, error));
+                showError(ApiErrorPresentation.message(LoginActivity.this, error));
             }
         });
     }
