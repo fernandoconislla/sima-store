@@ -41,6 +41,7 @@ public class LabFragment extends Fragment {
     private TextView modeStatus;
     private TextView connectionHealth;
     private MaterialButton configureButton;
+    private MaterialButton retryButton;
     private MaterialButton resetButton;
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
@@ -54,6 +55,15 @@ public class LabFragment extends Fragment {
         serverInputLayout = view.findViewById(R.id.tilLabServerAddress);
         configureButton = view.findViewById(R.id.btnLabConfigureServer);
         configureButton.setOnClickListener(v -> openServerConfiguration());
+        retryButton = view.findViewById(R.id.btnLabRetryConnection);
+        retryButton.setOnClickListener(v -> {
+            if (serverProbeRunning || resetInProgress) return;
+            ServerConfigStore server = new ServerConfigStore(requireContext());
+            CatalogConnectionState network = new CatalogConnectionState(requireContext());
+            if (server.isConfigured() && !network.isManuallyOffline()) {
+                probeServer(server.getBaseUrl(), null);
+            }
+        });
         modeStatus = view.findViewById(R.id.tvLabModeStatus);
         connectionHealth = view.findViewById(R.id.tvLabConnectionHealth);
         offlineSwitch = view.findViewById(R.id.switchLabOfflineMode);
@@ -128,6 +138,9 @@ public class LabFragment extends Fragment {
         // Reset requires a confirmed online server, not just the Enabled preference.
         resetButton.setEnabled(!resetInProgress && !serverProbeRunning && connected);
         configureButton.setEnabled(!resetInProgress && !serverProbeRunning);
+        retryButton.setVisibility(enabled && !connected && !serverProbeRunning
+                ? View.VISIBLE : View.GONE);
+        retryButton.setEnabled(!resetInProgress && !serverProbeRunning);
         serverAddress.setEnabled(!resetInProgress && !serverProbeRunning);
     }
 
@@ -158,9 +171,10 @@ public class LabFragment extends Fragment {
                 serverProbeRunning = false;
                 serverInputLayout.setHelperText(null);
                 if (!verified) {
-                    // Candidate failure preserves the previous verified server and preferences.
-                    // A failed current-server probe changes reachability only.
-                    if (candidateAddress == null) {
+                    // A rejected replacement address preserves the old server and its state.
+                    // A retry of the saved address updates reachability, never user intent.
+                    if (candidateAddress == null || baseUrl.equals(
+                            new ServerConfigStore(requireContext()).getBaseUrl())) {
                         connectionVerified = false;
                         new CatalogConnectionState(requireContext()).setOffline(true);
                     }
@@ -256,6 +270,7 @@ public class LabFragment extends Fragment {
         offlineSwitch = null;
         modeStatus = null;
         configureButton = null;
+        retryButton = null;
         resetButton = null;
         super.onDestroyView();
     }
