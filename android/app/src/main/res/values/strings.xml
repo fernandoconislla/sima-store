@@ -170,7 +170,7 @@
     <string name="lab_reset_description">Restore the Android app and backend to their initial demo state.</string>
     <string name="lab_reset_confirm_title">Reset all lab data?</string>
     <string name="lab_reset_confirm_message">This permanently restores demo users, orders, stock and licenses on the backend and removes local PINs, sessions, licenses and saved data. The server address will be kept.</string>
-    <string name="lab_reset_confirm_action">Reset lab</string>
+    <string name="lab_reset_confirm_action">Reset</string>
     <string name="lab_reset_backend_failed">Backend did not confirm the reset.</string>
     <string name="lab_reset_success">Lab reset complete. You are now a guest.</string>
     <string name="lab_reset_local_failed_title">Local cleanup incomplete</string>
