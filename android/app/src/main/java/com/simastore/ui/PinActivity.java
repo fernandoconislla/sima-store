@@ -36,6 +36,26 @@ public class PinActivity extends AppCompatActivity {
     private String firstEnteredPin;
     private boolean confirmingSetup = false;
 
+    // Retain the setup draft in memory only during configuration changes.
+    private static final class PendingPinSetup {
+        final int userId;
+        final String firstPin;
+
+        PendingPinSetup(int userId, String firstPin) {
+            this.userId = userId;
+            this.firstPin = firstPin;
+        }
+    }
+
+    @Override
+    public Object onRetainCustomNonConfigurationInstance() {
+        if (MODE_SETUP.equals(mode) && confirmingSetup
+                && PinHasher.isValidPin(firstEnteredPin)) {
+            return new PendingPinSetup(userId, firstEnteredPin);
+        }
+        return null;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -50,6 +70,15 @@ public class PinActivity extends AppCompatActivity {
         }
 
         pinRepository = new PinRepository(this);
+
+        Object retained = getLastCustomNonConfigurationInstance();
+        if (MODE_SETUP.equals(mode) && retained instanceof PendingPinSetup) {
+            PendingPinSetup setup = (PendingPinSetup) retained;
+            if (setup.userId == userId && PinHasher.isValidPin(setup.firstPin)) {
+                firstEnteredPin = setup.firstPin;
+                confirmingSetup = true;
+            }
+        }
 
         ImageButton btnBack = findViewById(R.id.btnBack);
         tvPinTitle = findViewById(R.id.tvPinTitle);
