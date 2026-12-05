@@ -265,8 +265,9 @@ public class StoreFragment extends Fragment {
                 swipeRefresh.setRefreshing(false);
                 rvGames.setVisibility(View.GONE);
                 stateContainer.setVisibility(View.VISIBLE);
+                btnStateAction.setVisibility(View.VISIBLE);
                 tvStateTitle.setText(R.string.store_local_search_error);
-                tvStateBody.setText(error.getMessage());
+                tvStateBody.setText(R.string.api_error_local_search_body);
                 btnStateAction.setText(R.string.retry);
                 btnStateAction.setOnClickListener(v -> connectAndLoad(true));
             } else {
@@ -282,6 +283,7 @@ public class StoreFragment extends Fragment {
             adapter.submitList(null);
             rvGames.setVisibility(View.GONE);
             stateContainer.setVisibility(View.VISIBLE);
+            btnStateAction.setVisibility(View.VISIBLE);
             tvStateTitle.setText(offline
                     ? (getQuery().isEmpty() ? R.string.store_no_saved_catalog
                             : R.string.store_empty)
@@ -306,10 +308,30 @@ public class StoreFragment extends Fragment {
         swipeRefresh.setRefreshing(false);
         rvGames.setVisibility(View.GONE);
         stateContainer.setVisibility(View.VISIBLE);
-        tvStateTitle.setText(error.getMessage());
-        tvStateBody.setText("");
-        btnStateAction.setText(R.string.retry);
-        btnStateAction.setOnClickListener(v -> connectAndLoad(true));
+        ApiErrorPresentation presentation = ApiErrorPresentation.describe(requireContext(), error);
+        tvStateTitle.setText(presentation.title);
+        tvStateBody.setText(presentation.description);
+        btnStateAction.setVisibility(presentation.action == ApiErrorPresentation.Action.NONE
+                ? View.GONE : View.VISIBLE);
+        switch (presentation.action) {
+            case SIGN_IN:
+                btnStateAction.setText(R.string.action_login);
+                btnStateAction.setOnClickListener(v ->
+                        startActivity(new Intent(requireContext(), LoginActivity.class)));
+                break;
+            case OPEN_LAB:
+                btnStateAction.setText(R.string.nav_lab);
+                btnStateAction.setOnClickListener(v ->
+                        ((MainActivity) requireActivity()).showLabSettings());
+                break;
+            case RETRY:
+                btnStateAction.setText(R.string.store_retry_connection);
+                btnStateAction.setOnClickListener(v -> connectAndLoad(true));
+                break;
+            case NONE:
+                btnStateAction.setOnClickListener(null);
+                break;
+        }
     }
 
 
