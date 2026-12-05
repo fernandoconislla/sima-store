@@ -127,7 +127,7 @@ public class ActivationKeyActivity extends AppCompatActivity {
                                 public void onError(ApiException error) {
                                     if (isFinishing() || isDestroyed()) return;
                                     tvValidationStatus.setText(getString(
-                                            R.string.m1_validation_error, error.getMessage()));
+                                            R.string.m1_validation_error, ApiErrorPresentation.message(ActivationKeyActivity.this, error)));
                                     tvValidationStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
                                             ActivationKeyActivity.this, R.color.sima_error));
                                     tvValidationDetail.setVisibility(android.view.View.GONE);
