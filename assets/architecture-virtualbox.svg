@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="630" viewBox="0 0 1400 630" role="img" aria-labelledby="title desc">
+<title id="title">SIMA Store laboratory architecture</title>
+<desc id="desc">Android Studio and the SIMA Store Android emulator on the host computer connect by HTTP on port 8100 to Kali Linux inside VirtualBox, where one Docker container hosts FastAPI and SQLite.</desc>
+<defs>
+  <marker id="arrowA" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#2672E8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <style><![CDATA[
+    text {font-family:DejaVu Sans,sans-serif}
+    .white {fill:#14243B}.muted {fill:#61738A}.navy {fill:#F9FBFF}.blue {fill:#2672E8}
+  ]]></style>
+</defs>
+<!-- Transparent canvas; two deployment domains -->
+<rect x="25" y="33" width="575" height="546" rx="26" fill="#FFFFFF" stroke="#C5D3E5" stroke-width="2.2"/>
+<rect x="800" y="33" width="575" height="546" rx="26" fill="#FFFFFF" stroke="#C5D3E5" stroke-width="2.2"/>
+<!-- Host / computer -->
+<g transform="translate(59 75)" stroke="#2672E8" stroke-width="2.8" fill="none" stroke-linejoin="round"><rect x="0" y="0" width="45" height="30" rx="3"/><path d="M-5 37H50M20 30V37"/></g>
+<text x="122" y="99" fill="#14243B" font-weight="750" font-size="29">Host computer</text>
+<line x1="58" y1="125" x2="566" y2="125" stroke="#C5D3E5" stroke-width="2"/>
+<!-- Android Studio block -->
+<rect x="69" y="158" width="488" height="379" rx="23" fill="#EDF3FB" stroke="#C7D6E9" stroke-width="2"/>
+<g transform="translate(103 187)"><path d="M18 0L36 31H0Z" fill="none" stroke="#2672E8" stroke-width="4" stroke-linejoin="round"/><circle cx="18" cy="23" r="5" fill="#2672E8"/></g>
+<text x="157" y="213" fill="#14243B" font-size="25" font-weight="700">Android Studio</text>
+<!-- emulator phone -->
+<rect x="178" y="249" width="265" height="238" rx="22" stroke="#6582A5" stroke-width="2" fill="#152238"/>
+<rect x="194" y="266" width="233" height="202" rx="15" fill="#1D304A"/>
+<rect x="272" y="277" width="78" height="7" rx="3.5" fill="#7690AE"/>
+<path d="M289 343C294 329 301 324 317 329L339 336C348 337 353 345 354 352L360 371C362 381 354 387 347 382L328 372H314L295 382C288 387 280 381 282 371Z" fill="#2672E8"/>
+<path d="M299 355h16M307 347v16" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+<circle cx="336" cy="350" r="3.5" fill="white"/><circle cx="345" cy="356" r="3.5" fill="white"/>
+<text x="310" y="415" text-anchor="middle" fill="#FFFFFF" font-size="23" font-weight="750">SIMA Store</text>
+<text x="310" y="445" text-anchor="middle" fill="#B3C6E3" font-size="17">Android emulator</text>
+<!-- VirtualBox -->
+<g transform="translate(835 72)" fill="none" stroke="#2672E8" stroke-width="2.5" stroke-linejoin="round"><path d="M22 0L43 12V37L22 50L0 37V12Z"/><path d="M0 12L22 25L43 12M22 25V50"/></g>
+<text x="902" y="99" fill="#14243B" font-size="29" font-weight="750">VirtualBox</text>
+<line x1="833" y1="125" x2="1342" y2="125" stroke="#C5D3E5" stroke-width="2"/>
+<!-- Kali VM -->
+<rect x="842" y="157" width="491" height="381" rx="22" fill="#EDF3FB" stroke="#C7D6E9" stroke-width="2"/>
+<text x="876" y="198" fill="#14243B" font-size="25" font-weight="700">Kali Linux VM</text>
+<!-- Docker -->
+<rect x="876" y="225" width="421" height="277" rx="20" fill="#EEF5FE" stroke="#2672E8" stroke-width="2.2"/>
+<g transform="translate(900 246)" fill="#2672E8"><rect x="0" y="14" width="9" height="9" rx="1"/><rect x="11" y="14" width="9" height="9" rx="1"/><rect x="22" y="14" width="9" height="9" rx="1"/><rect x="11" y="3" width="9" height="9" rx="1"/><rect x="22" y="3" width="9" height="9" rx="1"/><path d="M-4 27H42C39 40 24 44 14 39C7 40 0 36-4 27Z"/></g>
+<text x="958" y="274" class="white" font-size="24" font-weight="750">Docker container</text>
+<rect x="910" y="315" width="153" height="143" rx="15" fill="#FFFFFF" stroke="#C2D6EE" stroke-width="1.8"/>
+<rect x="1091" y="315" width="169" height="143" rx="15" fill="#FFFFFF" stroke="#C2D6EE" stroke-width="1.8"/>
+<!-- API icon -->
+<g transform="translate(961 345)" stroke="#38BDF8" fill="none" stroke-width="3" stroke-linecap="round"><path d="M0 22L12 10L0-2M33-2L21 10L33 22"/></g>
+<text x="986" y="410" text-anchor="middle" class="white" font-size="23" font-weight="750">FastAPI</text>
+<text x="986" y="438" text-anchor="middle" class="muted" font-size="17">Port 8100</text>
+<!-- sqlite -->
+<g transform="translate(1154 344)" stroke="#38BDF8" stroke-width="2.8" fill="none"><ellipse cx="20" cy="0" rx="27" ry="10"/><path d="M-7 0v37c0 14 54 14 54 0V0M-7 18c0 14 54 14 54 0"/></g>
+<text x="1176" y="410" text-anchor="middle" class="white" font-size="23" font-weight="750">SQLite</text>
+<text x="1176" y="438" text-anchor="middle" class="muted" font-size="17">Database</text>
+<!-- internal directed line from API to SQLite -->
+<path d="M1067 383H1086" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowA)"/>
+<!-- Cross-domain bidirectional connection, unobscured -->
+<path d="M602 385H795" stroke="#2672E8" stroke-width="4" stroke-linecap="round" fill="none" marker-start="url(#arrowA)" marker-end="url(#arrowA)"/>
+<rect x="621" y="327" width="159" height="43" rx="13" fill="#E6F0FD" stroke="#2672E8" stroke-width="1.5"/>
+<text x="701" y="354" text-anchor="middle" class="white" font-size="19" font-weight="700">HTTP · :8100</text>
+</svg>
