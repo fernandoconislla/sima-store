@@ -12,14 +12,14 @@ It simulates a digital video game store where customers can browse games, purcha
 
 ## Requirements
 
-**Kali Linux** is recommended for running the backend, either on a dedicated machine or in a virtual machine (VMware or VirtualBox). Run the Android app on an **Android Studio emulator**, preferably on the host computer, or on a dedicated Android test device.
+**Oracle VirtualBox with Kali Linux** is the recommended lab setup. Run Kali in a virtual machine and use **Android Studio with an Android emulator** on the host computer.
 
-- Kali Linux with Docker Engine and Docker Compose
+- Kali Linux in Oracle VirtualBox with Docker Engine and Docker Compose
 - Android Studio with the Android SDK, emulator and an installed Android system image
-- A network connection from the Android emulator or device to Kali Linux on TCP port **8100**
+- A network connection from the Android emulator to Kali Linux on TCP port **8100**
 - ADB and JADX for the mobile security labs
 
-If Kali runs in a VM, **bridged networking** is the simplest option: Kali receives an IP address reachable from the host and its Android emulator. NAT can also work, but may require explicit port forwarding or network routing.
+**Recommended VirtualBox network:** configure **Adapter 1: NAT** for Kali's Internet access and **Adapter 2: Host-only Adapter** for a private connection between Kali and the host computer. This keeps the intentionally vulnerable backend off the physical LAN by default. Bridged networking is an alternative if the user's setup requires it, but is not recommended for the default lab.
 
 Install Docker on Kali Linux:
 
@@ -72,6 +72,8 @@ sudo docker compose down --volumes
 
 ### 4. Install the Android app with Android Studio
 
+Use Android Studio on the **host computer** and Kali Linux inside **VirtualBox**. Before starting Kali, open the VirtualBox VM settings under **Network** and configure **Adapter 1 = NAT** and **Adapter 2 = Host-only Adapter**, both enabled.
+
 On the computer where Android Studio is installed:
 
 1. Install **Android Studio** and the Android SDK. The project uses **Android SDK 37**; let Android Studio install any missing SDK and build components when prompted.
@@ -101,11 +103,11 @@ From the Kali machine running Docker:
    ip -4 addr
    ```
 
-   If Kali is a virtual machine, use the address of its network adapter reachable from the Android emulator or device (typically the bridged interface), not a Docker-internal address.
-3. **Check connectivity from Android:** open the emulator's browser and visit `http://<KALI_IP>:8100/api/games`. It should return catalog data. For example, if Kali's IP is `192.168.1.122`, visit `http://192.168.1.122:8100/api/games`.
-4. **Configure SIMA Store:** open **Lab**, enter the server address as `<KALI_IP>:8100` (for example, `192.168.1.122:8100`), and tap **Connect**. The app checks the backend before saving the address. Once connected, open **Store** to browse the catalog.
+   In the recommended **VirtualBox NAT + Host-only** setup, use **Kali's Host-only IPv4 address** (often on a second interface), **not its NAT address**, a Docker-internal address, or the host computer's own Host-only address. For example, Kali might be `192.168.56.101` and the host `192.168.56.1`; these are examples, not guaranteed values.
+3. **Check connectivity from the host and Android:** first open `http://<KALI_IP>:8100/api/games` in the host computer's browser. Then visit the same address using the Android emulator's browser. For example: `http://192.168.56.101:8100/api/games`. Both should return catalog data.
+4. **Configure SIMA Store:** open **Lab**, enter the server address as `<KALI_IP>:8100` (for example, `192.168.56.101:8100`), and tap **Connect**. The app checks the backend before saving the address. Once connected, open **Store** to browse the catalog.
 
-**Do not use `localhost` or `127.0.0.1` as the server address inside Android:** these point to the Android device, not the Kali VM. If the connection fails, verify that Docker is running, both systems can communicate over the chosen VM network, and TCP port **8100** is reachable.
+**Do not use `localhost` or `127.0.0.1` as the server address inside Android:** these point to the Android device, not the Kali VM. If the connection fails, verify that Docker is running, VirtualBox's Host-only adapter is enabled, the host and emulator can reach Kali's Host-only IP, and TCP port **8100** is reachable. A Host-only connection does not itself give Kali Internet access; the separate NAT adapter does.
 
 The app includes a game catalog, shopping cart, order history, and a **Protected Library** where customers access their fictional activation keys. The library asks users to create or enter a local four-digit PIN.
 
