@@ -24,7 +24,7 @@ public final class LabResetLocalStore {
         IO.execute(() -> {
             Exception error = null;
             try {
-                // Preserve the configured backend address and port.
+                // Reset the entire client, including the saved backend address.
                 SQLiteDatabase db = new PinDatabaseHelper(app).getWritableDatabase();
                 try {
                     db.beginTransaction();
@@ -50,7 +50,8 @@ public final class LabResetLocalStore {
                 }
 
                 for (String name : new String[]{
-                        "sima_session", "sima_cart", "sima_catalog_network"}) {
+                        "sima_session", "sima_cart", "sima_catalog_network",
+                        "sima_server_config"}) {
                     if (!app.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
                             .clear().commit()) {
                         throw new IOException("Cannot clear " + name);
