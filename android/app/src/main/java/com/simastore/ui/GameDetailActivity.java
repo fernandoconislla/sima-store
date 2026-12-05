@@ -38,6 +38,7 @@ public class GameDetailActivity extends AppCompatActivity {
     private TextView tvTitle;
     private TextView tvDescription;
     private MaterialButton btnAddToCart;
+    private MaterialButton btnRetry;
     private TextView tvCartBadge;
 
     private ApiClient apiClient;
@@ -73,7 +74,7 @@ public class GameDetailActivity extends AppCompatActivity {
         contentContainer = findViewById(R.id.contentContainer);
         errorContainer = findViewById(R.id.errorContainer);
         tvError = findViewById(R.id.tvError);
-        MaterialButton btnRetry = findViewById(R.id.btnRetry);
+        btnRetry = findViewById(R.id.btnRetry);
 
         ivCover = findViewById(R.id.ivCover);
         tvPlatform = findViewById(R.id.tvPlatform);
