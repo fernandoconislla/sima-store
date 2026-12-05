@@ -38,7 +38,7 @@ Offline Store search is deliberately SQL injectable for M4. Avoid modifying this
 
 ## Lab reset
 
-Lab > **Reset Lab Data** (red) prompts for confirmation and calls the existing lab-only endpoint. Backend reset completes first, then Android clears its PINs, encrypted licenses, catalog index/cache, local cart, network state and session. The saved server IP/port is preserved. The app returns to Store as Guest. Reset does not import old purchases.
+Lab > **Reset Lab Data** (red) prompts for confirmation and calls the existing lab-only endpoint. Backend reset completes first, then Android clears its PINs, encrypted licenses, catalog index/cache, local cart, network state and session. The saved server IP/port is cleared. The app returns to Lab's empty Server input as Guest. Reset does not import old purchases.
 
 ## API contract
 
@@ -62,14 +62,14 @@ Backend/OpenAPI schema is read-only for the Android developer; any requested bac
 - Alice and Bob authenticate independently; purchased games are marked, cannot be repurchased, and are listed in each user's Library.
 - Canceling PIN setup/verification does not open Protected Library; successful verification does.
 - Library and Activation Key work from the last synchronized encrypted vault offline.
-- Reset Lab restores backend data and clears local lab data but retains server settings.
+- Reset Lab restores backend data, clears local data and saved server configuration, and returns to Lab.
 - Educational M1–M10 validation is separate from app compilation.
 
 See [CURRENT_STATE.md](CURRENT_STATE.md) and [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md).
 
 ## Manual offline mode
 
-Lab Settings > **Server Connection** (switch OFF, status **Disconnected**) disconnects the Android client from the backend while preserving the configured IP/port, JWT session, local PIN, encrypted M10 license vault and cached catalog. Switching it ON (status **Connected**) re-enables the app's normal online-first behavior. Explicit offline mode persists across app relaunches, and is separate from automatic network-failure fallback. Store and Game Details use their SQLite snapshots, Store's intentionally vulnerable M4 offline search still functions, and Library reads its encrypted local licenses. All outgoing ApiClient operations are blocked, including login, checkout and validator; Reset Lab Data is disabled while offline because reset requires a successful server operation. Connect online and synchronize data once before disconnecting to populate caches. No backend or Swagger changes.
+Lab Settings > **Server Connection** (switch OFF, status **Disconnected**) disconnects the Android client from the backend while preserving the configured IP/port, JWT session, local PIN, encrypted M10 license vault and cached catalog. Switching it ON (status **Connected**) re-enables the app's normal online-first behavior. Explicit offline mode persists across app relaunches, and is separate from automatic network-failure fallback. Store and Game Details use their SQLite snapshots, Store's intentionally vulnerable M4 offline search still functions, and Library reads its encrypted local licenses. All outgoing ApiClient operations are blocked, including login, checkout and validator; Reset Lab Data is disabled while offline because the server reset must succeed before Android clears the local address. Connect online and synchronize data once before disconnecting to populate caches. No backend or Swagger changes.
 
 ### Server address (Lab)
 
