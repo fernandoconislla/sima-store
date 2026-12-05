@@ -197,6 +197,24 @@
     <string name="profile_pin_configured">Configured on this device</string>
     <string name="profile_pin_not_configured">Not configured yet</string>
 
+    <!-- Shared API error presentation. Endpoint status codes remain unchanged. -->
+    <string name="api_error_network_title">Server unavailable</string>
+    <string name="api_error_network_body">Check your connection and make sure the SIMA Store backend is running.</string>
+    <string name="api_error_session_title">Session expired</string>
+    <string name="api_error_session_body">Your session has expired. Sign in again to continue.</string>
+    <string name="api_error_forbidden_title">Access denied</string>
+    <string name="api_error_forbidden_body">Your account does not have permission to perform this action.</string>
+    <string name="api_error_server_title">Server error</string>
+    <string name="api_error_server_body">The server could not complete the request. Try again.</string>
+    <string name="api_error_offline_title">Offline mode enabled</string>
+    <string name="api_error_offline_body">Connect from Lab Settings to use online features.</string>
+    <string name="api_error_not_configured_title">Server not configured</string>
+    <string name="api_error_not_configured_body">Configure the server IP address and port in Lab Settings.</string>
+    <string name="api_error_request_title">Request could not be completed</string>
+    <string name="api_error_unknown_title">Something went wrong</string>
+    <string name="api_error_unknown_body">Please try again.</string>
+    <string name="api_error_credentials">Invalid email or password.</string>
+    <string name="api_error_local_search_body">Your saved game catalog could not be searched. Try again.</string>
     <!-- Common errors -->
     <string name="session_expired">Your session has expired. Sign in again.</string>
     <string name="network_error">Could not connect to the server (%1$s). Check the IP address and make sure the backend is running.</string>
