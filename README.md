@@ -12,12 +12,14 @@ It simulates a digital video game store where customers can browse games, purcha
 
 ## Requirements
 
-**Kali Linux** is recommended for hosting the lab backend. An Android emulator or test device is required to run the app.
+**Kali Linux** is recommended for running the backend, either on a dedicated machine or in a virtual machine (VMware or VirtualBox). Run the Android app on an **Android Studio emulator**, preferably on the host computer, or on a dedicated Android test device.
 
-- Kali Linux with Docker Engine and Docker Compose v2
-- Android Studio and an Android emulator or test device
-- Network connectivity between Android and Kali Linux
-- ADB and JADX for mobile security exercises
+- Kali Linux with Docker Engine and Docker Compose
+- Android Studio with the Android SDK, emulator and an installed Android system image
+- A network connection from the Android emulator or device to Kali Linux on TCP port **8100**
+- ADB and JADX for the mobile security labs
+
+If Kali runs in a VM, **bridged networking** is the simplest option: Kali receives an IP address reachable from the host and its Android emulator. NAT can also work, but may require explicit port forwarding or network routing.
 
 Install Docker on Kali Linux:
 
@@ -68,11 +70,16 @@ sudo docker compose down --volumes
 
 > **Warning:** `down --volumes` permanently deletes the lab's saved database and purchases.
 
-### 4. Install the Android app
+### 4. Install the Android app with Android Studio
 
-Open the repository's `android/` directory as a project in **Android Studio**, sync Gradle, and run the `app` configuration on an Android emulator or test device.
+On the computer where Android Studio is installed:
 
-SIMA Store is an **Android application**, not a web storefront. The Docker container runs its API; the mobile app runs separately on Android.
+1. Install **Android Studio** and the Android SDK. The project uses **Android SDK 37**; let Android Studio install any missing SDK and build components when prompted.
+2. Select **Open** and choose the cloned repository's **`android/`** folder (not the repository root). Wait for Gradle synchronization to finish.
+3. Open **Device Manager → Create Virtual Device**. Choose a phone profile (for example, Pixel) and download a compatible Android system image. Start the emulator.
+4. Select the **`app`** run configuration and the running emulator, then click **Run**. Android Studio builds, installs and launches SIMA Store.
+
+A physical Android test device with USB debugging enabled is also supported. **SIMA Store runs on Android; only the backend runs in Docker on Kali Linux.**
 
 ---
 
@@ -85,17 +92,20 @@ From the Kali machine running Docker:
 | Backend API | http://127.0.0.1:8100 |
 | Swagger API Documentation | http://127.0.0.1:8100/api/docs |
 
-On Android, open **Lab**, enter the Kali host's reachable **IP address and port 8100**, and select **Connect**.
+### Connect the Android app to the backend
 
-Find Kali's IPv4 address using:
+1. **Start the backend** on Kali with `sudo docker compose up`. Check that `http://127.0.0.1:8100/api/docs` opens in Kali's browser.
+2. **Find Kali's reachable IPv4 address:**
 
-```bash
-ip -4 addr
-```
+   ```bash
+   ip -4 addr
+   ```
 
-For example, if the Kali host is `192.168.1.122`, configure the Android app with `192.168.1.122:8100`.
+   If Kali is a virtual machine, use the address of its network adapter reachable from the Android emulator or device (typically the bridged interface), not a Docker-internal address.
+3. **Check connectivity from Android:** open the emulator's browser and visit `http://<KALI_IP>:8100/api/games`. It should return catalog data. For example, if Kali's IP is `192.168.1.122`, visit `http://192.168.1.122:8100/api/games`.
+4. **Configure SIMA Store:** open **Lab**, enter the server address as `<KALI_IP>:8100` (for example, `192.168.1.122:8100`), and tap **Connect**. The app checks the backend before saving the address. Once connected, open **Store** to browse the catalog.
 
-**Do not use `localhost` on Android:** it refers to the Android device, not the Kali host.
+**Do not use `localhost` or `127.0.0.1` as the server address inside Android:** these point to the Android device, not the Kali VM. If the connection fails, verify that Docker is running, both systems can communicate over the chosen VM network, and TCP port **8100** is reachable.
 
 The app includes a game catalog, shopping cart, order history, and a **Protected Library** where customers access their fictional activation keys. The library asks users to create or enter a local four-digit PIN.
 
