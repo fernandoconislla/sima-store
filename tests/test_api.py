@@ -75,7 +75,7 @@ def test_registration_auth_catalog_and_checkout(client):
     assert client.get("/api/games/99999").status_code == 404
     assert client.get("/api/games/1001").json()["platform"] == "PS5"
     assert client.get("/api/games/1001").json()["offers"][0]["available"] == 10
-    assert client.get("/images/gta-vi.svg").status_code == 200
+    assert client.get("/images/gta-vi-pixel.webp").status_code == 200
     assert client.post("/api/orders",json={"game_ids":[1001],"total":0.01},headers=auth).status_code == 400
     order = client.post("/api/orders",json={"game_ids":[1001,1002]},headers=auth)
     assert order.status_code == 201,order.text
