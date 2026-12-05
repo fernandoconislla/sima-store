@@ -2,6 +2,11 @@ package com.simastore.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Base64;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -21,6 +26,8 @@ public class MainActivity extends AppCompatActivity {
     public static final String EXTRA_TARGET_TAB = "extra_target_tab";
     private static final String STATE_SELECTED_TAB = "selected_tab";
     private static final String STATE_PENDING_LIBRARY_USER = "pending_library_user";
+    private static final String STATE_PENDING_LIBRARY_TOKEN_FINGERPRINT =
+            "pending_library_token_fingerprint";
 
     private BottomNavigationView bottomNavigation;
     private TextView tvCartBadge;
@@ -28,6 +35,19 @@ public class MainActivity extends AppCompatActivity {
     private SessionStore sessionStore;
     private int pendingLibraryUserId = -1;
     private String pendingLibraryToken;
+
+    /** Verify the pending login identity after MainActivity is recreated.
+     * Never store the bearer token itself in the saved Activity state. */
+    private static String tokenFingerprint(String token) {
+        if (token == null || token.isEmpty()) return "";
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(token.getBytes(StandardCharsets.UTF_8));
+            return Base64.encodeToString(digest, Base64.NO_WRAP);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is unavailable", e);
+        }
+    }
 
     // Library is not a tab/Fragment in the main activity anymore.
     // Both launchers are lifecycle-registered and keep the previous tab selected.
@@ -96,7 +116,11 @@ public class MainActivity extends AppCompatActivity {
         sessionStore = new SessionStore(this);
         if (savedInstanceState != null) {
             int pendingUser = savedInstanceState.getInt(STATE_PENDING_LIBRARY_USER, -1);
-            if (sessionStore.isLoggedIn() && sessionStore.getUserId() == pendingUser) {
+            String expectedFingerprint = savedInstanceState.getString(
+                    STATE_PENDING_LIBRARY_TOKEN_FINGERPRINT, "");
+            if (sessionStore.isLoggedIn() && sessionStore.getUserId() == pendingUser
+                    && !expectedFingerprint.isEmpty()
+                    && expectedFingerprint.equals(tokenFingerprint(sessionStore.getToken()))) {
                 pendingLibraryUserId = pendingUser;
                 pendingLibraryToken = sessionStore.getToken();
             }
@@ -156,6 +180,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         outState.putInt(STATE_SELECTED_TAB, bottomNavigation.getSelectedItemId());
         outState.putInt(STATE_PENDING_LIBRARY_USER, pendingLibraryUserId);
+        outState.putString(STATE_PENDING_LIBRARY_TOKEN_FINGERPRINT,
+                pendingLibraryUserId > 0 ? tokenFingerprint(pendingLibraryToken) : "");
         super.onSaveInstanceState(outState);
     }
 
