@@ -11,8 +11,14 @@ services:
     volumes:
       - sima_data:/data
     restart: "no"
-    # Let Uvicorn finish pending requests; do not wait the default 10s on a hung process.
+    # Allow pending SQLite operations to finish (busy_timeout is 10s).
     # Does not limit delays caused by an unresponsive Kali Docker daemon.
-    stop_grace_period: 5s
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8100') + '/api/games', timeout=2).close()"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
 volumes:
   sima_data:

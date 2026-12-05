@@ -87,7 +87,7 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
             {"name": "License Validator", "description": "Validate fictional game keys with the independent X-API-Key credential"},
         ],
     )
-    app.openapi_version = "3.0.3"
+    app.openapi_version = "3.1.0"
     app.state.lab_reset_code = reset_code  # Shared demo-only client credential; never a production secret.
 
     @app.exception_handler(StoreError)
@@ -256,14 +256,22 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
                       "example": {"error": "GAME_ALREADY_PURCHASED",
                                   "message": "You already own this game."}}}}}
               })
-    def create_order(data: CreateOrderRequest, user: Annotated[sqlite3.Row, Depends(get_user)]):
+    def create_order(data: CreateOrderRequest,
+                     user: Annotated[sqlite3.Row, Depends(get_user)],
+                     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(BEARER)]):
         user_id = user["id"]
         if data.game_ids is not None:
             lines = [(gid, "PS5", 1) for gid in data.game_ids]
         else:
             lines = [(line.game_id, line.platform, line.quantity) for line in data.items]
-        # BEGIN IMMEDIATE serializes ownership checks and writes across requests.
+        # BEGIN IMMEDIATE serializes the generation check with Reset Lab and purchases.
         with transaction(db_file) as db:
+            epoch_row = db.execute("SELECT generation FROM lab_reset_generation WHERE id=1").fetchone()
+            current_epoch = int(epoch_row["generation"]) if epoch_row else 0
+            if credentials is None or parse_token(
+                credentials.credentials, secret, expected_generation=current_epoch
+            ) != user_id:
+                fail(401, "UNAUTHORIZED", "Sign in to continue")
             offers = {}
             for game_id, platform, quantity in lines:
                 game = db.execute(
@@ -351,6 +359,21 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
     def old_validator_openapi():
         return RedirectResponse(url="/api/openapi.json", status_code=307)
 
+    # Store validation returns 400, while the independent license validator returns 422.
+    # Suppress FastAPI auto-documentation of 422 only for the commercial endpoints.
+    default_openapi = app.openapi
+
+    def actual_openapi():
+        schema = default_openapi()
+        for path, methods in schema.get("paths", {}).items():
+            if path.startswith("/license-validator/"):
+                continue
+            for operation in methods.values():
+                if isinstance(operation, dict):
+                    operation.get("responses", {}).pop("422", None)
+        return schema
+
+    app.openapi = actual_openapi
     return app
 
 

@@ -30,9 +30,11 @@ cd sima-store
 sudo docker compose up -d --build
 ```
 
-El contenedor arranca en segundo plano. Consulta los logs con `sudo docker compose logs -f api`; **Ctrl+C solo deja de seguir los logs**, no detiene el backend. Detén el servicio con `sudo docker compose stop` y reinícialo con `sudo docker compose start`. `stop_grace_period: 5s` limita la espera de Docker si Uvicorn no responde, pero no la de un Docker Engine o Kali bloqueados.
+El contenedor arranca en segundo plano. Consulta los logs con `sudo docker compose logs -f api`; **Ctrl+C solo deja de seguir los logs**, no detiene el backend. Detén el servicio con `sudo docker compose stop` y reinícialo con `sudo docker compose start`. `stop_grace_period: 15s` limita la espera de Docker si Uvicorn no responde, pero no la de un Docker Engine o Kali bloqueados.
 
 **Inicio preconfigurado:** la clave JWT educativa está hardcodeada como `LAB_JWT_SECRET` en `app/main.py`. Su valor público es `SIMA_STORE_SECRET`. No se usa `.env`, ni generación automática de secretos, ni un script de arranque. Solo `SEED_DEMO_DATA` es configurable opcionalmente.
+
+La imagen usa `exec` para que Uvicorn sea PID 1 y respeta `PORT` (por defecto, `8100`). El `healthcheck` reutiliza `GET /api/games`, sin crear endpoints adicionales. OpenAPI se exporta en versión 3.1.0; los errores de validación comercial son 400 y los del validador M1 son 422.
 
 `sudo docker compose down` mantiene SQLite. `sudo docker compose down -v` destruye los datos del volumen, pero la clave de firma permanece idéntica porque está en el código.
 

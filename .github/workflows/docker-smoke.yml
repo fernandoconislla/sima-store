@@ -35,6 +35,21 @@ jobs:
           curl --fail --show-error --silent http://localhost:8100/brand/ > /tmp/sima-brand.html
           grep -q '<html lang="en">' /tmp/sima-brand.html
           grep -q 'Made for Android' /tmp/sima-brand.html
+      - name: Verify actual Docker healthcheck
+        shell: bash
+        run: |
+          set -euo pipefail
+          cid="$(docker compose ps -q api)"
+          test -n "$cid"
+          for i in $(seq 1 25); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' "$cid")"
+            if [ "$state" = "healthy" ]; then
+              echo "SIMA Store API is healthy"
+              break
+            fi
+            sleep 1
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' "$cid")" = "healthy"
       - name: HTTP end-to-end smoke tests against container
         shell: bash
         run: |

@@ -10,7 +10,7 @@
 - [Cliente Android: especificación y referencias](android/README.md)
 - [Guía de identidad visual](docs/BRAND_GUIDE.md)
 - [Datos de demostración](docs/DEMO_DATA.md)
-- [OpenAPI 3.0.3](docs/openapi.json)
+- [OpenAPI 3.1.0](docs/openapi.json)
 - [Independent license validator (M1)](docs/LICENSE_VALIDATOR.md)
 - [Proyecto experimental M2](https://github.com/fernandoconislla/SIMA-store-exp)
 
@@ -54,7 +54,7 @@ El contenedor se inicia en segundo plano. Para ver los logs:
 sudo docker compose logs -f api
 ```
 
-**Ctrl+C deja de seguir los logs sin apagar la API.** Para detener el servicio, utiliza `sudo docker compose stop`. Compose dispone de `stop_grace_period: 5s` para limitar la espera si el proceso no responde; no corrige bloqueos de Docker Engine o de la VM de Kali. Si detener tarda mucho más de cinco segundos, inspecciona `sudo journalctl -u docker -n 80 --no-pager` y `sudo journalctl -k -b -n 80 --no-pager`.
+**Ctrl+C deja de seguir los logs sin apagar la API.** El contenedor incluye un `healthcheck` que consulta el catálogo por HTTP; verifica `healthy` con `sudo docker compose ps`. Para detener el servicio, utiliza `sudo docker compose stop`. Compose dispone de `stop_grace_period: 15s` para limitar la espera si el proceso no responde; no corrige bloqueos de Docker Engine o de la VM de Kali. Si detener tarda mucho más de cinco segundos, inspecciona `sudo journalctl -u docker -n 80 --no-pager` y `sudo journalctl -k -b -n 80 --no-pager`.
 
 **Clave JWT fija, sin configuración:** el backend utiliza `SIMA_STORE_SECRET`, directamente en `app/main.py`. No se necesita generar ni guardar secretos, ni crear `.env`. La clave es pública e intencionalmente insegura; **uso exclusivo del laboratorio**.
 

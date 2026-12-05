@@ -154,6 +154,10 @@ def initialize_database(path: str, seed_demo_data: bool = True) -> None:
         for offer in GAME_OFFERS:
             db.execute("""INSERT OR IGNORE INTO game_offers
                 (game_id,platform,price_cents,stock_total) VALUES (?,?,?,?)""", offer)
+        # Migrate obsolete built-in SVG covers without overwriting custom images or purchases.
+        for game in GAMES:
+            db.execute("UPDATE games SET image=? WHERE id=? AND image LIKE '/images/%.svg'",
+                       (game[5], game[0]))
         db.execute("UPDATE games SET active=0 WHERE id=1006 AND title='Iron Circuit'")
         # Replace only known legacy demo titles; retain IDs and prices.
         legacy_games = (

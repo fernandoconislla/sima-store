@@ -1,6 +1,6 @@
 """Shared models for FastAPI validation and Swagger/OpenAPI."""
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
 from email_validator import validate_email, EmailNotValidError
 
 
@@ -100,14 +100,14 @@ class LibraryItem(StrictModel):
 
 
 class PurchaseLine(StrictModel):
-    game_id: int = Field(gt=0)
+    game_id: StrictInt = Field(gt=0)
     platform: Literal["PS5", "Xbox Series X|S", "PC"] = "PS5"
-    quantity: int = Field(ge=1, le=1, description="One license per user and game")
+    quantity: StrictInt = Field(ge=1, le=1, description="One license per user and game")
 
 
 class CreateOrderRequest(StrictModel):
     # Legacy Android contract: one PS5 license per distinct game ID.
-    game_ids: list[int] | None = Field(default=None, min_length=1, max_length=20, examples=[[1005]])
+    game_ids: list[StrictInt] | None = Field(default=None, min_length=1, max_length=20, examples=[[1005]])
     # Reseller contract: one license per distinct game ID, any platform.
     items: list[PurchaseLine] | None = Field(default=None, min_length=1, max_length=20)
 

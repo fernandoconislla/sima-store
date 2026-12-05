@@ -36,7 +36,7 @@ def test_openapi_exactly_nine_operations(client):
     doc = client.get("/api/openapi.json")
     assert doc.status_code == 200
     info = doc.json()
-    assert info["openapi"] == "3.0.3"
+    assert info["openapi"] == "3.1.0"
     assert [tag["name"] for tag in info["tags"]] == ["Authentication","Account","Games","Orders","Library","License Validator"]
     assert info["components"]["schemas"]["Game"]["properties"]["currency"]["const"] == "USD"
     assert info["components"]["schemas"]["Order"]["properties"]["currency"]["const"] == "USD"
