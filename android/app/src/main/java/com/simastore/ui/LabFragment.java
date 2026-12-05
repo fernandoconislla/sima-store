@@ -1,10 +1,14 @@
 package com.simastore.ui;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -22,8 +26,11 @@ import com.simastore.data.local.LabResetLocalStore;
 import com.simastore.data.local.ServerConfigStore;
 
 public class LabFragment extends Fragment {
-    private TextView serverAddress;
-    private TextView connectionStatus;
+    private TextInputEditText serverAddress;
+    private TextInputLayout serverInputLayout;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private int serverProbeGeneration;
+    private boolean serverProbeRunning;
     private boolean resetInProgress;
     private SwitchMaterial offlineSwitch;
     private TextView modeStatus;
@@ -37,8 +44,8 @@ public class LabFragment extends Fragment {
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
-        serverAddress = view.findViewById(R.id.tvLabServerAddress);
-        connectionStatus = view.findViewById(R.id.tvLabConnectionStatus);
+        serverAddress = view.findViewById(R.id.etLabServerAddress);
+        serverInputLayout = view.findViewById(R.id.tilLabServerAddress);
         configureButton = view.findViewById(R.id.btnLabConfigureServer);
         configureButton.setOnClickListener(v -> openServerConfiguration());
         modeStatus = view.findViewById(R.id.tvLabModeStatus);
@@ -62,10 +69,7 @@ public class LabFragment extends Fragment {
     public void refreshServerAddress() {
         if (!isAdded() || getView() == null) return;
         String address = new ServerConfigStore(requireContext()).getDisplayAddress();
-        serverAddress.setText(address.isEmpty() ? getString(R.string.lab_server_address_missing)
-                : getString(R.string.lab_server_address_format, address));
-        connectionStatus.setVisibility(address.isEmpty() ? View.GONE : View.VISIBLE);
-        if (!address.isEmpty()) connectionStatus.setText(R.string.lab_server_saved_status);
+        if (!serverProbeRunning) serverAddress.setText(address);
         refreshOfflineControl();
     }
 
@@ -81,17 +85,50 @@ public class LabFragment extends Fragment {
         resetButton.setEnabled(!offline && !resetInProgress);
         // Server settings must stay accessible while manually disconnected.
         // Saving a candidate explicitly tests that address; regular API calls remain offline.
-        configureButton.setEnabled(!resetInProgress);
+        configureButton.setEnabled(!resetInProgress && !serverProbeRunning);
+        serverAddress.setEnabled(!resetInProgress && !serverProbeRunning);
     }
 
     public void openServerConfiguration() {
-        if (!isAdded()) return;
-        // ServerConfigDialog validates the candidate before storing it.
-        // Failed checks leave the dialog open and preserve the last working address.
-        ServerConfigDialog.show(requireContext(), () -> {
-            refreshServerAddress();
-            ((MainActivity) requireActivity()).showStoreAfterServerConnected();
-        });
+        if (!isAdded() || getView() == null || serverProbeRunning || resetInProgress) return;
+        String input = serverAddress.getText() == null ? ""
+                : serverAddress.getText().toString().trim();
+        ServerConfigStore.ParsedServer parsed = ServerConfigStore.parseAndNormalize(input);
+        if (parsed == null) {
+            serverInputLayout.setError(getString(R.string.server_config_invalid));
+            return;
+        }
+
+        serverInputLayout.setError(null);
+        serverInputLayout.setHelperText(getString(R.string.lab_server_connecting));
+        serverProbeRunning = true;
+        final int request = ++serverProbeGeneration;
+        refreshOfflineControl();
+        new Thread(() -> {
+            boolean verified = ServerConfigDialog.verifyCatalog(parsed.baseUrl);
+            mainHandler.post(() -> {
+                if (!isAdded() || getView() == null || request != serverProbeGeneration) return;
+                serverProbeRunning = false;
+                serverInputLayout.setHelperText(null);
+                refreshOfflineControl();
+                if (!verified) {
+                    serverInputLayout.setError(getString(R.string.lab_server_connection_failed));
+                    return;
+                }
+                if (!new ServerConfigStore(requireContext()).saveAddress(input)) {
+                    serverInputLayout.setError(getString(R.string.server_config_invalid));
+                    return;
+                }
+                // An explicit successful Connect leaves the app online.
+                CatalogConnectionState connection = new CatalogConnectionState(requireContext());
+                connection.setManuallyOffline(false);
+                connection.setOffline(false);
+                refreshOfflineControl();
+                Toast.makeText(requireContext(), R.string.lab_server_connected_toast,
+                        Toast.LENGTH_SHORT).show();
+                ((MainActivity) requireActivity()).showStoreAfterServerConnected();
+            });
+        }, "SIMA-Inline-Server-Probe").start();
     }
 
     private void showResetConfirmation() {
@@ -154,8 +191,10 @@ public class LabFragment extends Fragment {
     }
 
     @Override public void onDestroyView() {
+        ++serverProbeGeneration;
+        serverProbeRunning = false;
         serverAddress = null;
-        connectionStatus = null;
+        serverInputLayout = null;
         offlineSwitch = null;
         modeStatus = null;
         configureButton = null;
