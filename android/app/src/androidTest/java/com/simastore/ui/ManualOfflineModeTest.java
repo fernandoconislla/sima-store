@@ -24,6 +24,28 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Android device regression for persistent, manual offline-only catalog mode. */
 @RunWith(AndroidJUnit4.class)
 public class ManualOfflineModeTest {
+    @Test public void automaticOutageDoesNotToggleManualConnectionPreference() {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        CatalogConnectionState state = new CatalogConnectionState(app);
+        boolean oldManual = state.isManuallyOffline();
+        boolean oldAutomatic = state.isOffline();
+        try {
+            state.setManuallyOffline(false);
+            state.setOffline(true);
+            assertFalse("An outage must not act as a manual disconnect",
+                    new CatalogConnectionState(app).isManuallyOffline());
+            assertTrue("Outage still enables the offline catalog fallback", state.isOffline());
+            state.setOffline(false);
+            assertFalse(state.isOffline());
+            state.setManuallyOffline(true);
+            state.setOffline(false);
+            assertTrue("Manual disconnect must override network recovery", state.isOffline());
+        } finally {
+            state.setManuallyOffline(oldManual);
+            state.setOffline(oldAutomatic);
+        }
+    }
+
     @Test public void manualDisconnectSurvivesNewStoreInstanceAndPreventsApiRequest() throws Exception {
         Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
         CatalogConnectionState state = new CatalogConnectionState(app);
