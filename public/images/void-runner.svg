@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" viewBox="0 0 360 480">
-<rect width="360" height="480" fill="#10131B"/>
-<rect x="12" y="12" width="336" height="456" rx="16" fill="none" stroke="#2672E8" stroke-width="2"/>
-<circle cx="180" cy="235" r="110" fill="none" stroke="#886AFF" stroke-width="28"/><ellipse cx="180" cy="235" rx="160" ry="38" fill="none" stroke="#2672E8" stroke-width="14" transform="rotate(-27 180 235)"/>
-<rect x="22" y="360" width="316" height="93" rx="8" fill="#10131B"/>
-<text x="180" y="397" font-family="Arial, sans-serif" font-size="37" font-weight="bold" fill="#FFFFFF" text-anchor="middle">VOID</text>
-<text x="180" y="433" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#886AFF" text-anchor="middle">RUNNER</text>
-</svg>
