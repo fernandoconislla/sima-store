@@ -67,10 +67,28 @@ Backend/OpenAPI schema is read-only for the Android developer; any requested bac
 
 See [CURRENT_STATE.md](CURRENT_STATE.md) and [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md).
 
-## Manual offline mode
+## Connect to Server — control and verified status
 
-Lab Settings > **Server Connection** (switch OFF, status **Disconnected**) disconnects the Android client from the backend while preserving the configured IP/port, JWT session, local PIN, encrypted M10 license vault and cached catalog. Switching it ON (status **Connected**) re-enables the app's normal online-first behavior. Explicit offline mode persists across app relaunches, and is separate from automatic network-failure fallback. Store and Game Details use their SQLite snapshots, Store's intentionally vulnerable M4 offline search still functions, and Library reads its encrypted local licenses. All outgoing ApiClient operations are blocked, including login, checkout and validator; Reset Lab Data is disabled while offline because the server reset must succeed before Android clears the local address. Connect online and synchronize data once before disconnecting to populate caches. No backend or Swagger changes.
+Lab Settings shows two separate concepts: **Connect to Server** is the user-controlled switch (**Enabled / Disabled**), while the line below shows actual backend availability (**Connected / Disconnected / Checking…**). Connected is shown only after `GET /api/games` succeeds.
+
+| Case | UI and behavior |
+| --- | --- |
+| First launch or Reset Lab, no saved IP | Disabled / Disconnected, switch OFF; blank IP:PORT |
+| Turn ON with no saved IP | Switch returns OFF; focus address and show "Configure the server first." |
+| Invalid IP:PORT | Inline input error; previous address unchanged |
+| Valid but unreachable new address | Inline error, new address not stored |
+| Connect succeeds | Save IP, turn switch ON, display Connected, open Store |
+| Switch OFF deliberately | Disabled / Disconnected; preserve IP, session, PIN, cached catalog, encrypted M10 vault; block all ApiClient requests |
+| Turn switch ON with saved IP | Checking…, switch temporarily disabled; only turn ON after successful verification |
+| Reconnect fails | Disabled / Disconnected; keep IP and offline data, allow retry |
+| Server unavailable while app is running | Store falls back to cached SQLite games, and reconnects when its network request later succeeds |
+| Enter Lab with an address and online mode | Check reachability asynchronously; never infer Connected from an IP alone |
+| Edit server IP | Verify candidate before replacing the previous working address |
+| Relaunch while manually offline | Offline preference persists; no automatic connectivity probe |
+| Reset Lab succeeds | Backend demo reset, local data/IP cleared; Lab opens with switch OFF |
+
+The switch controls only the SIMA Store backend, **not Wi-Fi/mobile data**. Offline Store search preserves the intentionally vulnerable local M4 SQLite implementation. Library and activation keys use the previously synchronized encrypted M10 vault. Purchases and remote license validation are unavailable offline. Reset requires a verified online connection. No backend or Swagger modifications.
 
 ### Server address (Lab)
 
-Lab Settings shows the backend **IP address:port** directly in an editable field. Enter an address and tap **Connect**; the app probes `GET /api/games` before saving and then opens Store. Validation errors appear below the field, leaving the previous saved address intact. The first launch shows Lab without opening a dialog. The existing Server Connection toggle still controls manual offline mode; a successful explicit Connect re-enables the client.
+Lab Settings shows the backend **IP address:port** directly in an editable field. Enter an address and tap **Connect**; the app probes `GET /api/games` before saving and then opens Store. Validation errors appear below the field, leaving the previous saved address intact. The first launch shows Lab without opening a dialog. The Connect to Server switch reconnects only after an explicit reachability check; a successful inline Connect also enables the client.
