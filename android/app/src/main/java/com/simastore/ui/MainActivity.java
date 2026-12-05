@@ -38,6 +38,15 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
+    // Guests go directly to sign-in when selecting Account.
+    // Cancel keeps the previously selected tab; success opens the account profile.
+    private final ActivityResultLauncher<Intent> accountLoginLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (sessionStore.isLoggedIn()) {
+                    bottomNavigation.setSelectedItemId(R.id.nav_account);
+                }
+            });
+
     private final ActivityResultLauncher<Intent> libraryPinLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 boolean sameAccount = sessionStore.isLoggedIn()
@@ -116,6 +125,10 @@ public class MainActivity extends AppCompatActivity {
                 showFragment(new OrdersFragment());
                 return true;
             } else if (itemId == R.id.nav_account) {
+                if (!sessionStore.isLoggedIn()) {
+                    accountLoginLauncher.launch(new Intent(this, LoginActivity.class));
+                    return false;
+                }
                 showFragment(new AccountFragment());
                 return true;
             } else if (itemId == R.id.nav_lab) {
