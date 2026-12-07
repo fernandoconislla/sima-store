@@ -7,11 +7,11 @@
  <clipPath id="coverb"><rect x="166" y="601" width="128" height="168" rx="12"/></clipPath>
  <clipPath id="coverc"><rect x="312" y="601" width="128" height="168" rx="12"/></clipPath>
 </defs>
-<rect width="460" height="1000" fill="#10131B"/>
+<rect width="460" height="1000" fill="#151815"/>
 <text x="25" y="30" fill="#FFFFFF" font-size="15" font-weight="700" font-family="Arial">9:41</text>
 <g fill="#FFFFFF"><rect x="378" y="16" width="5" height="10" rx="1"/><rect x="386" y="13" width="5" height="13" rx="1"/><rect x="394" y="10" width="5" height="16" rx="1"/><rect x="412" y="14" width="30" height="12" rx="3"/></g>
 <!-- Official V2 icon, monochrome white on a blue tile -->
-<rect x="20" y="49" width="52" height="52" rx="14" fill="#2672E8"/>
+<rect x="20" y="49" width="52" height="52" rx="14" fill="#39FF14"/>
 <g transform="translate(20,49) scale(.20)"><path fill="#FFFFFF" fill-rule="evenodd" d="M 43,102 C 49,87 64,82 82,85 L 105,91 Q 128,97 151,91 L 174,85 C 192,82 207,87 213,102 L 229,160 C 235,180 219,198 199,189 L 162,173 Q 147,166 134,166 H 122 Q 107,166 92,173 L 55,189 C 35,198 19,180 25,160 Z
 M 75,107 H 88 V 120 H 101 V 133 H 88 V 146 H 75 V 133 H 62 V 120 H 75 Z
 M 185,108 A 7,7 0 1,0 171,108 A 7,7 0 1,0 185,108 Z
@@ -19,14 +19,14 @@ M 201,125 A 7,7 0 1,0 187,125 A 7,7 0 1,0 201,125 Z
 M 185,142 A 7,7 0 1,0 171,142 A 7,7 0 1,0 185,142 Z
 M 169,125 A 7,7 0 1,0 155,125 A 7,7 0 1,0 169,125 Z"/></g>
 <text x="84" y="79" fill="#FFFFFF" font-size="27" font-weight="800" font-family="Arial">SIMA</text>
-<text x="165" y="79" fill="#2672E8" font-size="27" font-weight="700" font-family="Arial">Store</text>
+<text x="165" y="79" fill="#39FF14" font-size="27" font-weight="700" font-family="Arial">Store</text>
 <circle cx="394" cy="77" r="18" fill="#FFFFFF" opacity=".1"/>
 <path d="M389 72H395L398 84H407L410 73H397" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="399" cy="88" r="2" fill="#FFFFFF"/><circle cx="406" cy="88" r="2" fill="#FFFFFF"/>
 <rect x="20" y="116" width="420" height="52" rx="14" fill="#FFFFFF" opacity=".09"/>
 <circle cx="47" cy="141" r="8" stroke="#FFFFFF" stroke-width="2.3" fill="none"/><path d="M53 147L59 153" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
 <text x="74" y="148" fill="#FFFFFF" opacity=".66" font-family="Arial" font-size="15">Search games...</text>
-<rect x="20" y="183" width="102" height="30" rx="15" fill="#2672E8"/>
+<rect x="20" y="183" width="102" height="30" rx="15" fill="#39FF14"/>
 <text x="71" y="203" font-family="Arial" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Featured</text>
 <rect x="134" y="183" width="92" height="30" rx="15" fill="#FFFFFF" opacity=".1"/>
 <text x="180" y="203" font-family="Arial" font-size="13" fill="#FFFFFF" text-anchor="middle">Browse</text>
@@ -34,43 +34,43 @@ M 169,125 A 7,7 0 1,0 155,125 A 7,7 0 1,0 169,125 Z"/></g>
 <text x="283" y="203" font-family="Arial" font-size="13" fill="#FFFFFF" text-anchor="middle">Deals</text>
 <!-- feature cover drawn with shapes only -->
 <g clip-path="url(#hero)">
-<rect x="20" y="224" width="420" height="289" fill="#2672E8"/>
+<rect x="20" y="224" width="420" height="289" fill="#39FF14"/>
 <circle cx="324" cy="298" r="116" stroke="#FFFFFF" stroke-width="2" fill="none" opacity=".45"/>
-<circle cx="324" cy="298" r="82" stroke="#10131B" stroke-width="13" fill="none" opacity=".67"/>
-<path d="M224 469 L339 260 L451 475Z" fill="#886AFF"/>
-<path d="M281 505 L360 333 L450 505Z" fill="#10131B"/>
+<circle cx="324" cy="298" r="82" stroke="#151815" stroke-width="13" fill="none" opacity=".67"/>
+<path d="M224 469 L339 260 L451 475Z" fill="#39FF14"/>
+<path d="M281 505 L360 333 L450 505Z" fill="#151815"/>
 <path d="M242 447L307 320L363 447" fill="none" stroke="#FFFFFF" stroke-width="9" opacity=".75"/>
-<rect x="20" y="386" width="420" height="130" fill="#10131B" opacity=".88"/>
+<rect x="20" y="386" width="420" height="130" fill="#151815" opacity=".88"/>
 </g>
-<rect x="38" y="241" width="115" height="27" rx="13" fill="#886AFF"/>
+<rect x="38" y="241" width="115" height="27" rx="13" fill="#39FF14"/>
 <text x="96" y="260" font-family="Arial" font-size="11" font-weight="800" fill="#FFFFFF" text-anchor="middle">FEATURED</text>
 <text x="40" y="424" font-family="Arial" font-size="29" font-weight="900" fill="#FFFFFF">GRAND THEFT AUTO VI</text>
 <text x="40" y="449" font-family="Arial" font-size="14" fill="#FFFFFF" opacity=".8">Digital PC game key</text>
 <text x="40" y="486" font-family="Arial" font-size="22" font-weight="800" fill="#FFFFFF">$79.90</text>
-<rect x="304" y="459" width="118" height="38" rx="10" fill="#2672E8"/>
+<rect x="304" y="459" width="118" height="38" rx="10" fill="#39FF14"/>
 <text x="363" y="483" font-family="Arial" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">View game</text>
 <text x="20" y="558" font-family="Arial" font-size="21" font-weight="800" fill="#FFFFFF">Explore games</text>
-<text x="438" y="557" font-family="Arial" font-size="13" font-weight="700" fill="#2672E8" text-anchor="end">See all</text>
+<text x="438" y="557" font-family="Arial" font-size="13" font-weight="700" fill="#39FF14" text-anchor="end">See all</text>
 <!-- covers -->
-<g clip-path="url(#covera)"><rect x="20" y="601" width="128" height="168" fill="#886AFF"/><circle cx="84" cy="658" r="42" fill="#2672E8"/><path d="M21 767 L80 680 L148 767Z" fill="#10131B"/><path d="M46 718 L85 645 L123 718" stroke="#FFFFFF" stroke-width="5" fill="none"/></g>
-<g clip-path="url(#coverb)"><rect x="166" y="601" width="128" height="168" fill="#2672E8"/><circle cx="252" cy="638" r="32" fill="#FFFFFF" opacity=".25"/><path d="M166 750 L229 644 L294 751Z" fill="#10131B"/><path d="M188 746L229 688L273 746" fill="none" stroke="#FFFFFF" stroke-width="5"/></g>
-<g clip-path="url(#coverc)"><rect x="312" y="601" width="128" height="168" fill="#10131B"/><circle cx="377" cy="665" r="50" fill="#886AFF"/><path d="M315 753L385 621L449 753" stroke="#2672E8" stroke-width="14" fill="none"/><path d="M338 728H418" stroke="#FFFFFF" stroke-width="5"/></g>
+<g clip-path="url(#covera)"><rect x="20" y="601" width="128" height="168" fill="#39FF14"/><circle cx="84" cy="658" r="42" fill="#39FF14"/><path d="M21 767 L80 680 L148 767Z" fill="#151815"/><path d="M46 718 L85 645 L123 718" stroke="#FFFFFF" stroke-width="5" fill="none"/></g>
+<g clip-path="url(#coverb)"><rect x="166" y="601" width="128" height="168" fill="#39FF14"/><circle cx="252" cy="638" r="32" fill="#FFFFFF" opacity=".25"/><path d="M166 750 L229 644 L294 751Z" fill="#151815"/><path d="M188 746L229 688L273 746" fill="none" stroke="#FFFFFF" stroke-width="5"/></g>
+<g clip-path="url(#coverc)"><rect x="312" y="601" width="128" height="168" fill="#151815"/><circle cx="377" cy="665" r="50" fill="#39FF14"/><path d="M315 753L385 621L449 753" stroke="#39FF14" stroke-width="14" fill="none"/><path d="M338 728H418" stroke="#FFFFFF" stroke-width="5"/></g>
 <text x="20" y="796" font-family="Arial" font-size="13.5" font-weight="700" fill="#FFFFFF">Call of Duty</text>
 <text x="20" y="808" font-family="Arial" font-size="10" fill="#FFFFFF">Modern Warfare 4</text>
 <text x="166" y="796" font-family="Arial" font-size="13.5" font-weight="700" fill="#FFFFFF">Resident Evil</text>
 <text x="166" y="808" font-family="Arial" font-size="11" fill="#FFFFFF">Requiem</text>
 <text x="312" y="796" font-family="Arial" font-size="11.5" font-weight="700" fill="#FFFFFF">Marvel's Wolverine</text>
-<text x="20" y="822" font-family="Arial" font-size="15" font-weight="800" fill="#2672E8">$49.90</text>
-<text x="166" y="822" font-family="Arial" font-size="15" font-weight="800" fill="#2672E8">$59.90</text>
-<text x="312" y="822" font-family="Arial" font-size="15" font-weight="800" fill="#2672E8">$89.90</text>
+<text x="20" y="822" font-family="Arial" font-size="15" font-weight="800" fill="#39FF14">$49.90</text>
+<text x="166" y="822" font-family="Arial" font-size="15" font-weight="800" fill="#39FF14">$59.90</text>
+<text x="312" y="822" font-family="Arial" font-size="15" font-weight="800" fill="#39FF14">$89.90</text>
 <!-- navigation area -->
 <rect x="0" y="884" width="460" height="116" fill="#FFFFFF" opacity=".055"/>
-<rect x="37" y="884" width="62" height="3" rx="1.5" fill="#2672E8"/>
+<rect x="37" y="884" width="62" height="3" rx="1.5" fill="#39FF14"/>
 <g stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none">
-<path d="M53 922L69 907L85 922V943H74V930H64V943H53Z" stroke="#2672E8"/>
+<path d="M53 922L69 907L85 922V943H74V930H64V943H53Z" stroke="#39FF14"/>
 <g stroke="#FFFFFF"><rect x="175" y="909" width="11" height="11" rx="2"/><rect x="190" y="909" width="11" height="11" rx="2"/><rect x="175" y="925" width="11" height="11" rx="2"/><rect x="190" y="925" width="11" height="11" rx="2"/></g>
 <g stroke="#FFFFFF"><rect x="282" y="909" width="27" height="29" rx="3"/><path d="M289 916H302 M289 923H302"/></g>
 <g stroke="#FFFFFF"><circle cx="394" cy="917" r="8"/><path d="M379 941Q380 926 394 926Q408 926 409 941"/></g>
 </g>
-<g font-family="Arial" font-size="12" text-anchor="middle"><text x="69" y="962" fill="#2672E8" font-weight="700">Home</text><text x="187" y="962" fill="#FFFFFF">Browse</text><text x="295" y="962" fill="#FFFFFF">Library</text><text x="394" y="962" fill="#FFFFFF">Account</text></g>
+<g font-family="Arial" font-size="12" text-anchor="middle"><text x="69" y="962" fill="#39FF14" font-weight="700">Home</text><text x="187" y="962" fill="#FFFFFF">Browse</text><text x="295" y="962" fill="#FFFFFF">Library</text><text x="394" y="962" fill="#FFFFFF">Account</text></g>
 </svg>
