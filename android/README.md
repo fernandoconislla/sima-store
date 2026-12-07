@@ -30,7 +30,7 @@ GitHub Actions builds the debug APK and runs local JVM tests; Android instrument
 | Account | Sign in/out and user profile |
 | Lab | Verify backend address; Reset Lab Data |
 
-On first launch **without a saved server**, SIMA Store opens Lab and its server configuration dialog. **Save & Connect** checks `GET /api/games` before replacing the stored IP/port. A failed candidate leaves the dialog open and preserves the previously working address (if any). On success, it opens Store. Subsequent launches with an already configured address open Store, even if Kali is currently offline; Store can use its local cached catalog.
+On first launch **without a saved server**, SIMA Store opens Lab Settings with an inline IP:PORT field. **Connect** checks `GET /api/games` before replacing the saved address. A failed candidate leaves the existing address unchanged. On success, Lab stays open and shows a persistent **Connection successful** confirmation; the user chooses the next tab. Subsequent launches with an already configured address open Store, even if Kali is currently offline; Store can use its local cached catalog.
 
 Library is intentionally a protected **Activity**, not a normal embedded tab: tapping Library starts Login if needed and then a PIN setup/verification Activity. The previous tab remains selected. Canceling the gate returns to that tab; successful verification opens Protected Library. Its back button returns to the previous tab. PIN validation stays local, and the intentionally exported `ProtectedLibraryActivity` is preserved for M8.2.
 
@@ -62,7 +62,7 @@ Backend/OpenAPI schema is read-only for the Android developer; any requested bac
 
 ## Validation checklist
 
-- First clean install: Lab opens; invalid IP rejected; unreachable candidate is not saved; valid server opens Store.
+- First clean install: Lab opens; invalid IP rejected; unreachable candidate is not saved; a valid server displays Connected and an inline success confirmation without navigating away.
 - App restart with saved server: Store opens, whether backend is online or offline.
 - All 20 IDs show the corresponding pixel-art WebP art in Store, Game Detail, Cart and Library.
 - Alice and Bob authenticate independently; purchased games are marked, cannot be repurchased, and are listed in each user's Library.
@@ -83,7 +83,7 @@ Lab Settings shows two separate concepts: **Connect to Server** is the user-cont
 | Turn ON with no saved IP | Switch returns OFF; focus address and show "Configure the server first." |
 | Invalid IP:PORT | Inline input error; previous address unchanged |
 | Valid but unreachable new address | Inline error, new address not stored |
-| Connect succeeds | Save IP, turn switch ON, display Connected, open Store |
+| Connect succeeds | Save IP, turn switch ON, display Connected and an inline success message; remain in Lab |
 | Switch OFF deliberately | Disabled / Disconnected; preserve IP, session, PIN, cached catalog, encrypted M10 vault; block all ApiClient requests |
 | Turn switch ON with saved IP | Checking…, switch temporarily disabled; only turn ON after successful verification |
 | Reconnect fails | Disabled / Disconnected; keep IP and offline data, allow retry |
@@ -97,4 +97,4 @@ The switch controls only the SIMA Store backend, **not Wi-Fi/mobile data**. Offl
 
 ### Server address (Lab)
 
-Lab Settings shows the backend **IP address:port** directly in an editable field. Enter an address and tap **Connect**; the app probes `GET /api/games` before saving and then opens Store. Validation errors appear below the field, leaving the previous saved address intact. The first launch shows Lab without opening a dialog. The Connect to Server switch reconnects only after an explicit reachability check; a successful inline Connect also enables the client.
+Lab Settings shows the backend **IP address:port** directly in an editable field. Enter an address and tap **Connect**; the app probes `GET /api/games` before saving and stays in Lab Settings with a visible success confirmation. Automatic probes show only connection status, without additional success messages. Validation errors appear below the field, leaving the previous saved address intact. The first launch shows Lab without opening a dialog. The Connect to Server switch reconnects only after an explicit reachability check; a successful inline Connect also enables the client.
