@@ -2,52 +2,52 @@
 <title id="title">SIMA Store — arquitectura en un único equipo</title>
 <desc id="desc">En el equipo anfitrión se ejecutan Android Studio, un emulador Android con SIMA Store y un contenedor Docker que aloja FastAPI y SQLite. El emulador se comunica con el backend por HTTP en el puerto 8100 usando 10.0.2.2.</desc>
 <defs>
- <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#2672E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
- <style><![CDATA[text{font-family:DejaVu Sans,Arial,sans-serif}.white{fill:#14243B}.muted{fill:#61738A}]]></style>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+ <style><![CDATA[text{font-family:DejaVu Sans,Arial,sans-serif}.white{fill:#151815}.muted{fill:#485048}]]></style>
 </defs>
 <!-- One physical deployment domain; no virtualization -->
-<rect x="24" y="24" width="1352" height="580" rx="27" fill="#FFFFFF" stroke="#C5D3E5" stroke-width="2.2"/>
+<rect x="24" y="24" width="1352" height="580" rx="27" fill="#FFFFFF" stroke="#C9D4C9" stroke-width="2.2"/>
 <!-- Host computer header -->
-<g transform="translate(59 62)" stroke="#2672E8" stroke-width="2.8" fill="none" stroke-linejoin="round"><rect x="0" y="0" width="45" height="30" rx="3"/><path d="M-5 37H50M20 30V37"/></g>
-<text x="124" y="87" fill="#14243B" font-weight="750" font-size="29">Host computer</text>
-<line x1="57" y1="112" x2="1341" y2="112" stroke="#C5D3E5" stroke-width="2"/>
+<g transform="translate(59 62)" stroke="#39FF14" stroke-width="2.8" fill="none" stroke-linejoin="round"><rect x="0" y="0" width="45" height="30" rx="3"/><path d="M-5 37H50M20 30V37"/></g>
+<text x="124" y="87" fill="#151815" font-weight="750" font-size="29">Host computer</text>
+<line x1="57" y1="112" x2="1341" y2="112" stroke="#C9D4C9" stroke-width="2"/>
 <!-- Android Studio left panel -->
-<rect x="67" y="145" width="485" height="407" rx="23" fill="#EDF3FB" stroke="#C7D6E9" stroke-width="2"/>
-<g transform="translate(102 176)"><path d="M18 0L36 31H0Z" fill="none" stroke="#2672E8" stroke-width="4" stroke-linejoin="round"/><circle cx="18" cy="23" r="5" fill="#2672E8"/></g>
+<rect x="67" y="145" width="485" height="407" rx="23" fill="#F1F5F0" stroke="#BFCDBF" stroke-width="2"/>
+<g transform="translate(102 176)"><path d="M18 0L36 31H0Z" fill="none" stroke="#39FF14" stroke-width="4" stroke-linejoin="round"/><circle cx="18" cy="23" r="5" fill="#39FF14"/></g>
 <text x="157" y="202" class="white" font-size="25" font-weight="700">Android Studio</text>
 <!-- emulator -->
-<rect x="176" y="239" width="267" height="264" rx="22" stroke="#6582A5" stroke-width="2" fill="#152238"/>
-<rect x="192" y="256" width="235" height="230" rx="15" fill="#1D304A"/>
-<rect x="272" y="268" width="75" height="7" rx="3.5" fill="#7690AE"/>
+<rect x="176" y="239" width="267" height="264" rx="22" stroke="#6B806B" stroke-width="2" fill="#151815"/>
+<rect x="192" y="256" width="235" height="230" rx="15" fill="#242A24"/>
+<rect x="272" y="268" width="75" height="7" rx="3.5" fill="#839783"/>
 <!-- controller: same visual motif as base -->
 <!-- Official SIMA Store V2 controller: exact vector data from public/brand/controller-v2.svg -->
-<g transform="translate(270 295) scale(.36)"><path fill="#2672E8" fill-rule="evenodd" d="M 43,102 C 49,87 64,82 82,85 L 105,91 Q 128,97 151,91 L 174,85 C 192,82 207,87 213,102 L 229,160 C 235,180 219,198 199,189 L 162,173 Q 147,166 134,166 H 122 Q 107,166 92,173 L 55,189 C 35,198 19,180 25,160 Z
+<g transform="translate(270 295) scale(.36)"><path fill="#39FF14" fill-rule="evenodd" d="M 43,102 C 49,87 64,82 82,85 L 105,91 Q 128,97 151,91 L 174,85 C 192,82 207,87 213,102 L 229,160 C 235,180 219,198 199,189 L 162,173 Q 147,166 134,166 H 122 Q 107,166 92,173 L 55,189 C 35,198 19,180 25,160 Z
 M 75,107 H 88 V 120 H 101 V 133 H 88 V 146 H 75 V 133 H 62 V 120 H 75 Z
 M 185,108 A 7,7 0 1,0 171,108 A 7,7 0 1,0 185,108 Z
 M 201,125 A 7,7 0 1,0 187,125 A 7,7 0 1,0 201,125 Z
 M 185,142 A 7,7 0 1,0 171,142 A 7,7 0 1,0 185,142 Z
 M 169,125 A 7,7 0 1,0 155,125 A 7,7 0 1,0 169,125 Z"/></g>
-<text x="310" y="417" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="800"><tspan fill="#FFFFFF">SIMA </tspan><tspan fill="#2672E8">Store</tspan></text>
-<text x="310" y="449" text-anchor="middle" fill="#B3C6E3" font-size="17">Android emulator</text>
+<text x="310" y="417" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="800"><tspan fill="#FFFFFF">SIMA </tspan><tspan fill="#39FF14">Store</tspan></text>
+<text x="310" y="449" text-anchor="middle" fill="#B6CCB6" font-size="17">Android emulator</text>
 <!-- Docker right panel -->
-<rect x="848" y="145" width="485" height="407" rx="23" fill="#EDF3FB" stroke="#C7D6E9" stroke-width="2"/>
-<g transform="translate(879 175)" fill="#2672E8"><rect x="0" y="13" width="9" height="9" rx="1"/><rect x="11" y="13" width="9" height="9" rx="1"/><rect x="22" y="13" width="9" height="9" rx="1"/><rect x="11" y="2" width="9" height="9" rx="1"/><rect x="22" y="2" width="9" height="9" rx="1"/><path d="M-4 26H42C39 39 24 43 14 38C7 39 0 35-4 26Z"/></g>
+<rect x="848" y="145" width="485" height="407" rx="23" fill="#F1F5F0" stroke="#BFCDBF" stroke-width="2"/>
+<g transform="translate(879 175)" fill="#39FF14"><rect x="0" y="13" width="9" height="9" rx="1"/><rect x="11" y="13" width="9" height="9" rx="1"/><rect x="22" y="13" width="9" height="9" rx="1"/><rect x="11" y="2" width="9" height="9" rx="1"/><rect x="22" y="2" width="9" height="9" rx="1"/><path d="M-4 26H42C39 39 24 43 14 38C7 39 0 35-4 26Z"/></g>
 <text x="938" y="202" class="white" font-size="25" font-weight="700">Docker</text>
-<rect x="889" y="239" width="403" height="264" rx="20" fill="#EEF5FE" stroke="#2672E8" stroke-width="2.2"/>
+<rect x="889" y="239" width="403" height="264" rx="20" fill="#EDF7EA" stroke="#39FF14" stroke-width="2.2"/>
 <text x="1090" y="284" text-anchor="middle" class="white" font-size="22" font-weight="700">Docker container</text>
 <!-- FastAPI and SQLite inside one container -->
-<rect x="913" y="322" width="159" height="144" rx="15" fill="#FFFFFF" stroke="#C2D6EE" stroke-width="1.8"/>
-<rect x="1100" y="322" width="163" height="144" rx="15" fill="#FFFFFF" stroke="#C2D6EE" stroke-width="1.8"/>
-<g transform="translate(964 351)" stroke="#38BDF8" fill="none" stroke-width="3" stroke-linecap="round"><path d="M0 22L12 10L0-2M33-2L21 10L33 22"/></g>
+<rect x="913" y="322" width="159" height="144" rx="15" fill="#FFFFFF" stroke="#C4D9C0" stroke-width="1.8"/>
+<rect x="1100" y="322" width="163" height="144" rx="15" fill="#FFFFFF" stroke="#C4D9C0" stroke-width="1.8"/>
+<g transform="translate(964 351)" stroke="#39FF14" fill="none" stroke-width="3" stroke-linecap="round"><path d="M0 22L12 10L0-2M33-2L21 10L33 22"/></g>
 <text x="992" y="419" text-anchor="middle" class="white" font-size="23" font-weight="750">FastAPI</text>
 <text x="992" y="445" text-anchor="middle" class="muted" font-size="16">Port 8100</text>
-<g transform="translate(1151 351)" stroke="#38BDF8" stroke-width="2.8" fill="none"><ellipse cx="28" cy="0" rx="27" ry="10"/><path d="M1 0v37c0 14 54 14 54 0V0M1 18c0 14 54 14 54 0"/></g>
+<g transform="translate(1151 351)" stroke="#39FF14" stroke-width="2.8" fill="none"><ellipse cx="28" cy="0" rx="27" ry="10"/><path d="M1 0v37c0 14 54 14 54 0V0M1 18c0 14 54 14 54 0"/></g>
 <text x="1181" y="419" text-anchor="middle" class="white" font-size="23" font-weight="750">SQLite</text>
 <text x="1181" y="445" text-anchor="middle" class="muted" font-size="16">Database</text>
-<path d="M1077 390H1095" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M1077 390H1095" fill="none" stroke="#39FF14" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow)"/>
 <!-- Main communication link -->
-<path d="M579 391H821" stroke="#2672E8" stroke-width="4" stroke-linecap="round" fill="none" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-<rect x="594" y="321" width="211" height="52" rx="13" fill="#E6F0FD" stroke="#2672E8" stroke-width="1.5"/>
+<path d="M579 391H821" stroke="#39FF14" stroke-width="4" stroke-linecap="round" fill="none" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect x="594" y="321" width="211" height="52" rx="13" fill="#E6F5E2" stroke="#39FF14" stroke-width="1.5"/>
 <text x="700" y="343" text-anchor="middle" class="white" font-size="17" font-weight="700">HTTP · :8100</text>
 <text x="700" y="361" text-anchor="middle" class="muted" font-size="15">10.0.2.2</text>
 </svg>
