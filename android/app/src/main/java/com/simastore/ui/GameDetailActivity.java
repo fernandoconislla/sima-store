@@ -271,7 +271,7 @@ public class GameDetailActivity extends AppCompatActivity {
                 android.content.res.ColorStateList.valueOf(
                         androidx.core.content.ContextCompat.getColor(this, R.color.sima_blue)));
         btnAddToCart.setTextColor(
-                androidx.core.content.ContextCompat.getColor(this, R.color.sima_white));
+                androidx.core.content.ContextCompat.getColor(this, R.color.sima_navy));
         if (showingOfflineDetail) {
             btnAddToCart.setEnabled(false);
             btnAddToCart.setText(R.string.store_purchase_offline);
