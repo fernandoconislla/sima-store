@@ -4,30 +4,30 @@ M 185,108 A 7,7 0 1,0 171,108 A 7,7 0 1,0 185,108 Z
 M 201,125 A 7,7 0 1,0 187,125 A 7,7 0 1,0 201,125 Z
 M 185,142 A 7,7 0 1,0 171,142 A 7,7 0 1,0 185,142 Z
 M 169,125 A 7,7 0 1,0 155,125 A 7,7 0 1,0 169,125 Z"/></defs>
-<rect width="1280" height="850" fill="#FFFFFF"/><rect width="1280" height="112" fill="#10131B"/>
+<rect width="1280" height="850" fill="#FFFFFF"/><rect width="1280" height="112" fill="#151815"/>
 <text x="64" y="65" font-family="Arial" font-size="36" font-weight="800" fill="#FFFFFF">SIMA Store</text>
 <text x="64" y="90" font-family="Arial" font-size="15" fill="#FFFFFF">BRAND IDENTITY · OFFICIAL V2 ICON</text>
-<rect x="1030" y="35" width="187" height="42" rx="21" fill="#2672E8"/><text x="1124" y="62" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#FFFFFF">APPROVED</text>
-<rect x="64" y="151" width="596" height="422" rx="24" fill="#10131B"/>
+<rect x="1030" y="35" width="187" height="42" rx="21" fill="#39FF14"/><text x="1124" y="62" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#FFFFFF">APPROVED</text>
+<rect x="64" y="151" width="596" height="422" rx="24" fill="#151815"/>
 <text x="100" y="194" font-family="Arial" font-size="19" font-weight="700" fill="#FFFFFF">01 / MONOCHROME CONTROLLER</text>
-<g transform="translate(95,165) scale(1.77)"><use href="#m" fill="#2672E8"/></g>
+<g transform="translate(95,165) scale(1.77)"><use href="#m" fill="#39FF14"/></g>
 <text x="99" y="539" font-family="Arial" font-size="16" fill="#FFFFFF">Single-color blue icon; transparent D-pad and buttons.</text>
-<rect x="685" y="151" width="529" height="194" rx="22" fill="#FFFFFF" stroke="#10131B" stroke-opacity=".25"/>
-<text x="713" y="193" font-family="Arial" font-size="19" font-weight="700" fill="#10131B">02 / ON WHITE</text>
-<g transform="translate(682,204) scale(.62)"><use href="#m" fill="#2672E8"/></g>
-<text x="858" y="283" font-family="Arial" font-size="40" font-weight="800" fill="#10131B">SIMA</text><text x="1001" y="283" font-family="Arial" font-size="40" font-weight="800" fill="#2672E8">Store</text>
-<rect x="685" y="360" width="529" height="213" rx="22" fill="#10131B"/>
+<rect x="685" y="151" width="529" height="194" rx="22" fill="#FFFFFF" stroke="#151815" stroke-opacity=".25"/>
+<text x="713" y="193" font-family="Arial" font-size="19" font-weight="700" fill="#151815">02 / ON WHITE</text>
+<g transform="translate(682,204) scale(.62)"><use href="#m" fill="#39FF14"/></g>
+<text x="858" y="283" font-family="Arial" font-size="40" font-weight="800" fill="#151815">SIMA</text><text x="1001" y="283" font-family="Arial" font-size="40" font-weight="800" fill="#39FF14">Store</text>
+<rect x="685" y="360" width="529" height="213" rx="22" fill="#151815"/>
 <text x="714" y="399" font-family="Arial" font-size="19" font-weight="700" fill="#FFFFFF">03 / ANDROID ICON</text>
-<rect x="744" y="419" width="130" height="130" rx="30" fill="#10131B" stroke="#FFFFFF" stroke-opacity=".4"/>
-<g transform="translate(748,423) scale(.49)"><use href="#m" fill="#2672E8"/></g>
+<rect x="744" y="419" width="130" height="130" rx="30" fill="#151815" stroke="#FFFFFF" stroke-opacity=".4"/>
+<g transform="translate(748,423) scale(.49)"><use href="#m" fill="#39FF14"/></g>
 <text x="917" y="477" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF">SIMA Store</text>
 <text x="917" y="507" font-family="Arial" font-size="15" fill="#FFFFFF">Blue icon / dark background</text>
-<text x="64" y="629" font-family="Arial" font-size="22" font-weight="800" fill="#10131B">COLOR SYSTEM</text>
-<rect x="64" y="650" width="280" height="80" rx="12" fill="#10131B"/><rect x="358" y="650" width="280" height="80" rx="12" fill="#2672E8"/>
-<rect x="652" y="650" width="280" height="80" rx="12" fill="#886AFF"/><rect x="946" y="650" width="268" height="80" rx="12" fill="#FFFFFF" stroke="#10131B" stroke-opacity=".25"/>
-<g fill="#10131B" font-family="Arial" font-size="16"><text x="64" y="757">MIDNIGHT NAVY</text><text x="64" y="779">#10131B</text>
-<text x="358" y="757">ELECTRIC BLUE</text><text x="358" y="779">#2672E8</text>
-<text x="652" y="757">VIOLET</text><text x="652" y="779">#886AFF</text>
+<text x="64" y="629" font-family="Arial" font-size="22" font-weight="800" fill="#151815">COLOR SYSTEM</text>
+<rect x="64" y="650" width="280" height="80" rx="12" fill="#151815"/><rect x="358" y="650" width="280" height="80" rx="12" fill="#39FF14"/>
+<rect x="652" y="650" width="280" height="80" rx="12" fill="#39FF14"/><rect x="946" y="650" width="268" height="80" rx="12" fill="#FFFFFF" stroke="#151815" stroke-opacity=".25"/>
+<g fill="#151815" font-family="Arial" font-size="16"><text x="64" y="757">MIDNIGHT NAVY</text><text x="64" y="779">#151815</text>
+<text x="358" y="757">ELECTRIC BLUE</text><text x="358" y="779">#39FF14</text>
+<text x="652" y="757">VIOLET</text><text x="652" y="779">#39FF14</text>
 <text x="946" y="757">WHITE</text><text x="946" y="779">#FFFFFF</text></g>
-<text x="64" y="817" font-family="Arial" font-size="16" fill="#10131B">Violet is reserved for the UI and is not part of the V2 icon.</text>
+<text x="64" y="817" font-family="Arial" font-size="16" fill="#151815">Violet is reserved for the UI and is not part of the V2 icon.</text>
 </svg>
