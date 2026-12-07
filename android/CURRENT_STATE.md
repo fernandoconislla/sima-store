@@ -27,7 +27,7 @@ Five lower-nav items: Store, Library, Orders, Account, Lab. Library launches a g
 
 **Initial routing:** no server -> Lab Settings; saved server -> Store. On Connect the candidate URL must pass a JSON GET `/api/games` before it is written; successful manual connection stays in Lab and displays confirmation. A failed attempt does not overwrite the prior saved address. Server availability may change later; Store offline fallback remains.
 
-**Catalog artwork:** the FastAPI `image` field is authoritative. `GameCoverLoader` fetches same-origin WebP paths, provides a memory cache and persistent origin-scoped disk cache, and never uses a game-ID image mapping. Offline browsing reads only previously cached images and shows a neutral placeholder otherwise. The 20 packaged `cover_game_*.webp` duplicates and `CoverDrawableResolver` have been removed. Five older unused XML illustration drawables are retained unchanged for compatibility.
+**Catalog artwork:** the FastAPI `image` field is authoritative. `GameCoverLoader` fetches same-origin WebP paths, provides a memory cache and persistent origin-scoped disk cache, and never uses a game-ID image mapping. Offline browsing reads only previously cached images and shows a neutral placeholder otherwise. The 20 duplicate packaged WebP files and the obsolete game-ID image resolver have been removed. Five older unused XML illustration drawables are retained unchanged for compatibility.
 
 **Platform policy:** Android supports **PS5 only**, with no platform-selection UI; the backend's `game_ids` order contract defaults to PS5. The server's other offers are not reflected in Android UI.
 
