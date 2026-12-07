@@ -8,12 +8,6 @@ It simulates a digital video game store where customers can browse games, purcha
 
 > **Warning:** This application contains intentional security vulnerabilities. Run it only in controlled, isolated lab environments. Do not expose the backend to the Internet or use real credentials, payment information, or activation keys.
 
-<p align="center">
-  <img src="screenshots/store.webp" alt="SIMA Store catalog" width="30%" />
-  <img src="screenshots/pin.webp" alt="SIMA Store PIN verification" width="30%" />
-  <img src="screenshots/activation-key.webp" alt="SIMA Store digital activation key" width="30%" />
-</p>
-
 ---
 
 ## Requirements
