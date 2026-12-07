@@ -57,93 +57,324 @@ You can adapt either architecture to your own lab environment, provided the Andr
 
 ## Installation and Deployment
 
-The following three steps take you from a clean environment to a running SIMA Store lab. **Kali Linux in VirtualBox is recommended**, but you can also run Docker and Android Studio on the same computer. Android runs in an emulator or on a compatible device; the backend runs in Docker.
+Follow **three stages in order**: deploy the backend, build and install the Android application, then configure the connection between them. This guide uses **Kali Linux inside VirtualBox + Android Studio on the host** as the recommended setup, with an alternative for Docker and Android Studio on one computer.
+
+> **Lab safety:** this project intentionally contains insecure components. Keep the backend on an isolated lab network; do not forward TCP 8100 to the public Internet. All credentials and activation keys are fictional.
 
 ### 1. Backend Installation
 
-Install Docker Engine and Docker Compose on your Kali Linux machine. For example, on a Debian-based Kali installation:
+The backend is a **Python/FastAPI API with SQLite**, packaged in a Docker container. You do not need to install Python, FastAPI or SQLite manually on Kali when using Docker.
+
+**1.1 — Prepare Kali Linux**
+
+Open a Kali terminal. Update package metadata and install Git and curl:
 
 ```bash
 sudo apt update
-sudo apt install -y docker.io docker-compose-plugin
+sudo apt install -y git curl ca-certificates
+```
+
+**1.2 — Install Docker Engine**
+
+If Docker is not installed, install the container engine from Kali's packages, then start and enable the service:
+
+```bash
+sudo apt install -y docker.io
 sudo systemctl enable --now docker
 ```
 
-If your Kali package repository does not provide `docker-compose-plugin`, install a supported Compose implementation and verify that `sudo docker compose version` works before continuing.
+Check the engine is working:
 
-Clone the project **on the machine where Docker will run** and start the FastAPI + SQLite backend:
+```bash
+sudo systemctl status docker --no-pager
+sudo docker --version
+sudo docker info
+```
+
+The service should be **active (running)** and `docker info` should finish without an error. Use `sudo docker` for this guide; changing Docker group permissions is not necessary.
+
+**1.3 — Install Docker Compose**
+
+SIMA Store uses **Docker Compose with the command `docker compose`** (with a space). Install the Compose CLI plugin if it is available in your configured APT repositories:
+
+```bash
+sudo apt install -y docker-compose-plugin
+sudo docker compose version
+```
+
+If the plugin package cannot be found, **do not continue until `sudo docker compose version` works**. Kali repositories and installations differ; install Compose using the [official Docker Compose plugin instructions](https://docs.docker.com/compose/install/linux/) and, where necessary, the [official Docker Engine instructions for Kali](https://www.kali.org/docs/containers/installing-docker-on-kali/). The older executable `docker-compose` (with a hyphen) is **not the same command** used in the examples below.
+
+**1.4 — Download the project**
+
+Clone the repository on the machine where Docker will run:
 
 ```bash
 git clone https://github.com/fernandoconislla/sima-store.git
 cd sima-store
+```
+
+Confirm you are in the repository root and the Compose file is present:
+
+```bash
+ls
+sudo docker compose config
+```
+
+The repository root contains `compose.yaml` and `Dockerfile`. If you already cloned the project, instead enter the directory and optionally retrieve the newest changes:
+
+```bash
+cd ~/sima-store
+git pull origin main
+```
+
+The `~/sima-store` location is an example; use the directory where you actually cloned the project. Pulling while the app is being modified locally may require resolving Git changes first.
+
+**1.5 — Build the Docker image**
+
+From the repository root:
+
+```bash
+sudo docker compose build
+```
+
+This builds the `sima-store-python:latest` image from the provided Dockerfile. For a deliberate clean rebuild (usually unnecessary):
+
+```bash
+sudo docker compose build --no-cache
+```
+
+**1.6 — Start the backend**
+
+```bash
+sudo docker compose up -d
+```
+
+For the first installation, you can also combine build and startup:
+
+```bash
 sudo docker compose up -d --build
 ```
 
-Confirm that the container is running and that the API responds:
+The `-d` flag starts the container in the background, so you can close the terminal without stopping it.
+
+**1.7 — Verify deployment**
 
 ```bash
 sudo docker compose ps
-curl http://127.0.0.1:8100/api/games
+sudo docker compose logs --tail=50 api
+curl -i http://127.0.0.1:8100/api/games
 ```
 
-You can also open **http://127.0.0.1:8100/api/docs** in Kali to access Swagger UI. The backend uses TCP port **8100** and retains its SQLite data in a Docker volume.
+Expected: the `api` service is running, port **8100** is published, and the games endpoint responds with **HTTP 200** and JSON catalog data. After the health check completes, the container should report a healthy status.
 
-Useful maintenance commands:
+In a browser **inside Kali**, open:
 
-```bash
-sudo docker compose logs -f
-sudo docker compose down
-```
+| Service | Local address |
+| --- | --- |
+| FastAPI catalog | [http://127.0.0.1:8100/api/games](http://127.0.0.1:8100/api/games) |
+| Swagger documentation | [http://127.0.0.1:8100/api/docs](http://127.0.0.1:8100/api/docs) |
+| OpenAPI contract | [http://127.0.0.1:8100/api/openapi.json](http://127.0.0.1:8100/api/openapi.json) |
 
-To intentionally erase the lab's database and purchases, run `sudo docker compose down --volumes`. **This deletes the persistent lab data.**
+The backend is now installed. **Do not use Kali's `localhost` address in the Android app**; network configuration is covered in Step 3.
+
+**1.8 — Stop, restart, update or reset**
+
+Run these commands from the repository root:
+
+| Task | Command |
+| --- | --- |
+| View live logs | `sudo docker compose logs -f api` |
+| Stop the service | `sudo docker compose stop` |
+| Start an existing stopped service | `sudo docker compose start` |
+| Restart the service | `sudo docker compose restart` |
+| Remove the container and network (keep the data volume) | `sudo docker compose down` |
+| Update the source | `git pull origin main` |
+| Rebuild and deploy after updating | `sudo docker compose up -d --build` |
+| **Permanently delete this lab's database volume** | `sudo docker compose down --volumes` |
+
+**Important:** `Ctrl+C` while following logs only stops the log viewer; it does not stop a backend started using `-d`. The `down --volumes` command deletes the stored accounts, purchases and database for this Compose project. Do not run it unless you deliberately want a fresh database. You can use the in-app **Lab → Reset Lab Data** option later for the educational reset workflow.
 
 ### 2. Android APK Installation and Deployment
 
-Install **Android Studio** on the host computer (or the computer that will run the emulator). You can use the same repository clone as the backend on a single-machine installation, or clone the repository separately on your Android Studio computer.
+The Android application is a **Java/XML Android Studio project**, not a Docker application. Android Studio and an emulator run on your host computer; Kali continues serving the backend.
 
-1. In Android Studio, select **Open** and choose the repository's **`android/`** directory, **not** the repository root.
-2. Allow Gradle synchronization to finish and install any missing Android SDK or build tools suggested by Android Studio.
-3. Open **Device Manager**, create a virtual Android phone, download a compatible system image and start the emulator.
-4. Choose the **`app`** run configuration, select the running emulator and click **Run**. Android Studio builds the debug APK, installs it and launches SIMA Store.
+**2.1 — Install Android Studio**
 
-**Suggested, not mandatory:** a Pixel-series virtual device with a compatible Android image. The current source targets/compiles against **SDK 37** and has **minimum SDK 26**; these are project build/compatibility settings, not a requirement to choose a specific Pixel model or emulator system image. Use an image supported by the application's minimum SDK and your local Android Studio setup. For root and instrumentation exercises, choose a suitable laboratory emulator image.
+Download Android Studio from [developer.android.com/studio](https://developer.android.com/studio) and install it using the installer for your operating system. During first-run setup, allow Android Studio to download the Android SDK, platform tools, emulator and any requested Gradle/build dependencies.
 
-You may also build the debug APK from a terminal inside `android/`:
+You will need:
+- Android Studio and an installed Android SDK.
+- An Android Emulator system image, **or** a compatible physical Android device with USB debugging enabled.
+- Enough disk space and host memory for the IDE, emulator and Gradle build.
+- A network path between your emulator/device and the backend (configured in Step 3).
+
+**Recommended, not mandatory:** select a recent Pixel phone profile in Android Studio's Device Manager and a compatible emulator image. A **Google APIs** image is a convenient general-purpose choice; for exercises involving root checks and Frida, an appropriate debug-capable emulator image may be preferable. **No specific Pixel model or Android image version is compulsory.**
+
+The current project **compiles against and targets SDK 37** and supports **Android API 26 or later**. These are the project's actual build settings. Let Android Studio install the required compile SDK; they do **not** mean the emulator must run Android 37. Java 17 is used by the project; use the JDK configured by Android Studio/Gradle.
+
+**2.2 — Download the Android source on the host**
+
+If Kali is in a VirtualBox VM, the host computer needs its **own local copy** of the repository (unless you already have a shared checkout). Clone it using Git in a terminal or through Android Studio's version-control interface:
+
+```bash
+git clone https://github.com/fernandoconislla/sima-store.git
+```
+
+If you have already cloned it, update your working copy when appropriate:
+
+```bash
+git pull origin main
+```
+
+The Android project is **`sima-store/android/`**. Do not open only an APK as a source project or select the `sima-store` repository root as the Gradle project.
+
+**2.3 — Open and synchronize the project**
+
+1. Start Android Studio.
+2. Select **Open** (or **File → Open**).
+3. Choose the local **`sima-store/android`** folder.
+4. Trust the source only if it is the repository you intended to use.
+5. Allow **Gradle Sync** to finish. If prompted, install the missing SDK platform, build tools or Gradle-related components.
+6. Check **Build** output for errors before moving on.
+
+The Android project downloads its Gradle dependencies on the first build, so internet access is useful during setup.
+
+**2.4 — Create and start an Android emulator**
+
+1. In Android Studio, open **Tools → Device Manager**.
+2. Select **Create Virtual Device** (or the equivalent creation option in your Android Studio version).
+3. Choose a phone hardware profile, for example a Pixel model.
+4. Choose and install a compatible Android system image. The image must support the app's minimum API level (**26**).
+5. Finish device creation and click **Start/Play** to boot the emulator.
+6. Wait for Android to complete startup.
+
+You can use another compatible virtual device or a physical phone; the suggested Pixel is **not a hard requirement**.
+
+**2.5 — Build, deploy and launch the APK**
+
+In Android Studio:
+
+1. Select the **`app`** run configuration.
+2. Select the running emulator in the target-device list.
+3. Click **Run** (the green play icon).
+4. Allow Android Studio to compile the project, install the APK and launch **SIMA Store**.
+
+Optional command-line build from the **`android/`** directory:
+
+On **Windows PowerShell**:
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+```
+
+On **Linux/macOS**:
 
 ```bash
 ./gradlew :app:assembleDebug
 ```
 
-The resulting APK is normally generated at `android/app/build/outputs/apk/debug/app-debug.apk` relative to the repository root. Android Studio's **Run** action is the simplest way to build and install it on an emulator. A compatible physical Android device with USB debugging is an alternative.
+The generated debug APK is located at:
+
+```text
+sima-store/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+You may install it on a running emulator using the platform-tools `adb` command (from the repository root):
+
+```bash
+adb devices
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+On Windows, run `adb` in PowerShell if Android SDK Platform-Tools is on your `PATH`, or use Android Studio's **Run** button instead. An `emulator` entry in `adb devices` confirms ADB can see the virtual device; the installed SIMA Store icon confirms installation. **Installation is not yet backend connectivity**—continue to Step 3.
+
+**2.6 — Basic installation checks**
+
+- SIMA Store opens and displays its navigation.
+- On a clean installation without a saved server, it opens the **Lab** screen for configuration.
+- If Android Studio reports a compile/Gradle error, fix the displayed dependency or SDK issue before troubleshooting the backend.
+- If the emulator is missing, confirm it is started in Device Manager and detected by `adb devices`.
+- If you are upgrading an existing installation, stored server settings may remain. Clear app data only if you intentionally need to simulate first launch; doing so erases local lab progress.
 
 ### 3. Environment Configuration
 
-The Android application must be able to reach the backend on **TCP 8100**. Use the network setup that matches your architecture.
+You now have two running components: **FastAPI in Docker** and **SIMA Store on Android**. This stage establishes and verifies network connectivity, then saves the backend address in the application's **Lab** screen.
 
-**Option A — Kali Linux in VirtualBox (recommended)**
+**3.1 — Choose your lab architecture**
 
-In VirtualBox, configure the Kali VM with **Adapter 1: NAT** (for internet access) and **Adapter 2: Host-only Adapter** (for communication with the host). Start Kali and find the VM's reachable Host-only IPv4 address:
+**Option A — Kali in VirtualBox (recommended).** Android Studio and the emulator run on your host operating system. Kali runs in VirtualBox and hosts the Docker container. Configure the Kali VM's network while it is powered off:
+
+1. In **VirtualBox → Kali VM → Settings → Network**, enable **Adapter 1: NAT** for Kali's internet access.
+2. Enable **Adapter 2: Host-only Adapter** and select an existing host-only network. This provides a private host–VM connection. If there is no host-only network, create one using VirtualBox's networking tools.
+3. Boot Kali and confirm Docker is running as shown in Step 1.
+4. In Kali, display its IPv4 addresses:
 
 ```bash
 ip -4 addr
 ```
 
-Use the address assigned to **Kali's Host-only interface**, not the NAT address, Docker container address or host computer address. For example, Kali could use `192.168.56.101`, but your actual IP may differ. From the host computer's browser, open `http://<KALI_IP>:8100/api/games` to test connectivity. Check the emulator browser as well if necessary.
+Identify the IPv4 on **Kali's Host-only interface**, not the NAT or Docker interface. For illustration, **Kali** might be `192.168.56.101` and the **host computer** `192.168.56.1`; your addresses may be different. Use Kali's address. Host-only network adapters sometimes require DHCP configuration or a static address; verify the VM actually received a reachable IPv4.
 
-**Option B — Android Studio and Docker on the same computer**
+**Option B — Docker and Android Studio on the same computer.** If the backend listens on the development host and you use the **standard Android Emulator**, the special address **`10.0.2.2`** refers to the host's loopback interface. Connect the app to **`10.0.2.2:8100`**. This address is **not** Kali's IP in the VirtualBox architecture. A physical phone needs a reachable address of the backend host instead.
 
-With the standard Android Studio emulator, the host machine is normally reachable at **`10.0.2.2:8100`**, provided Docker publishes port 8100 on that host. This address is for the standard emulator-to-host route; use the actual reachable IP when testing on a physical device or a different emulator/network configuration.
+**3.2 — Check backend accessibility before configuring the app**
 
-**Connect SIMA Store**
+In Kali, confirm the backend works locally:
 
-1. Launch the installed app. If no server has been saved, it opens **Lab** on first launch.
-2. In the server address field, enter **`<SERVER_IP>:8100`** (for example, `192.168.56.101:8100` for Kali Host-only, or `10.0.2.2:8100` for a local Android emulator).
-3. Tap **Connect**. The app checks `GET /api/games` before saving the address. If the check fails, the candidate address is not saved; review the IP, port, Docker container and VM network configuration.
-4. Once connected, the app opens **Store**. Verify that the game catalog loads, then sign in with a demo account to test Orders and the PIN-protected Library.
+```bash
+sudo docker compose ps
+curl -i http://127.0.0.1:8100/api/games
+```
 
-**Important:** do not enter `localhost` or `127.0.0.1` in the Android app when the backend is running on Kali or the emulator host; these refer to the Android device itself. An already configured app may open Store with cached data while offline, so **seeing cached games is not proof of live backend connectivity**. Check Lab's verified connection status or load `GET /api/games` directly.
+For **VirtualBox Option A**, open this address in the **host computer's** browser, replacing the example with Kali's actual Host-only IP:
 
-The environment is ready when Docker serves the API, Android Studio launches the app and **Lab** confirms a successful server connection.
+```text
+http://192.168.56.101:8100/api/games
+```
+
+The catalog should return JSON. If the host browser cannot reach Kali, inspect the Host-only adapter, Kali's actual IP, port publishing (`sudo docker compose ps`) and any VM firewall. Do not attempt to connect the Android app before resolving host-to-VM connectivity.
+
+For **Option B**, verify `http://127.0.0.1:8100/api/games` on the host, then use the Android emulator browser with `http://10.0.2.2:8100/api/games`.
+
+For either option, testing the URL in the **emulator's browser** is an additional useful check that the Android network can reach the API. If the host can connect but the emulator cannot, examine emulator networking or proxy settings.
+
+**3.3 — Configure SIMA Store in Lab**
+
+1. Launch **SIMA Store** in the emulator.
+2. Navigate to **Lab**. A clean installation without a saved address opens Lab automatically.
+3. Enter the backend address in **IP:PORT** format:
+   - VirtualBox example: `192.168.56.101:8100` (**replace with Kali's real Host-only IPv4**).
+   - Same-computer Android Emulator: `10.0.2.2:8100`.
+4. Select **Connect**. SIMA Store performs a **`GET /api/games`** availability check before saving a new server address.
+5. When the check succeeds, the app enables the connection and navigates to **Store**. Open **Lab** again if you want to verify the live connection indicator.
+
+Do **not** enter `localhost:8100` or `127.0.0.1:8100` in Android for a backend running outside Android: both refer to Android's own loopback. If a candidate backend is unreachable, the app keeps the previous working server address instead of saving the invalid one.
+
+**3.4 — Confirm the full application flow**
+
+1. In **Lab**, verify that backend availability reports **Connected** rather than merely showing a remembered IP.
+2. In **Store**, verify the games load from the backend.
+3. Open **Account** and sign in using one of the fictional demo accounts listed below.
+4. Visit **Orders** and **Library**. For Library, create your own four-digit PIN on the first entry and verify that the protected flow opens after PIN entry.
+5. Return to **Lab** to confirm the connection remains available. If testing offline behavior intentionally, switch the backend connection off and use only cached content.
+
+**Important:** Store can show previously cached games when the server is offline. **A populated catalog alone does not prove live connectivity.** Check the verified status in Lab or the actual backend request. The **Connect to Server** control affects the app's backend access; it does not switch Android's Wi-Fi on or off.
+
+**3.5 — Troubleshooting checklist**
+
+| Symptom | What to check |
+| --- | --- |
+| `docker: 'compose' is not a docker command` | Docker Compose plugin not installed or not discoverable by the invoking user; complete Step 1.3 |
+| Docker service unavailable | `sudo systemctl status docker`; start the service and inspect logs |
+| `curl` fails inside Kali | `sudo docker compose ps` and `sudo docker compose logs --tail=50 api`; confirm port 8100 is published |
+| Host computer cannot connect to Kali | VirtualBox Host-only adapter, Kali Host-only IP, guest firewall and host route |
+| Host connects, Android does not | Android emulator browser, actual backend IP, port 8100 and proxy/network settings |
+| App shows **Disconnected** | Check the backend response with `GET /api/games`, then retry **Connect** |
+| Store shows games but backend is stopped | Offline cached catalog; verify connection status in **Lab** |
+| Android build fails | SDK components, Gradle Sync, JDK configuration and Android Studio's build output |
+| Library prompts for a PIN | Expected behavior: create or verify the local PIN; there is no shared default PIN |
+
+**Success criteria:** Docker serves the API on port 8100, the APK launches in Android, **Lab** verifies connectivity, and authenticated features work with the supplied fictional accounts.
 
 ---
 
