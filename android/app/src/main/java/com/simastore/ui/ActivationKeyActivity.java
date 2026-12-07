@@ -68,7 +68,7 @@ public class ActivationKeyActivity extends AppCompatActivity {
         btnValidateLicense.setEnabled(false);
 
         btnBack.setOnClickListener(v -> finish());
-        ivCover.setImageResource(CoverDrawableResolver.resolve(gameId, image));
+        GameCoverLoader.clear(ivCover);
         tvPlatform.setText(platform != null ? platform : getString(R.string.platform_pc));
         tvGameTitle.setText(title != null ? title : "");
         tvOrderInfo.setText(getString(R.string.order_number_format, orderId));
@@ -94,7 +94,7 @@ public class ActivationKeyActivity extends AppCompatActivity {
                 tvGameTitle.setText(found.getTitle());
                 tvPlatform.setText(found.getPlatform());
                 tvOrderInfo.setText(getString(R.string.order_number_format, found.getOrderId()));
-                ivCover.setImageResource(CoverDrawableResolver.resolve(found.getGameId(), found.getImage()));
+                GameCoverLoader.load(ivCover, found.getImage());
                 btnCopyKey.setEnabled(true);
                 // The online check is optional; previously synchronized licenses
                 // remain readable offline. M1 uses a different API key than M9/M10.
