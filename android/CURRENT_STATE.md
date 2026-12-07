@@ -25,9 +25,9 @@
 
 Five lower-nav items: Store, Library, Orders, Account, Lab. Library launches a guarded Activity while preserving the previous selected main tab. A canceled PIN does not report completed PIN setup; the main activity restores its selection and pending library user on recreation.
 
-**Initial routing:** no server -> Lab + setup dialog; saved server -> Store. On Save & Connect the candidate URL must pass a JSON GET `/api/games` before it is written. A failed attempt does not overwrite the prior saved address. Server availability may change later; Store offline fallback remains.
+**Initial routing:** no server -> Lab Settings; saved server -> Store. On Connect the candidate URL must pass a JSON GET `/api/games` before it is written; successful manual connection stays in Lab and displays confirmation. A failed attempt does not overwrite the prior saved address. Server availability may change later; Store offline fallback remains.
 
-**Catalog assets:** `drawable-nodpi/cover_game_1001.webp` through `cover_game_1020.webp`, mapped by ID for every display surface. Source files mirror the 20 pixel-art covers already committed to `public/images/`. The 5 previous demonstration-only cover drawables may remain unused for compatibility.
+**Catalog artwork:** the FastAPI `image` field is authoritative. `GameCoverLoader` fetches same-origin WebP paths, provides a memory cache and persistent origin-scoped disk cache, and never uses a game-ID image mapping. Offline browsing reads only previously cached images and shows a neutral placeholder otherwise. The 20 packaged `cover_game_*.webp` duplicates and `CoverDrawableResolver` have been removed. Five older unused XML illustration drawables are retained unchanged for compatibility.
 
 **Platform policy:** Android supports **PS5 only**, with no platform-selection UI; the backend's `game_ids` order contract defaults to PS5. The server's other offers are not reflected in Android UI.
 
@@ -54,7 +54,7 @@ No emulator exploit validation is implied by this document.
 ## Remaining follow-up validations
 
 1. Confirm first-run Lab connectivity and saved-server restart behavior on Genymotion.
-2. Confirm newly bundled cover resources render across all screens without network access.
+2. On an emulator, synchronize all 20 remote WebP images, verify the correct covers in every screen, then turn on manual offline and verify disk-only images after an app restart; test a missing cache entry and switching server origins.
 3. Confirm Library PIN cancel, successful verification, screen rotation and return navigation.
 4. Confirm guest/Alice/Bob sessions, checkout, purchased states, Library and Reset.
 5. Run `connectedDebugAndroidTest` and OWASP challenge walkthroughs separately.

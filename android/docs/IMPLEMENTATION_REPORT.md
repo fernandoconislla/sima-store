@@ -10,11 +10,11 @@ The app deliberately sells one platform, **PS5**, across all cards and the game 
 
 ### Artwork
 
-All 20 backend-approved `*-pixel.webp` cover blobs are reused locally in Android `drawable-nodpi/`. `CoverDrawableResolver` maps IDs 1001–1020 to matching `cover_game_<id>` resources; Store, Details, Cart, Library and Activation Key share the resolver and require no cover download. Old five-game placeholders are no longer selected for current seeded titles.
+All 20 game covers are loaded through the existing FastAPI `image` field, never from packaged ID-mapped WebP assets. `GameCoverUrl` validates same-origin paths and separates cache keys by configured backend; `GameCoverLoader` downloads/decompresses WebP asynchronously, rejects HTTP redirects, deduplicates in-flight requests, and uses both LRU memory and persistent disk caches. The Store precaches all 20 images after full catalog sync, while Library sync precaches owned covers. All screens use the same loader and display a neutral placeholder on cache misses or failed downloads. Manual offline mode never initiates HTTP requests. The 20 duplicate WebP files and obsolete resolver/test have been removed. Five old unused XML illustration drawables remain as noncatalog compatibility resources.
 
 ### Server configuration / Lab
 
-`ServerConfigDialog` validates the candidate `IP:PORT` (or HTTPS equivalent) using an actual network GET to `/api/games`, expects HTTP 200 and a JSON array, and only then invokes `ServerConfigStore.saveAddress`. Invalid/unreachable candidates leave the dialog open and do not replace the previous IP. In Lab, a successful verified save navigates to Store. A previously configured but temporarily unavailable server does not block Store's offline-first fallback at startup.
+`ServerConfigDialog` validates the candidate `IP:PORT` (or HTTPS equivalent) using an actual network GET to `/api/games`, expects HTTP 200 and a JSON array, and only then invokes `ServerConfigStore.saveAddress`. Invalid/unreachable candidates leave the dialog open and do not replace the previous IP. In Lab, a successful manually verified connection displays a persistent success confirmation without leaving Lab Settings. A previously configured but temporarily unavailable server does not block Store's offline-first fallback at startup.
 
 `Reset Lab Data` remains in Lab, requires explicit confirmation, calls the existing server endpoint first, and then clears local files and preferences other than saved server settings.
 

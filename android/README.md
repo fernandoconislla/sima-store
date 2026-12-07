@@ -36,7 +36,7 @@ Library is intentionally a protected **Activity**, not a normal embedded tab: ta
 
 ## Catalog and checkout
 
-All **20 current pixel-art game covers** are bundled under `app/src/main/res/drawable-nodpi/cover_game_1001.webp` through `cover_game_1020.webp`, mapped by `CoverDrawableResolver`. They work in Store, Detail, Cart, Library and Activation Key without a cover-image network dependency. Files are mirrored from the existing `public/images/*-pixel.webp` assets; no backend image files are modified.
+All **20 current pixel-art game covers** are served by FastAPI from the `image` path in the existing JSON response. Android uses `GameCoverLoader` in Store, Details, Cart, Library and Activation Key; no game WebP files are packaged in the APK. The loader validates same-origin `/images/*.webp` paths, downloads asynchronously with redirects disabled, deduplicates requests, and caches by full URL in memory and persistent app-private storage. A missing image shows only a neutral placeholder. Offline mode reads previously cached images without HTTP requests; changing the backend URL uses a separate cache key. A successful catalog sync precaches all 20 covers. No backend assets or API contracts are modified.
 
 Store uses a **single storefront platform: PS5**. There is intentionally no platform selector: Android sends `game_ids` to `POST /api/orders`, which FastAPI interprets as PS5 purchases. Other platform offers on the server are not surfaced in Android. `Purchased` is an independent ownership badge backed by authenticated API responses; server-side duplicate purchase prevention remains authoritative. Product price and currency use the API.
 
@@ -64,10 +64,10 @@ Backend/OpenAPI schema is read-only for the Android developer; any requested bac
 
 - First clean install: Lab opens; invalid IP rejected; unreachable candidate is not saved; a valid server displays Connected and an inline success confirmation without navigating away.
 - App restart with saved server: Store opens, whether backend is online or offline.
-- All 20 IDs show the corresponding pixel-art WebP art in Store, Game Detail, Cart and Library.
+- After syncing, all 20 backend image paths resolve independently in Store, Game Detail, Cart, Library and Activation Key; the Silent Hill f path differs from Resident Evil Requiem.
 - Alice and Bob authenticate independently; purchased games are marked, cannot be repurchased, and are listed in each user's Library.
 - Canceling PIN setup/verification does not open Protected Library; successful verification does.
-- Library and Activation Key work from the last synchronized encrypted vault offline.
+- Library and Activation Key work from the last synchronized encrypted vault offline; previously fetched cover files display offline, and missing files show a neutral placeholder.
 - Reset Lab restores backend data and clears local lab data, but retains server address and connection settings; returns to Store.
 - Educational M1–M10 validation is separate from app compilation.
 
