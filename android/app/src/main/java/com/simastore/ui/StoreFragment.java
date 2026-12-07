@@ -199,6 +199,8 @@ public class StoreFragment extends Fragment {
                     String query = getQuery();
                     if (query.isEmpty()) render(completeCatalog, false);
                     else loadOnlineSearch(request, query);
+                    // Persist covers for all returned games, not just visible rows.
+                    GameCoverLoader.prefetchGames(requireContext(), completeCatalog);
                 });
             }
             @Override public void onError(ApiException error) {
