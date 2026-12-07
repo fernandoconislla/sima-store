@@ -1,6 +1,6 @@
 # SIMA Store
 
-<img width="150" alt="SIMA Store" src="public/brand/controller-v2.svg" />
+<img width="340" alt="SIMA Store — green brand logo" src="public/brand/logo-dark.svg" />
 
 **SIMA Store** is an intentionally vulnerable Android application designed to practice identifying, exploiting, and analyzing mobile application security weaknesses aligned with **OWASP Mobile Top 10:2024**.
 
