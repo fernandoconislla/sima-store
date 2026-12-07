@@ -173,6 +173,7 @@ public class LibraryFragment extends Fragment {
             @Override public void onSuccess(List<LibraryItem> result) {
                 if (!isCurrent(request, userId)) return;
                 swipeRefresh.setRefreshing(false);
+                GameCoverLoader.prefetchLibrary(requireContext(), result);
                 LicenseSync.save(requireContext(), userId, result, success -> {
                     if (!isCurrent(request, userId)) return;
                     progressBar.setVisibility(View.GONE);
