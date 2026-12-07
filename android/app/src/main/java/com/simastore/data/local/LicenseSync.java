@@ -7,6 +7,7 @@ import com.simastore.data.api.ApiCallback;
 import com.simastore.data.api.ApiClient;
 import com.simastore.data.api.ApiException;
 import com.simastore.data.model.LibraryItem;
+import com.simastore.ui.GameCoverLoader;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -69,6 +70,7 @@ public final class LicenseSync {
         if (userId <= 0 || token == null || token.isEmpty()) return;
         client.getLibrary(token, new ApiCallback<>() {
             @Override public void onSuccess(List<LibraryItem> result) {
+                GameCoverLoader.prefetchLibrary(context, result);
                 save(context, userId, result, null);
             }
             @Override public void onError(ApiException error) { /* keep last valid offline snapshot */ }
