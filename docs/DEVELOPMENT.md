@@ -63,3 +63,47 @@ FastAPI / Python 3.13   :8100
 The educational license validator is an **APIRouter included in the same FastAPI application**, container, and SQLite database. Its endpoint remains `POST /license-validator/api/licenses/validate`, under the **License Validator** tag in the **single Swagger UI** at `http://localhost:8100/api/docs`. Authentication uses the fixed `X-API-Key` header, not the customer JWT. The previous validator docs URLs redirect to the unified UI. See `docs/LICENSE_VALIDATOR.md`.
 
 `python -m backend.export_openapi` now generates **one** `docs/openapi.json` with nine operations and two independent security schemes (`HTTPBearer`, `APIKeyHeader`). The `--check` mode validates this unified snapshot. Keep the original eight commercial routes unchanged.
+
+
+## Contract: remote game cover images (Android handoff)
+
+**Single source of truth:** the server's `public/images/*.webp` assets. The backend
+already exposes static files at `GET /images/{filename}.webp` and supplies a
+relative `image` field in `GET /api/games`, `GET /api/games/{id}`, and
+`GET /api/library`. No additional image endpoint, JWT requirement or
+OpenAPI change is needed.
+
+Example:
+- Lab Settings server: `http://192.168.56.10:8100`
+- API image: `/images/silent-hill-f-pixel.webp`
+- Resolved download: `http://192.168.56.10:8100/images/silent-hill-f-pixel.webp`
+
+**Frontend implementation required (separate Android ownership):**
+
+1. Stop mapping cover IDs to bundled `R.drawable.cover_game_*` files.
+   Use the `image` URI supplied by the backend in Store, product detail,
+   Cart, Library and activation-key screens.
+2. Resolve only valid relative paths starting with `/images/` against the
+   configured `ServerConfigStore.getBaseUrl()`; do not accidentally use
+   the Android device's `localhost`, and reject untrusted external hosts.
+3. Use an asynchronous image loader with memory and persistent disk caching,
+   a neutral placeholder, lifecycle-safe cancellation and correct view
+   recycling. The same image URL must yield the same cached content on all
+   screens. Network errors must never block text or navigation.
+4. Respect manual offline mode: display cached covers without performing
+   network requests. Previously downloaded covers should remain visible when
+   the server becomes unreachable. If an image has never been cached, display
+   the neutral placeholder rather than another game's cover.
+5. Do not purge images on every app restart. When Lab Settings switches to
+   another server, treat that host as a different image-cache namespace.
+6. After confirming online and offline rendering, remove the obsolete
+   `android/app/src/main/res/drawable-nodpi/cover_game_*.webp` copies and
+   `CoverDrawableResolver`; retain unrelated app icons.
+7. Regression coverage: the 20 canonical backend IDs must show their own
+   server-provided cover URLs; especially ID 1003 Resident Evil Requiem vs.
+   ID 1015 Silent Hill f. Test recycler reuse, details, Library offline,
+   a server change and a missing image.
+
+**Deployment:** rebuild/reinstall Android APK. Rebuilding Docker alone cannot
+fix images hardcoded in an existing APK. Existing SQLite records are migrated
+by `backend/db.py` when the server starts, with custom cover paths preserved.
