@@ -1,9 +1,9 @@
 <resources>
     <style name="Theme.SIMAStore" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/sima_blue</item>
-        <item name="colorOnPrimary">@color/sima_white</item>
+        <item name="colorOnPrimary">@color/sima_navy</item>
         <item name="colorPrimaryContainer">@color/sima_blue_15</item>
-        <item name="colorOnPrimaryContainer">@color/sima_white</item>
+        <item name="colorOnPrimaryContainer">@color/sima_blue</item>
 
         <item name="colorSecondary">@color/sima_violet</item>
         <item name="colorOnSecondary">@color/sima_navy</item>
@@ -15,25 +15,31 @@
         <item name="colorOnSurfaceVariant">@color/sima_white_70</item>
         <item name="colorOutline">@color/sima_outline</item>
         <item name="colorError">@color/sima_error</item>
+        <item name="colorOnError">@color/sima_navy</item>
+        <item name="colorControlActivated">@color/sima_blue</item>
+        <item name="colorAccent">@color/sima_blue</item>
 
         <item name="android:windowBackground">@color/sima_navy</item>
         <item name="android:statusBarColor">@color/sima_navy</item>
         <item name="android:navigationBarColor">@color/sima_nav_bg</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/sima_navy</item>
     </style>
 
     <style name="Widget.SIMA.PrimaryButton" parent="Widget.Material3.Button">
         <item name="android:minHeight">48dp</item>
-        <item name="android:textColor">@color/sima_white</item>
+        <item name="android:textColor">@color/sima_primary_text_selector</item>
         <item name="android:textStyle">bold</item>
-        <item name="backgroundTint">@color/sima_blue</item>
+        <item name="backgroundTint">@color/sima_primary_background_selector</item>
         <item name="cornerRadius">12dp</item>
     </style>
 
     <style name="Widget.SIMA.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:minHeight">48dp</item>
-        <item name="android:textColor">@color/sima_white</item>
-        <item name="strokeColor">@color/sima_outline</item>
+        <item name="android:textColor">@color/sima_secondary_text_selector</item>
+        <item name="backgroundTint">@color/sima_surface</item>
+        <item name="strokeColor">@color/sima_secondary_stroke_selector</item>
         <item name="cornerRadius">12dp</item>
     </style>
 </resources>
