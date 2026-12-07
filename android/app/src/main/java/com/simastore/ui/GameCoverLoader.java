@@ -86,6 +86,11 @@ public final class GameCoverLoader {
                 }));
     }
 
+    /** Expose memory eviction for cold-cache integration checks; disk entries survive. */
+    static void evictMemory() {
+        MEMORY.evictAll();
+    }
+
     /** Clear a recycled view so a late callback cannot display a previous item. */
     public static void clear(ImageView target) {
         target.setTag(R.id.tag_game_cover_request, "");
