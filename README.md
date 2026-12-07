@@ -67,12 +67,13 @@ The backend is a **Python/FastAPI API with SQLite**, packaged in a Docker contai
 
 **1.1 — Prepare Kali Linux**
 
-Open a Kali terminal. Update package metadata and install Git and curl:
+Open a Kali terminal and update the package metadata:
 
 ```bash
 sudo apt update
-sudo apt install -y git curl ca-certificates
 ```
+
+The guide assumes the usual Kali command-line utilities are available. It does not require a separate Git installation step.
 
 **1.2 — Install Docker Engine**
 
