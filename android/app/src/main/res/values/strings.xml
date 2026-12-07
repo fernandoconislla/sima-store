@@ -17,6 +17,8 @@
     <string name="lab_server_input_label">IP address:port</string>
     <string name="lab_server_connect_action">Connect</string>
     <string name="lab_server_connected_toast">Server connected</string>
+    <string name="lab_connection_success_title">Connection successful</string>
+    <string name="lab_connection_success_body">SIMA Store is connected to the server. You can now explore the app.</string>
     <string name="lab_server_save_connect">Save &amp; Connect</string>
     <string name="lab_server_saved_status">Server address saved. Availability may change.</string>
     <string name="lab_server_address_missing">Not configured</string>
