@@ -2,6 +2,12 @@
 
 SIMA Store is an intentionally vulnerable Android learning app for OWASP Mobile Top 10. The source-of-truth Android project is **this `android/` directory on `main`**, not the earlier SIMAStore.zip handoff. Java 17, XML Views, Gradle Kotlin DSL, `com.simastore`, minSdk 26, target/compile SDK 37. Currency USD; all customer-facing copy is English.
 
+## Shared visual identity
+
+SIMA Store and LLM Game Store use the same three official brand colors: neon green **`#39FF14`**, charcoal-black **`#151815`**, and white **`#FFFFFF`**. The Android source of truth is `app/src/main/res/values/colors.xml` with Material styling in `values/themes.xml` and `values-night/themes.xml`. Legacy Android resource names such as `sima_blue`, `sima_navy`, and `sima_violet` remain aliases to avoid changes to security lab code; their actual color values follow the shared palette.
+
+Primary buttons use green with dark text, secondary buttons use a dark fill with green outline and text, and prices use green. Surfaces, outlines, muted white and disabled states are derived from the base palette. Red error/destructive actions (including Reset Lab) and independent semantic feedback colors are retained. The existing controller silhouette is unchanged; the Android 26+ adaptive app icon is green on charcoal. The 20 game covers are not recolored.
+
 ## Run
 
 Open `android/` in Android Studio, sync Gradle, and run `app` on an emulator or device. Kali hosts the Python/FastAPI backend on port 8100. Configure the **reachable Kali IP**, not `localhost` of Android.
