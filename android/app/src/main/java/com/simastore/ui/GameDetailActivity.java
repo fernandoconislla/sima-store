@@ -254,25 +254,22 @@ public class GameDetailActivity extends AppCompatActivity {
         tvCartBadge.setText(String.valueOf(count));
         tvCartBadge.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
         if (loadedGame == null) return;
+
+        // Use the shared enabled/disabled selectors for every state. This keeps
+        // offline and purchased buttons visibly disabled instead of neon green.
+        btnAddToCart.setBackgroundTintList(
+                androidx.core.content.ContextCompat.getColorStateList(
+                        this, R.color.sima_primary_background_selector));
+        btnAddToCart.setTextColor(
+                androidx.core.content.ContextCompat.getColorStateList(
+                        this, R.color.sima_primary_text_selector));
+
         if (loadedGame.isPurchased() && !showingOfflineDetail) {
-            // The backend is authoritative; do not allow a purchased game into the cart.
+            // Preserve the server-owned purchase protection.
             cartStore.removeItem(loadedGame.getId());
             btnAddToCart.setText(R.string.purchased);
             btnAddToCart.setEnabled(false);
-            btnAddToCart.setBackgroundTintList(
-                    android.content.res.ColorStateList.valueOf(
-                            androidx.core.content.ContextCompat.getColor(this, R.color.sima_disabled)));
-            btnAddToCart.setTextColor(
-                    androidx.core.content.ContextCompat.getColor(this, R.color.sima_white_70));
-            return;
-        }
-        // Reset the material tint after returning from a purchased/offline state.
-        btnAddToCart.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(
-                        androidx.core.content.ContextCompat.getColor(this, R.color.sima_blue)));
-        btnAddToCart.setTextColor(
-                androidx.core.content.ContextCompat.getColor(this, R.color.sima_navy));
-        if (showingOfflineDetail) {
+        } else if (showingOfflineDetail) {
             btnAddToCart.setEnabled(false);
             btnAddToCart.setText(R.string.store_purchase_offline);
         } else if (cartStore.contains(loadedGame.getId())) {
