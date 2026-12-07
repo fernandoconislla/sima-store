@@ -30,6 +30,24 @@ public class BrandPaletteTest {
         assertEquals(Color.WHITE, ContextCompat.getColor(c, R.color.sima_white));
     }
 
+    @Test public void resetLabIsRedOnlyWhileEnabled() {
+        Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        ColorStateList background = ContextCompat.getColorStateList(
+                c, R.color.sima_destructive_background_selector);
+        ColorStateList foreground = ContextCompat.getColorStateList(
+                c, R.color.sima_destructive_text_selector);
+        assertNotNull(background);
+        assertNotNull(foreground);
+        assertEquals(ContextCompat.getColor(c, R.color.sima_error),
+                background.getColorForState(new int[]{android.R.attr.state_enabled}, 0));
+        assertEquals(ContextCompat.getColor(c, R.color.sima_disabled),
+                background.getColorForState(new int[]{-android.R.attr.state_enabled}, 0));
+        assertEquals(ContextCompat.getColor(c, R.color.sima_white),
+                foreground.getColorForState(new int[]{android.R.attr.state_enabled}, 0));
+        assertEquals(ContextCompat.getColor(c, R.color.sima_white_70),
+                foreground.getColorForState(new int[]{-android.R.attr.state_enabled}, 0));
+    }
+
     @Test public void primaryActionHasReadableEnabledAndDisabledColors() {
         Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
         ColorStateList background = ContextCompat.getColorStateList(
