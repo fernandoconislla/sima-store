@@ -49,7 +49,7 @@ public class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.ViewHold
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         LibraryItem item = items.get(position);
         Context context = holder.itemView.getContext();
-        holder.ivCover.setImageResource(CoverDrawableResolver.resolve(item.getGameId(), item.getImage()));
+        GameCoverLoader.load(holder.ivCover, item.getImage());
         holder.tvPlatform.setText(item.getPlatform());
         holder.tvTitle.setText(item.getTitle());
         holder.tvOrderInfo.setText(context.getString(R.string.order_number_format, item.getOrderId()));
@@ -66,6 +66,12 @@ public class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.ViewHold
         holder.btnViewKey.setVisibility(purchasedGame ? View.VISIBLE : View.GONE);
         holder.btnViewKey.setOnClickListener(purchasedGame
                 ? v -> listener.onViewKeyClick(item) : null);
+    }
+
+    @Override
+    public void onViewRecycled(@NonNull ViewHolder holder) {
+        GameCoverLoader.clear(holder.ivCover);
+        super.onViewRecycled(holder);
     }
 
     @Override
