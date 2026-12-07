@@ -48,10 +48,16 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Game game = items.get(position);
-        holder.ivCover.setImageResource(CoverDrawableResolver.resolve(game.getId(), game.getImage()));
+        GameCoverLoader.load(holder.ivCover, game.getImage());
         holder.tvTitle.setText(game.getTitle());
         holder.tvPrice.setText(PriceFormatter.format(game.getCurrency(), game.getPrice()));
         holder.btnRemove.setOnClickListener(v -> listener.onRemoveClick(game));
+    }
+
+    @Override
+    public void onViewRecycled(@NonNull ViewHolder holder) {
+        GameCoverLoader.clear(holder.ivCover);
+        super.onViewRecycled(holder);
     }
 
     @Override
