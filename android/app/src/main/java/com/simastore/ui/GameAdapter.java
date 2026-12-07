@@ -50,7 +50,7 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.ViewHolder> {
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Game game = items.get(position);
         Context context = holder.itemView.getContext();
-        holder.ivCover.setImageResource(CoverDrawableResolver.resolve(game.getId(), game.getImage()));
+        GameCoverLoader.load(holder.ivCover, game.getImage());
         // /api/games omits platform; the current storefront uses the PS5
         // default from the backend's legacy game_ids checkout contract.
         // Never infer a featured game from its position in the list.
@@ -66,6 +66,12 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.ViewHolder> {
         holder.btnViewGame.setOnClickListener(realGame
                 ? v -> listener.onGameClick(game) : null);
         holder.ivCover.setContentDescription(context.getString(R.string.detail_title) + ": " + game.getTitle());
+    }
+
+    @Override
+    public void onViewRecycled(@NonNull ViewHolder holder) {
+        GameCoverLoader.clear(holder.ivCover);
+        super.onViewRecycled(holder);
     }
 
     @Override
