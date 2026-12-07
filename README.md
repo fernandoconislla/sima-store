@@ -155,23 +155,32 @@ When installed, SIMA Store opens **Lab** if no backend has been configured. The 
 
 ### 3. Environment Configuration
 
-**Identify the backend address**
+**Find the server address**
 
-- **Kali in VirtualBox (recommended):** configure Adapter 1 as **NAT** and Adapter 2 as **Host-only Adapter**. In Kali, run `ip -4 addr` and note **Kali's Host-only IPv4 address** (for example, `192.168.56.101`).
-- **Docker and Android Studio on the same host:** the standard Android Studio emulator can normally reach the host backend using `10.0.2.2:8100`.
+Use the address that matches your setup:
 
-For VirtualBox, first open `http://<KALI_IP>:8100/api/games` in the **host computer's browser**. If it does not load, check Docker, the VM's Host-only network and port 8100. The IP shown above is only an example.
+| Setup | Address to enter in SIMA Store |
+| --- | --- |
+| **Kali Linux in VirtualBox (recommended)** | Kali's **Host-only IPv4** followed by `:8100` (example: `192.168.56.101:8100`) |
+| **Docker and Android Studio on the same computer** | `10.0.2.2:8100` (standard Android Studio emulator) |
 
-**Connect the application**
+For **VirtualBox**, enable **NAT** (Adapter 1) and **Host-only Adapter** (Adapter 2) for the Kali VM. Find Kali's Host-only IP:
 
-1. Launch SIMA Store and open **Lab** (it opens automatically on first launch without a saved server).
-2. Enter the backend **IP:PORT**: for example, `192.168.56.101:8100` for Kali in VirtualBox, or `10.0.2.2:8100` for a local Android emulator.
-3. Select **Connect**. The app verifies `GET /api/games` before saving the address.
-4. When the connection succeeds, SIMA Store opens **Store**. Confirm that the catalog loads, then use a demo account to access Orders and the PIN-protected Library.
+```bash
+ip -4 addr
+```
 
-Do **not** enter `localhost` or `127.0.0.1` in the Android app: these refer to Android itself. The app may show previously cached games while offline, so use **Lab → Connected** to confirm that the server is actually reachable.
+Use the address assigned to **Kali**, not the host computer or Docker. The example IP above may differ on your system.
 
-**The lab is ready** when Swagger responds on Kali, the APK runs on Android and Lab reports an active backend connection.
+**Connect to the lab**
+
+1. Start SIMA Store. On first launch without a saved server, the app opens **Lab** automatically.
+2. Enter the server address in **IP:PORT** format.
+3. Tap **Connect**. The app checks the backend before saving the address and opens **Store** when successful.
+
+**Confirm the connection:** open **Lab** and verify that the server status says **Connected**. A cached Store catalog alone does not confirm connectivity.
+
+If connection fails, first open `http://<SERVER_IP>:8100/api/games` in the host computer's browser (for the local emulator setup, use `http://127.0.0.1:8100/api/games` on the host). Check the backend and VM network if it does not respond. Do not enter `localhost` or `127.0.0.1` inside Android: those addresses refer to Android itself.
 
 ---
 
