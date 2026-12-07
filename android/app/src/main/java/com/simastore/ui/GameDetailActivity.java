@@ -207,7 +207,7 @@ public class GameDetailActivity extends AppCompatActivity {
         progressBar.setVisibility(View.GONE);
         contentContainer.setVisibility(View.VISIBLE);
         errorContainer.setVisibility(View.GONE);
-        ivCover.setImageResource(CoverDrawableResolver.resolve(result.getId(), result.getImage()));
+        GameCoverLoader.load(ivCover, result.getImage());
         tvPlatform.setText(result.getPlatform());
         tvTitle.setText(result.getTitle());
         tvPrice.setText(PriceFormatter.format(result.getCurrency(), result.getPrice()));
