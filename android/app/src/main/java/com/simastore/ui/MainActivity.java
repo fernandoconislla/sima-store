@@ -207,10 +207,6 @@ public class MainActivity extends AppCompatActivity {
         bottomNavigation.setSelectedItemId(R.id.nav_lab);
     }
 
-    public void showStoreAfterServerConnected() {
-        bottomNavigation.setSelectedItemId(R.id.nav_store);
-    }
-
     public void showStoreAfterLabReset() {
         pendingLibraryUserId = -1;
         pendingLibraryToken = null;
