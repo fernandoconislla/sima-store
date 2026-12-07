@@ -35,6 +35,8 @@ public class LabFragment extends Fragment {
     private int serverProbeGeneration;
     private boolean serverProbeRunning;
     private boolean connectionVerified;
+    private boolean explicitConnectionConfirmed;
+    private View connectionSuccessBanner;
     private boolean suppressSwitchListener;
     private boolean resetInProgress;
     private SwitchMaterial offlineSwitch;
@@ -53,6 +55,7 @@ public class LabFragment extends Fragment {
         super.onViewCreated(view, state);
         serverAddress = view.findViewById(R.id.etLabServerAddress);
         serverInputLayout = view.findViewById(R.id.tilLabServerAddress);
+        connectionSuccessBanner = view.findViewById(R.id.labConnectionSuccess);
         configureButton = view.findViewById(R.id.btnLabConfigureServer);
         configureButton.setOnClickListener(v -> openServerConfiguration());
         retryButton = view.findViewById(R.id.btnLabRetryConnection);
@@ -61,7 +64,7 @@ public class LabFragment extends Fragment {
             ServerConfigStore server = new ServerConfigStore(requireContext());
             CatalogConnectionState network = new CatalogConnectionState(requireContext());
             if (server.isConfigured() && !network.isManuallyOffline()) {
-                probeServer(server.getBaseUrl(), null);
+                probeServer(server.getBaseUrl(), null, true);
             }
         });
         modeStatus = view.findViewById(R.id.tvLabModeStatus);
@@ -78,6 +81,7 @@ public class LabFragment extends Fragment {
                 CatalogConnectionState network = new CatalogConnectionState(requireContext());
                 network.setManuallyOffline(true);
                 connectionVerified = false;
+                explicitConnectionConfirmed = false;
                 refreshOfflineControl();
             } else {
                 ServerConfigStore server = new ServerConfigStore(requireContext());
@@ -93,7 +97,7 @@ public class LabFragment extends Fragment {
                 network.setManuallyOffline(false);
                 connectionVerified = false;
                 refreshOfflineControl();
-                probeServer(server.getBaseUrl(), null);
+                probeServer(server.getBaseUrl(), null, true);
             }
         });
         resetButton = view.findViewById(R.id.btnResetLabData);
@@ -118,7 +122,7 @@ public class LabFragment extends Fragment {
         // The previous result may be stale after a Docker or network restart.
         connectionVerified = false;
         refreshOfflineControl();
-        probeServer(server.getBaseUrl(), null);
+        probeServer(server.getBaseUrl(), null, false);
     }
 
     public void refreshServerAddress() {
@@ -138,6 +142,8 @@ public class LabFragment extends Fragment {
         // A failed availability check must not silently switch this preference off.
         boolean enabled = configured && !network.isManuallyOffline();
         boolean connected = enabled && !network.isOffline() && connectionVerified;
+        connectionSuccessBanner.setVisibility(explicitConnectionConfirmed && connected
+                && !serverProbeRunning ? View.VISIBLE : View.GONE);
         suppressSwitchListener = true;
         offlineSwitch.setChecked(enabled);
         suppressSwitchListener = false;
@@ -168,12 +174,14 @@ public class LabFragment extends Fragment {
             serverInputLayout.setError(getString(R.string.server_config_invalid));
             return;
         }
-        probeServer(parsed.baseUrl, input);
+        probeServer(parsed.baseUrl, input, true);
     }
 
     /** Only one probe may run at once. The previous saved address survives failed changes. */
-    private void probeServer(String baseUrl, @Nullable String candidateAddress) {
+    private void probeServer(String baseUrl, @Nullable String candidateAddress,
+            boolean initiatedByUser) {
         if (serverProbeRunning || !isAdded()) return;
+        explicitConnectionConfirmed = false;
         serverInputLayout.setError(null);
         serverInputLayout.setHelperText(getString(R.string.lab_server_connecting));
         serverProbeRunning = true;
@@ -207,12 +215,10 @@ public class LabFragment extends Fragment {
                 network.setManuallyOffline(false);
                 network.setOffline(false);
                 connectionVerified = true;
+                explicitConnectionConfirmed = initiatedByUser;
                 refreshOfflineControl();
-                if (candidateAddress != null) {
-                    Toast.makeText(requireContext(), R.string.lab_server_connected_toast,
-                            Toast.LENGTH_SHORT).show();
-                    ((MainActivity) requireActivity()).showStoreAfterServerConnected();
-                }
+                // Remain in Lab Settings. The user chooses the next tab.
+
             });
         }, "SIMA-Lab-Connection-Probe").start();
     }
@@ -282,6 +288,8 @@ public class LabFragment extends Fragment {
         serverAddress = null;
         serverInputLayout = null;
         connectionHealth = null;
+        connectionSuccessBanner = null;
+        explicitConnectionConfirmed = false;
         offlineSwitch = null;
         modeStatus = null;
         configureButton = null;
