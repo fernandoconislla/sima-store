@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SIMA Store approved identity: #10131B / #2672E8 / #FFFFFF / #886AFF -->
-    <color name="sima_navy">#10131B</color>
-    <color name="sima_blue">#2672E8</color>
+    <!-- Reference colors; Android's source of truth is android/app/src/main/res/values/colors.xml -->
+    <color name="sima_navy">#151815</color>
+    <color name="sima_blue">#39FF14</color>
     <color name="sima_white">#FFFFFF</color>
-    <color name="sima_violet">#886AFF</color>
+    <color name="sima_violet">#39FF14</color>
 </resources>
