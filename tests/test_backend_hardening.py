@@ -134,10 +134,7 @@ def test_reset_cannot_be_bypassed_by_checkout_authenticated_before_reset(tmp_pat
             )
             try:
                 assert entered.wait(timeout=8), "Checkout did not reach transaction"
-                reset = client.post(
-                    "/api/lab/reset",
-                    headers={"X-Lab-Reset-Code": "SIMA-LAB-RESET-ONLY-LOCAL-TRAINING"},
-                )
+                reset = client.post("/api/lab/reset")
                 assert reset.status_code == 200, reset.text
             finally:
                 proceed.set()
