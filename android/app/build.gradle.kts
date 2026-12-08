@@ -24,8 +24,8 @@ android {
 
     buildTypes {
         release {
-            // M8.1: intentionally debuggable release-like build for education.
-            isDebuggable = true
+            // Standard release build; M8 training focuses on the exported protected Activity.
+            isDebuggable = false
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
