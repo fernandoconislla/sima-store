@@ -70,7 +70,7 @@ public class ProfileActivity extends AppCompatActivity {
         findViewById(R.id.btnRootBlockedBack).setOnClickListener(v -> finish());
 
         btnBack.setOnClickListener(v -> finish());
-        // All M7 checks are inside one interceptable gate; run off the UI thread.
+        // Run device integrity checks outside the UI thread.
         profileCard.setVisibility(View.GONE);
         tvError.setVisibility(View.GONE);
         rootBlockedCard.setVisibility(View.GONE);
@@ -88,7 +88,7 @@ public class ProfileActivity extends AppCompatActivity {
                     loadProfile();
                 }
             });
-        }, "SIMA-M7-RootCheck").start();
+        }, "SIMA-DeviceCheck").start();
     }
 
     private void loadProfile() {
