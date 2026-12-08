@@ -612,7 +612,7 @@ def test_m6_no_demo_seeding_and_new_registration_have_null_optional_profile():
             assert all(profile[field] is None for field in ("phone", "billing_address", "date_of_birth", "last_login_ip"))
 
 
-def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
+def test_lab_reset_guest_without_api_key_restores_seed_data():
     from backend.db import current_reset_generation
     from backend.security import parse_token
     with TemporaryDirectory() as temp:
@@ -622,8 +622,6 @@ def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
             old_auth = login(c)
             old_token = old_auth["Authorization"].split(" ", 1)[1]
             before_generation = current_reset_generation(path)
-            assert c.post("/api/lab/reset").status_code == 403
-            assert c.post("/api/lab/reset", headers={"X-Lab-Reset-Code": "wrong"}).status_code == 403
             # Add non-demo records, spend stock, and mutate original seed records.
             assert c.post("/api/auth/register", json={
                 "name": "Eva", "email": "eva@example.com", "password": "Password!123456"
@@ -637,9 +635,7 @@ def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
             with sqlite3.connect(path) as db:
                 db.execute("UPDATE game_offers SET stock_total=3 WHERE game_id=1001 AND platform='PS5'")
                 db.commit()
-            response = c.post("/api/lab/reset", headers={
-                "X-Lab-Reset-Code": app.state.lab_reset_code
-            })
+            response = c.post("/api/lab/reset")
             assert response.status_code == 200, response.text
             assert response.json()["status"] == "reset"
             assert current_reset_generation(path) == before_generation + 1
@@ -677,7 +673,7 @@ def test_lab_reset_guest_embedded_client_credential_restores_seed_data():
             assert c.post("/api/orders",headers=alice,json={"game_ids":[1001]}).status_code == 409
             assert c.get("/api/openapi.json").status_code == 200
             assert "/api/lab/reset" not in c.get("/api/openapi.json").json()["paths"]
-            again = c.post("/api/lab/reset", headers={"X-Lab-Reset-Code": app.state.lab_reset_code})
+            again = c.post("/api/lab/reset")
             assert again.status_code == 200
             assert [o["id"] for o in c.get("/api/orders", headers=login(c)).json()] == [5001]
             assert [o["id"] for o in c.get("/api/orders", headers=login(c, "bob@sima-store.test")).json()] == [5003]
