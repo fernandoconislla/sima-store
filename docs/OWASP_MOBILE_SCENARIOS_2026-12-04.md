@@ -85,7 +85,7 @@
 
 ## M7 — Insufficient Binary Protections
 
-**Implemented in Android source:** RootBeer 0.1.2 public detection methods for known root app packages, binaries su/Magisk/BusyBox, PATH su, unsafe properties, RW system paths, test keys and native su; complementary explicit ADB-root signal when `service.adb.root=1` on userdebug/eng/debuggable build. `ro.debuggable=1` alone does not prove root. Individual diagnostic outcomes use `SIMA_M7`.
+**Implemented in Android source:** RootBeer 0.1.2 public detection methods for known root app packages, binaries su/Magisk/BusyBox, PATH su, unsafe properties, RW system paths, test keys and native su; complementary explicit ADB-root signal when `service.adb.root=1` on userdebug/eng/debuggable build. `ro.debuggable=1` alone does not prove root. Individual diagnostic outcomes use `SIMA_DEVICE`.
 
 **Intentional weakness:** all root evaluation returns through the single `public static boolean RootDetector.isRooted(Context)` call; `ProfileActivity` is the only consumer, running it off the UI thread. A single Frida hook returning `false` bypasses all probes. Authentication, API, PIN and other challenges remain unaffected.
 
