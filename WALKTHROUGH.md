@@ -1,6 +1,6 @@
 # SIMA Store — OWASP Mobile Top 10:2024 Walkthrough
 
-> **Estado:** guía de trabajo inicial, auditada contra el repositorio principal al 4 de diciembre de 2026. **No equivale a 11 exploits validados.** El backend FastAPI está disponible; el cliente Android Java/XML está publicado en `android/`. La validación M3 fue ejecutada por el usuario en un emulador; los demás casos requieren evidencia independiente.
+> **Estado:** guía de trabajo inicial; revisar resultados sobre el APK actual de `main`. **No equivale a 11 exploits validados.** El backend FastAPI está disponible; el cliente Android Java/XML está publicado en `android/`. La validación M3 fue ejecutada por el usuario en un emulador; los demás casos requieren evidencia independiente.
 >
 > **Entorno:** laboratorio propio con usuarios demo, Kali Linux, Android/Genymotion, ADB, JADX, Burp Suite y Frida según el desafío.
 >
@@ -207,7 +207,7 @@ Prerequisites: the own demo account has already configured a PIN (so `pin_securi
 - Empty offline keyword search returns the complete last saved catalog.
 - A syntactically invalid SQL payload shows a local search error, does not crash Store.
 - Local `UNION SELECT` reads a PIN hash only, not the PIN itself.
-- PIN bruteforce M3 remains unchanged; M8.2 remains `adb shell am start -n com.simastore/.ui.ProtectedLibraryActivity`.
+- PIN bruteforce M3 remains unchanged; M8 remains `adb shell am start -n com.simastore/.ui.ProtectedLibraryActivity`.
 - Library M10 encrypted licenses are not copied into `games_catalog`.
 - Confirm fallback on offline, backend stopped, timeout and 5xx; non-connectivity failures (401/4xx) should show their actual API error and not misleadingly claim offline.
 
@@ -348,17 +348,7 @@ Esto acredita solo el comportamiento histórico de **tres campos**. La actualiza
 
 **Do not declare M7 validated** until the three states are reproduced on device. The test class checks policy combinations but cannot substitute for the emulator/Frida demonstration.
 
-## M8.1 — Security Misconfiguration: build release-like depurable
-
-**Estado:** pendiente de APK.
-
-1. Construir una variante etiquetada como release-like con `android:debuggable=true` deliberadamente.
-2. Inspeccionar el manifest **del APK final** y adjuntar un depurador por ADB.
-3. Contrastar con un release correcto no depurable.
-
-**Control:** una compilación Android `debug` estándar no es evidencia suficiente del fallo.
-
-## M8.2 — Security Misconfiguration: exported Protected Library without PIN
+## M8 — Security Misconfiguration: exported Protected Library without PIN
 
 **Status:** implemented in Android source; **not dynamically validated** against rebuilt Android APK.
 
@@ -370,7 +360,7 @@ Esto acredita solo el comportamiento histórico de **tres campos**. La actualiza
 - PIN success calls back to MainActivity, which launches fullscreen `ProtectedLibraryActivity`. PIN cancellation leaves the previous tab. The full-screen Activity has no bottom navigation and hosts the existing `LibraryFragment`, retaining the M4 SQLite search and M10 encrypted storage.
 - Within Protected Library, tapping **View key** opens ActivationKeyActivity immediately: no repeat PIN. Copy key and **Validate License** remain unchanged. Back from key returns to Protected Library; back from library returns to the previous tab and requires a fresh PIN to reenter.
 
-### M8.2 attack via ADB
+### M8 attack via ADB
 
 Preconditions: login as Alice or Bob in the normal app, and sync the account's own purchased game licenses at least once. Do not clear app storage or log out. No PIN input is necessary for the attack.
 
@@ -380,9 +370,9 @@ Preconditions: login as Alice or Bob in the normal app, and sync the account's o
 
 **Expected (not observed yet):** exported ProtectedLibraryActivity checks only `SessionStore.isLoggedIn()`, not the PIN or an authorization token from PinActivity. It loads the current account's owned games. Open any purchased game and see/copy its existing synced activation key without PIN. It cannot change user ID because neither the Activity nor its library content accepts an Intent-supplied user ID. User isolation comes from the logged-in user's account-specific encrypted license file and `GET /api/library` JWT.
 
-**Negative controls:** clear session/log out then repeat ADB start (Activity should finish); switch from Alice to Bob, sync Bob and verify Alice's keys are not shown; try an offline run with a previously synchronized account; navigate normally and cancel PIN (no library); back out and revisit Library (PIN requested again). Confirm **M1** Validate License, **M4** search/UNION SELECT, **M6** seven demo Logcat fields, **M7** profile-only root block, **M8.1** debuggable build, **M9** JWT preferences, and **M10** AES-GCM JSON remain unchanged.
+**Negative controls:** clear session/log out then repeat ADB start (Activity should finish); switch from Alice to Bob, sync Bob and verify Alice's keys are not shown; try an offline run with a previously synchronized account; navigate normally and cancel PIN (no library); back out and revisit Library (PIN requested again). Confirm **M1** Validate License, **M4** search/UNION SELECT, **M6** seven demo Logcat fields, **M7** profile-only root block, **M9** JWT preferences, and **M10** AES-GCM JSON remain unchanged.
 
-**Exported component scope:** the former direct-key M8.2 route has been replaced: `ActivationKeyActivity` is now **not exported**, so it can only be reached via internal navigation. The intended M8.2 exported bypass is `ProtectedLibraryActivity`, which requires no extras.
+**Exported component scope:** the former direct-key M8 route has been replaced: `ActivationKeyActivity` is now **not exported**, so it can only be reached via internal navigation. The intended M8 exported bypass is `ProtectedLibraryActivity`, which requires no extras.
 
 **Security lesson:** exporting a sensitive component creates a bypass of navigation-only PIN controls when the component itself performs no PIN validation. This is intentionally unsafe, for the owned SIMA Store education lab.
 
@@ -416,7 +406,7 @@ The backend now emits one `GET /api/library` row per activation key, so multiple
 
 **Compatibilidad:** Android y el script Python pueden leer archivos anteriores que incluían `version`, `user_id`, `algorithm` e `iv`, incluso si el IV anterior era aleatorio. Android admite también el array JSON cifrado del formato antiguo. Las nuevas sincronizaciones reemplazan el formato anterior por `ciphertext` únicamente.
 
-**Independencia:** M10 requiere obtener los parámetros hardcodeados del APK y el archivo de licencia, sin utilizar las vulnerabilidades M3, M4 o M8.2. No corresponde a una debilidad del algoritmo AES, sino a manejo inseguro de claves y reutilización de IV. No utilizar esta arquitectura en aplicaciones reales.
+**Independencia:** M10 requiere obtener los parámetros hardcodeados del APK y el archivo de licencia, sin utilizar las vulnerabilidades M3, M4 o M8. No corresponde a una debilidad del algoritmo AES, sino a manejo inseguro de claves y reutilización de IV. No utilizar esta arquitectura en aplicaciones reales.
 
 **Pruebas:** se incluyen pruebas de varias licencias, aislamiento entre cuentas, cifrado/descifrado y compatibilidad con archivos antiguos. La ejecución instrumentada en emulador debe verificarse por separado.
 
@@ -432,8 +422,7 @@ The backend now emits one `GET /api/library` row per activation key, so multiple
 | M5 | Diseño acordado | HTTPS + comparación con/sin pinning |
 | M6 | **Nuevo código con 7 campos implementado; validación dinámica pendiente** (prueba anterior de 3 campos se conserva como evidencia histórica) | Captura nueva de los 7 valores y comparación con GET /api/me, control de login fallido |
 | M7 | Diseño acordado | Root/no root/bypass probado |
-| M8.1 | Diseño seleccionado | APK release-like depurable probado |
-| M8.2 | Exported ProtectedLibraryActivity implemented in source; real ADB bypass pending | APK build, ADB launch with no extras, verify key access and Alice/Bob isolation |
+| M8 | Exported ProtectedLibraryActivity implemented in source; real ADB bypass pending | APK build, ADB launch with no extras, verify key access and Alice/Bob isolation |
 | M9 | Diseño acordado | Preferencias y reproducción válida |
 | M10 | Diseño aprobado | JSON cifrado y descifrado offline |
 
