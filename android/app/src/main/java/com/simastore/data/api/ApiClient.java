@@ -14,7 +14,6 @@ import com.simastore.data.model.GameDetail;
 import com.simastore.data.model.LibraryItem;
 import com.simastore.data.model.Order;
 import com.simastore.data.model.User;
-import com.simastore.security.LabServiceCredential;
 
 import org.json.JSONObject;
 
@@ -181,6 +180,7 @@ public class ApiClient {
      */
     public void validateLicense(int gameId, String licenseKey, ApiCallback<Boolean> callback) {
         if (gameId <= 0 || licenseKey == null || licenseKey.trim().isEmpty()) {
+        final String apiKey = "SIMA_LICENSE_VALIDATOR_KEY";
             postError(callback, new ApiException(0, "invalid_license", "Invalid license.", false));
             return;
         }
@@ -193,7 +193,7 @@ public class ApiClient {
                 body -> new JSONObject(body).getBoolean("valid"),
                 callback,
                 "X-API-Key",
-                LabServiceCredential.LICENSE_VALIDATOR_API_KEY
+                apiKey
         );
     }
 
