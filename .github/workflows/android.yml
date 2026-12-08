@@ -31,3 +31,11 @@ jobs:
       - name: Build Android and execute JVM unit tests
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - name: Publish downloadable debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sima-store-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90
