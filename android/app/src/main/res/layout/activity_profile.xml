@@ -217,7 +217,7 @@
             <ImageView
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:contentDescription="@string/m7_root_blocked_title"
+                android:contentDescription="@string/device_root_blocked_title"
                 android:src="@android:drawable/ic_dialog_alert"
                 android:tint="@color/sima_error" />
 
@@ -226,7 +226,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:gravity="center"
-                android:text="@string/m7_root_blocked_title"
+                android:text="@string/device_root_blocked_title"
                 android:textColor="@color/sima_white"
                 android:textSize="24sp"
                 android:textStyle="bold" />
@@ -237,7 +237,7 @@
                 android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:lineSpacingExtra="4dp"
-                android:text="@string/m7_root_blocked"
+                android:text="@string/device_root_blocked"
                 android:textColor="@color/sima_white_70"
                 android:textSize="16sp" />
 
@@ -248,7 +248,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:minHeight="48dp"
-                android:text="@string/m7_root_blocked_back" />
+                android:text="@string/device_root_blocked_back" />
         </LinearLayout>
     </FrameLayout>
 
