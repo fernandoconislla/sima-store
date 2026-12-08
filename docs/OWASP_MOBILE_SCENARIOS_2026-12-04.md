@@ -31,7 +31,7 @@
 
 **Funcionalidad legítima.** Biblioteca → Ver clave, con PIN según el flujo habitual → pantalla de clave de activación → botón «Validar licencia». Esta acción comprueba contra la base SQLite del backend si una licencia ficticia corresponde al juego. No activa ni canjea una clave.
 
-**Vulnerabilidad intencional.** La clase android/app/src/main/java/com/simastore/security/LabServiceCredential.java contiene la constante SIMA_LICENSE_VALIDATOR_KEY. ApiClient.validateLicense() la envía como cabecera X-API-Key. Se reutiliza entre instalaciones; no es JWT de usuario ni frase AES.
+**Vulnerabilidad intencional.** El método android/app/src/main/java/com/simastore/data/api/ApiClient.java::validateLicense() contiene directamente el literal SIMA_LICENSE_VALIDATOR_KEY y lo envía como cabecera X-API-Key. Se reutiliza entre instalaciones; no es JWT de usuario ni frase AES.
 
 **Contrato de red.** POST /license-validator/api/licenses/validate con JSON de game_id y license_key; la respuesta tiene valid, game_id y game_title. Sin API key: HTTP 401; incorrecta: HTTP 403; válida pero licencia inexistente: HTTP 200 y valid=false; existente para ese juego: HTTP 200 y valid=true. Misma FastAPI, misma SQLite y mismo Swagger; no hay segundo puerto ni contenedor.
 
