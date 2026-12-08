@@ -139,15 +139,15 @@
     <string name="activation_key_copied">Key copied to clipboard</string>
     <string name="activation_key_disclaimer">Fictional key generated for educational use in SIMA Store.</string>
 
-    <!-- M1: license validation through an intentionally APK-embedded service key -->
+    <!-- License validation status and feedback. -->
     <string name="m1_validate_license">Validate license</string>
-    <string name="m1_validation_idle">Check whether this key is valid in SIMA Store.</string>
-    <string name="m1_validation_loading">Validating license…</string>
-    <string name="m1_validation_valid">✓ License verified successfully!</string>
-    <string name="m1_validation_valid_detail">Your activation key is valid and registered in SIMA Store.</string>
-    <string name="m1_validation_invalid">✕ License verification failed</string>
-    <string name="m1_validation_invalid_detail">This activation key is not registered for this game.</string>
-    <string name="m1_validation_error">Could not validate license: %1$s</string>
+    <string name="license_validation_idle">Check whether this key is valid in SIMA Store.</string>
+    <string name="license_validation_loading">Validating license…</string>
+    <string name="license_validation_valid">✓ License verified successfully!</string>
+    <string name="license_validation_valid_detail">Your activation key is valid and registered in SIMA Store.</string>
+    <string name="license_validation_invalid">✕ License verification failed</string>
+    <string name="license_validation_invalid_detail">This activation key is not registered for this game.</string>
+    <string name="license_validation_error">Could not validate license: %1$s</string>
 
     <!-- PIN -->
     <string name="pin_setup_title">Set up your local PIN</string>
