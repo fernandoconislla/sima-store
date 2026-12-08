@@ -28,7 +28,7 @@ sudo docker compose up --build
 
 1. El usuario pulsa **Library** desde la navegación inferior, completa la validación o creación del PIN y accede a **Protected Library**. Allí pulsa **View key** para abrir `ActivationKeyActivity` sin volver a introducir el PIN.
 2. Al pulsar **Validate License**, `ApiClient.validateLicense()` envía `game_id` y `license_key` a `POST /license-validator/api/licenses/validate`.
-3. El cliente coloca `X-API-Key: SIMA_LICENSE_VALIDATOR_KEY` **sin JWT**. El secreto está incorporado en `android/app/src/main/java/com/simastore/security/LabServiceCredential.java`.
+3. El cliente coloca `X-API-Key: SIMA_LICENSE_VALIDATOR_KEY` **sin JWT**. El secreto está incorporado directamente en `ApiClient.validateLicense()` (`android/app/src/main/java/com/simastore/data/api/ApiClient.java`).
 4. El backend valida la credencial del servicio, luego busca la combinación licencia/juego en SQLite y devuelve `valid`. La acción no genera ni revela licencias desconocidas.
 
 ### Preparación y prueba del backend (Kali Linux)
@@ -61,7 +61,7 @@ El ejemplo positivo presupone la base demo original. Ante base alterada, usar un
 ### Ingeniería inversa y comprobación M1
 
 1. Compilar u obtener el APK del laboratorio Android sin cambiar código. Se puede usar `adb shell pm path com.simastore` y `adb pull` sobre la ruta informada si el APK ya está instalado.
-2. Abrir el APK en **JADX GUI**; buscar `LabServiceCredential` y el valor de `LICENSE_VALIDATOR_API_KEY`. Como prueba complementaria, buscar el literal en DEX (`unzip -p app-debug.apk 'classes*.dex' | strings | grep -F 'SIMA_LICENSE_VALIDATOR_KEY'`), sabiendo que `strings` no garantiza encontrar todas las representaciones.
+2. Abrir el APK en **JADX GUI**; buscar `ApiClient.validateLicense()` y el valor literal de `SIMA_LICENSE_VALIDATOR_KEY`. Como prueba complementaria, buscar el literal en DEX (`unzip -p app-debug.apk 'classes*.dex' | strings | grep -F 'SIMA_LICENSE_VALIDATOR_KEY'`), sabiendo que `strings` no garantiza encontrar todas las representaciones.
 3. **Usar el valor realmente obtenido del APK**, no copiarlo del README, para repetir la solicitud HTTP desde Kali **sin token JWT**.
 4. Documentar captura del APK/JADX, request y respuesta con API key, controles HTTP 401/403, hash SHA-256 del APK, fecha y versión del backend.
 5. Desde Android comprobar la función normal **Library → View Key → PIN → Validate License** y que un fallo de red no borre la licencia previamente sincronizada.
