@@ -13,9 +13,7 @@ import com.simastore.data.local.SessionStore;
 import com.simastore.data.model.LibraryItem;
 
 /**
- * M8.2 intentional exported-Activity flaw: checks only the legitimate user
- * session, NOT any PIN result or short-lived authorization. An ADB start with
- * no extras opens the same library for the currently authenticated user.
+ * Fullscreen library view for the current customer session.
  */
 public class ProtectedLibraryActivity extends AppCompatActivity {
     private SessionStore session;
@@ -56,8 +54,7 @@ public class ProtectedLibraryActivity extends AppCompatActivity {
         ImageButton back = findViewById(R.id.btnProtectedLibraryBack);
         back.setOnClickListener(v -> finish());
 
-        // Reuse synchronization, the encrypted M10 vault, purchase ordering
-        // and license cards without duplicating the Library implementation.
+        // Reuse the existing library fragment for synchronization and purchased items.
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.protectedLibraryContent, new LibraryFragment())
