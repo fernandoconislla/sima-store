@@ -288,7 +288,7 @@ Esto acredita solo el comportamiento histórico de **tres campos**. La actualiza
 
 `RootDetector.isRooted(Context)` is the *only* decision point. It calls RootBeer's `detectRootManagementApps`, `detectPotentiallyDangerousApps`, `detectRootCloakingApps`, `checkForSuBinary`, `checkSuExists`, `checkForMagiskBinary`, `checkForBusyBoxBinary`, `checkForDangerousProps`, `checkForRWPaths`, `detectTestKeys`, `checkForRootNative`. It also reads `ro.build.type`, `ro.debuggable`, and `service.adb.root` with `getprop`, recognizing explicit ADB root on a debug build even if `/system/xbin/su` is not readable by the app. Development properties by themselves do not prove root.
 
-`ProfileActivity` invokes the single method on a worker thread, displaying the security warning only if it returns true. The rest of SIMA Store is unaffected. Diagnostic signal results (but no personal information, JWT, PIN or licenses) appear under `SIMA_M7`. A missing native RootBeer library does not crash the app; other probes still run.
+`ProfileActivity` invokes the single method on a worker thread, displaying the security warning only if it returns true. The rest of SIMA Store is unaffected. Diagnostic signal results (but no personal information, JWT, PIN or licenses) appear under `SIMA_DEVICE`. A missing native RootBeer library does not crash the app; other probes still run.
 
 ### Android 17 API 37 — three-state demonstration
 
@@ -309,7 +309,7 @@ Esto acredita solo el comportamiento histórico de **tres campos**. La actualiza
 3. Open **Account → My profile**. On the rooted emulator, the screen should display `For security reasons, My profile is unavailable on rooted devices.` Obtain diagnostic events:
 
    ```powershell
-   .\adb.exe logcat -d -s SIMA_M7:D
+   .\adb.exe logcat -d -s SIMA_DEVICE:D
    ```
 
    Look for a positive `check:...` signal and `rooted=true`. On a non-rooted device, verify `rooted=false` and profile is accessible.
