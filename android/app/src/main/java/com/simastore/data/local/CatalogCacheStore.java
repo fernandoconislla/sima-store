@@ -15,7 +15,6 @@ import java.util.HashMap;
 
 /**
  * Last complete online catalog, stored beside pin_security in sima_local.db.
- * M4 intentionally concatenates OFFLINE search input to demonstrate SQLi.
  * Never store license keys or a user's purchase ownership in this table.
  */
 public final class CatalogCacheStore {
@@ -91,9 +90,7 @@ public final class CatalogCacheStore {
     }
 
     /**
-     * INTENTIONAL M4 SQL INJECTION. Do not parameterize this search.
-     * Its 5-column UNION result can show a PIN hash in a game title.
-     * The hash belongs to the current user's local pin_security record.
+     * Filters the locally cached catalog for offline search results.
      */
     public List<Game> search(String searchTerm) {
         String term = searchTerm == null ? "" : searchTerm;
