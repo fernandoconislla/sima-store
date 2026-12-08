@@ -230,7 +230,7 @@ Prerequisites: the own demo account has already configured a PIN (so `pin_securi
 
 ### Causa raíz
 
-Al completarse `POST /api/auth/login`, Android solicita `GET /api/me` con JWT. Solo si ambas operaciones finalizan correctamente, `LoginActivity` conserva la sesión con los tres campos históricos; los cuatro campos adicionales permanecen en el objeto recibido, y `M6PrivacyLogger.logProfile(user)` emite **siete llamadas `Log.d()`** con la etiqueta `SIMA_LOGIN`. Los valores se toman directamente del objeto `User` deserializado; **no hay datos personales hardcodeados en Android**.
+Al completarse `POST /api/auth/login`, Android solicita `GET /api/me` con JWT. Solo si ambas operaciones finalizan correctamente, `LoginActivity` conserva la sesión con los tres campos históricos; los cuatro campos adicionales permanecen en el objeto recibido, y `AppLogger.logProfile(user)` emite **siete llamadas `Log.d()`** con la etiqueta `SIMA_STORE`. Los valores se toman directamente del objeto `User` deserializado; **no hay datos personales hardcodeados en Android**. El mismo logger registra también metadatos públicos del catálogo (juego, precio y portada), lo que produce trazas de diagnóstico habituales sin registrar JWT, PIN, contraseñas ni claves de activación. La línea histórica con etiqueta `SIMA_LOGIN` corresponde a una APK anterior.
 
 Campos: `user_id` (corresponde a `id` en JSON), `name`, `email`, `phone`, `billing_address`, `date_of_birth`, `last_login_ip`. No se registra contraseña, JWT, PIN ni claves de activación.
 
@@ -247,7 +247,7 @@ Campos: `user_id` (corresponde a `id` en JSON), `name`, `email`, `phone`, `billi
 5. Iniciar sesión exitosamente con Alice o Bob; permitir que Android complete `GET /api/me`.
 6. Recuperar las siete entradas:
    ```powershell
-   .\adb.exe logcat -d -s SIMA_LOGIN:D
+   .\adb.exe logcat -d -s SIMA_STORE:D
    ```
 7. Comparar los valores uno a uno con la respuesta real de `GET /api/me` de esa misma sesión. Confirmar que **Mi perfil** muestra también los cuatro campos nuevos, además de ID/nombre/email.
 8. Como control negativo, limpiar Logcat, intentar iniciar sesión con credenciales inválidas y comprobar que no se registra un nuevo conjunto `SIMA_LOGIN`. Una respuesta fallida de `GET /api/me` tampoco debe producirlo.
@@ -257,13 +257,13 @@ Campos: `user_id` (corresponde a `id` en JSON), `name`, `email`, `phone`, `billi
 **Solo ilustrativo, NO es una captura de dispositivo ni prueba de ejecución:**
 
 ```text
-D/SIMA_LOGIN: user_id=101
-D/SIMA_LOGIN: name=Alice Johnson
-D/SIMA_LOGIN: email=alice@sima-store.test
-D/SIMA_LOGIN: phone=+1-202-555-0142
-D/SIMA_LOGIN: billing_address=100 Demo Street, Seattle
-D/SIMA_LOGIN: date_of_birth=1995-06-15
-D/SIMA_LOGIN: last_login_ip=192.0.2.10
+D/SIMA_STORE: Profile loaded: user_id=101
+D/SIMA_STORE: name=Alice Johnson
+D/SIMA_STORE: email=alice@sima-store.test
+D/SIMA_STORE: phone=+1-202-555-0142
+D/SIMA_STORE: billing_address=100 Demo Street, Seattle
+D/SIMA_STORE: date_of_birth=1995-06-15
+D/SIMA_STORE: last_login_ip=192.0.2.10
 ```
 
 La fecha, IP y demás propiedades pueden cambiar; el criterio es que las trazas coincidan **exactamente** con lo efectivamente recibido del backend, sin valores inventados.
