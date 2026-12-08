@@ -46,21 +46,19 @@ jobs:
       - name: Commit installable APK into the repository
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          mkdir -p android/apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk android/apk/SIMA-Store.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk sima-store.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add android/apk/SIMA-Store.apk sima-store.apk
+          git add sima-store.apk
           if git diff --cached --quiet; then
-            echo "Both APK copies already match the repository versions."
+            echo "Root APK already matches the generated build."
           else
-            git commit -m "build(android): publish installable APK in root and android/apk [skip ci]"
+            git commit -m "build(android): update root installable APK [skip ci]"
             for attempt in 1 2 3 4 5; do
               git fetch origin main
               git rebase origin/main
               if git push origin HEAD:main; then
-                echo "Both APK files committed to main."
+                echo "Root APK committed to main."
                 break
               fi
               if [ "$attempt" -eq 5 ]; then
