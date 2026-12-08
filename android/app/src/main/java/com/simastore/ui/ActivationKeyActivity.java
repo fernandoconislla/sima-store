@@ -74,8 +74,7 @@ public class ActivationKeyActivity extends AppCompatActivity {
         tvOrderInfo.setText(getString(R.string.order_number_format, orderId));
         tvLicenseKey.setText("••••-••••-••••");
         btnCopyKey.setEnabled(false);
-        // M8.2 intentional defect: no PIN verification in this exported Activity.
-        // Real ownership remains bound to the logged-in user's encrypted snapshot.
+        // Resolve the activation key from the signed-in user's local library.
         KEY_EXECUTOR.execute(() -> {
             LibraryItem localItem = null;
             try { localItem = new EncryptedLicenseStore(getApplicationContext()).findAt(
@@ -85,7 +84,7 @@ public class ActivationKeyActivity extends AppCompatActivity {
             new Handler(Looper.getMainLooper()).post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if (found == null) {
-                    Toast.makeText(this, R.string.m10_cache_missing, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.license_cache_missing, Toast.LENGTH_LONG).show();
                     finish();
                     return;
                 }
