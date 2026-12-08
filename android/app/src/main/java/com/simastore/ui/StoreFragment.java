@@ -37,8 +37,7 @@ import com.simastore.util.AppLogger;
 import java.util.List;
 
 /**
- * Online-first Store, offline SQLite fallback. Only local search is
- * intentionally injectable (M4). No Library PIN checks or license data here.
+ * Online-first Store with offline SQLite fallback for catalog browsing.
  */
 public class StoreFragment extends Fragment {
     private EditText etSearch;
