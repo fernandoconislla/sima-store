@@ -32,6 +32,7 @@ import com.simastore.data.local.CatalogConnectionState;
 import com.simastore.data.local.ServerConfigStore;
 import com.simastore.data.local.SessionStore;
 import com.simastore.data.model.Game;
+import com.simastore.util.AppLogger;
 
 import java.util.List;
 
@@ -187,6 +188,7 @@ public class StoreFragment extends Fragment {
                     return;
                 }
                 showOffline(false);
+                AppLogger.logCatalog(completeCatalog);
                 // Save full catalog first, then use the server for the current
                 // search. Full-cache persistence never depends on the query.
                 CatalogCacheAsync.save(requireContext().getApplicationContext(),
