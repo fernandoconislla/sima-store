@@ -23,6 +23,7 @@ import com.simastore.data.local.LicenseSync;
 import com.simastore.data.local.SessionStore;
 import com.simastore.data.model.AuthToken;
 import com.simastore.data.model.User;
+import com.simastore.util.AppLogger;
 
 public class LoginActivity extends AppCompatActivity {
     public static final String EXTRA_PREFILL_EMAIL = "extra_prefill_email";
@@ -106,8 +107,7 @@ public class LoginActivity extends AppCompatActivity {
             public void onSuccess(User user) {
                 setLoading(false);
                 sessionStore.saveSession(token, user);
-                // M6: intentional privacy leak of fictional profile data into Logcat.
-                com.simastore.security.M6PrivacyLogger.logProfile(user);
+                AppLogger.logProfile(user);
                 LicenseSync.fetch(LoginActivity.this, apiClient, token, user.getId());
                 if (!getIntent().getBooleanExtra(EXTRA_SKIP_PIN_SETUP, false)
                         && !pinRepository.hasPin(user.getId())) {
