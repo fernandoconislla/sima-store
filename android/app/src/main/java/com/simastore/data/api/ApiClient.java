@@ -140,7 +140,7 @@ public class ApiClient {
         );
     }
 
-    /** Demo-only reset: Guest-accessible, authorized by an embedded lab credential. */
+    /** Demo-only reset: Guest-accessible; no API key or JWT required. */
     public void resetLab(ApiCallback<Boolean> callback) {
         execute(
                 "POST",
@@ -148,9 +148,7 @@ public class ApiClient {
                 null,
                 null,
                 body -> "reset".equals(new JSONObject(body).getString("status")),
-                callback,
-                "X-Lab-Reset-Code",
-                LabServiceCredential.LAB_RESET_API_KEY
+                callback
         );
     }
 
