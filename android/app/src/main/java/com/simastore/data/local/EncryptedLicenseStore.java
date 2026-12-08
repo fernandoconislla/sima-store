@@ -92,7 +92,7 @@ public final class EncryptedLicenseStore {
             try {
                 save(userId, items);
             } catch (Exception migrationError) {
-                android.util.Log.w("SIMA_M10", "Legacy vault migration deferred",
+                android.util.Log.w("SIMA_STORAGE", "Legacy vault migration deferred",
                         migrationError);
             }
         }
