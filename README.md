@@ -10,6 +10,17 @@ It simulates a digital video game store where customers can browse games, purcha
 
 ---
 
+## Contents
+
+- [Requirements](#requirements)
+- [Architecture](#architecture)
+- [Installation and Deployment](#installation-and-deployment)
+- [Initial Credentials](#initial-credentials)
+- [OWASP Mobile Top 10:2024 Scenarios](#owasp-mobile-top-102024-scenarios)
+- [Walkthrough](#walkthrough)
+
+---
+
 ## Requirements
 
 **Oracle VirtualBox with Kali Linux** is the recommended lab setup. Run Kali in a virtual machine and use **Android Studio with an Android emulator** on the host computer.
@@ -91,11 +102,6 @@ You can also build and start it with one command: `sudo docker compose up -d --b
 
 **Verify the installation**
 
-```bash
-sudo docker compose ps
-sudo docker compose logs --tail=30 api
-```
-
 From Kali, open **http://127.0.0.1:8100/api/docs** for Swagger or **http://127.0.0.1:8100/api/games** for the game catalog. The backend should return catalog data on **port 8100**.
 
 **Stop or reset**
@@ -170,11 +176,17 @@ Use the address assigned to **Kali**, not the host computer or Docker. The examp
 
 1. Start SIMA Store. On first launch without a saved server, the app opens **Lab** automatically.
 2. Enter the server address in **IP:PORT** format.
-3. Tap **Connect**. The app checks the backend before saving the address and opens **Store** when successful.
+3. Tap **Connect**. The app verifies `GET /api/games` before saving the address, then stays in **Lab** and displays **Connection successful**. Open **Store** from the navigation bar when ready.
 
-**Confirm the connection:** open **Lab** and verify that the server status says **Connected**. A cached Store catalog alone does not confirm connectivity.
+**Confirm the connection:** verify that **Lab** reports **Connected**. A cached Store catalog alone does not confirm connectivity.
 
 If connection fails, first open `http://<SERVER_IP>:8100/api/games` in the host computer's browser (for the local emulator setup, use `http://127.0.0.1:8100/api/games` on the host). Check the backend and VM network if it does not respond. Do not enter `localhost` or `127.0.0.1` inside Android: those addresses refer to Android itself.
+
+---
+
+## Lab Features
+
+SIMA Store includes a catalog of **20 fictional game offers**, a **PS5-only storefront**, demo checkout and activation keys, customer orders, and a **PIN-protected Library**. Game cover images come from the FastAPI backend and are cached locally for offline browsing; a cache miss shows a neutral placeholder. Offline content does not prove a live server connection.
 
 ---
 
@@ -267,13 +279,7 @@ Can the restriction be bypassed without modifying the installed APK?
 
 ## M8:2024 — Security Misconfiguration
 
-### Lab 8 — Debuggable production-style build
-
-An Android application is distributed using a release-like build.
-
-Could its configuration still allow debugging?
-
-### Lab 9 — Accessing a protected screen
+### Lab 8 — Accessing a protected screen
 
 The game library asks for a PIN before displaying purchased activation keys.
 
@@ -283,7 +289,7 @@ Could the same protected screen be reached through another Android entry point?
 
 ## M9:2024 — Insecure Data Storage
 
-### Lab 10 — Recovering session data
+### Lab 9 — Recovering session data
 
 SIMA Store keeps customers signed in between app launches.
 
@@ -293,11 +299,17 @@ Could sensitive authentication data be recovered from local storage?
 
 ## M10:2024 — Insufficient Cryptography
 
-### Lab 11 — Recovering encrypted game licenses
+### Lab 10 — Recovering encrypted game licenses
 
 Purchased activation keys are stored in an encrypted file on the device.
 
 Could an attacker recover the protected information by analyzing the APK and the locally stored data?
+
+---
+
+## Walkthrough
+
+The [OWASP Mobile Top 10:2024 walkthrough](WALKTHROUGH.md) documents the intended security exercises and available evidence. **A scenario being present in the source code does not mean that its exploit has been validated on an emulator.** The walkthrough distinguishes observed results from pending tests.
 
 ---
 
