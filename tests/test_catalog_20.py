@@ -124,8 +124,7 @@ def test_new_title_purchase_ownership_validator_and_reset_baseline():
                 json={"game_id":1020,"license_key":license_item["license_key"]},
                 headers={"X-API-Key":LAB_LICENSE_SERVICE_API_KEY})
             assert verified.status_code == 200 and verified.json()["valid"] is True
-            reset = client.post("/api/lab/reset",
-                headers={"X-Lab-Reset-Code":app.state.lab_reset_code})
+            reset = client.post("/api/lab/reset")
             assert reset.status_code == 200
             assert len(client.get("/api/games").json()) == 20
             fresh = login(client, "alice@sima-store.test")
