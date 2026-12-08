@@ -120,6 +120,13 @@ sudo docker compose down --volumes
 
 ### 2. Android APK Installation and Deployment
 
+**Download a prebuilt APK (no Android Studio required for installation)**
+
+The Android CI workflow builds and tests `app-debug.apk` and publishes it under the artifact name **`sima-store-debug-apk`**. Open [Android build and unit tests](https://github.com/fernandoconislla/sima-store/actions/workflows/android.yml), select the most recent **successful** workflow run, and download the artifact from **Artifacts**. Extract the ZIP to obtain `app-debug.apk`, then install it on an Android device or emulator (Android 8.0 / API 26 or newer). GitHub may require sign-in to download Actions artifacts. Artifacts expire after 90 days; a permanent public release would require publishing a tagged GitHub Release.
+
+The Docker container remains **backend-only**. The APK is distributed separately from GitHub Actions; it is never built inside FastAPI or committed to the Git source tree. This APK is intentionally vulnerable and should be installed only on a lab device.
+
+
 **Download and open the Android project**
 
 Install [Android Studio](https://developer.android.com/studio) on your computer. If you already cloned the project on your host, use that copy; otherwise download it:
