@@ -7,8 +7,6 @@ package com.simastore.security;
  */
 public final class LabServiceCredential {
     public static final String LICENSE_VALIDATOR_API_KEY = "SIMA_LICENSE_VALIDATOR_KEY";
-    // Separate fixed training-only credential; not the M1 validator credential.
-    public static final String LAB_RESET_API_KEY = "SIMA-LAB-RESET-ONLY-LOCAL-TRAINING";
 
     private LabServiceCredential() { }
 }
