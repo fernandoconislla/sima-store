@@ -97,7 +97,7 @@ public class ActivationKeyActivity extends AppCompatActivity {
                 GameCoverLoader.load(ivCover, found.getImage());
                 btnCopyKey.setEnabled(true);
                 // The online check is optional; previously synchronized licenses
-                // remain readable offline. M1 uses a different API key than M9/M10.
+                // remain readable offline.
                 btnValidateLicense.setEnabled(true);
                 btnValidateLicense.setOnClickListener(v -> {
                     btnValidateLicense.setEnabled(false);
