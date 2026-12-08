@@ -135,7 +135,7 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:accessibilityLiveRegion="polite"
-            android:text="@string/m1_validation_idle"
+            android:text="@string/license_validation_idle"
             android:textColor="@color/sima_white_70"
             android:textSize="15sp"
             android:textStyle="bold" />
