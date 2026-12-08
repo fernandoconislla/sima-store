@@ -70,18 +70,19 @@ jobs:
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk sima-store.apk
+          sha256sum sima-store.apk android/app/build/outputs/apk/debug/app-debug.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sima-store.apk
+          git add -f sima-store.apk android/app/build/outputs/apk/debug/app-debug.apk
           if git diff --cached --quiet; then
-            echo "Root APK already matches the generated build."
+            echo "Both APK locations already match the generated build."
           else
-            git commit -m "build(android): update root installable APK [skip ci]"
+            git commit -m "build(android): synchronize root and Gradle output APKs [skip ci]"
             for attempt in 1 2 3 4 5; do
               git fetch origin main
               git rebase origin/main
               if git push origin HEAD:main; then
-                echo "Root APK committed to main."
+                echo "Both APK paths committed to main."
                 break
               fi
               if [ "$attempt" -eq 5 ]; then
