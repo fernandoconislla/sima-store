@@ -18,7 +18,7 @@
 | Store | `MainActivity` / `StoreFragment` | Catalog of 20 titles, 300 ms search debounce, online-first + offline SQLite M4 fallback |
 | Detail | `GameDetailActivity` | PS5 storefront, purchase/added/cart state, backend `purchased` |
 | Cart | `CartActivity` | One PS5 license per game, client-owned prevention and backend purchase validation |
-| Library | `PinActivity` -> `ProtectedLibraryActivity` / `LibraryFragment` | Session and local PIN in normal UI, independent exported-Activity defect for M8.2 |
+| Library | `PinActivity` -> `ProtectedLibraryActivity` / `LibraryFragment` | Session and local PIN in normal UI, independent exported-Activity defect for M8 |
 | Orders | `OrdersFragment` | JWT purchase history |
 | Account | `AccountFragment` / `ProfileActivity` | Sign in/out, fictional PII, root detection in profile |
 | Lab | `LabFragment`, `ServerConfigDialog` | Verified server configuration and Reset Lab Data |
@@ -44,8 +44,7 @@ Five lower-nav items: Store, Library, Orders, Account, Lab. Library launches a g
 | M5 | Standard HTTPS trust checks without certificate pinning |
 | M6 | Fake profile PII logged to Logcat |
 | M7 | Local root detection restricting Profile only |
-| M8.1 | Intentionally debuggable release-like build |
-| M8.2 | Exported ProtectedLibraryActivity bypasses PIN (valid session needed) |
+| M8 | Exported ProtectedLibraryActivity bypasses PIN (valid session needed) |
 | M9 | JWT in clear-text app SharedPreferences |
 | M10 | AES-encrypted local license vault with fixed APK-recoverable key |
 
