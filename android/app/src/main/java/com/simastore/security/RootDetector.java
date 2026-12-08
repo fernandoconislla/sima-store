@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 
 /** Device integrity checks used before loading the account profile. */
 public final class RootDetector {
-    public static final String TAG = "SIMA_M7";
+    public static final String TAG = "SIMA_DEVICE";
     private RootDetector() {}
 
     /** Runs blocking disk/process/JNI operations; invoke from a worker thread. */
