@@ -55,8 +55,20 @@ jobs:
           if git diff --cached --quiet; then
             echo "Both APK copies already match the repository versions."
           else
-            git commit -m "build(android): publish installable APK in android/apk [skip ci]"
-            git push origin HEAD:main
+            git commit -m "build(android): publish installable APK in root and android/apk [skip ci]"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                echo "Both APK files committed to main."
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Failed to push APK after 5 attempts." >&2
+                exit 1
+              fi
+              sleep 2
+            done
           fi
 
       - name: Publish SIMA Store v1.0.0 to GitHub Releases
