@@ -242,6 +242,7 @@ public class StoreFragment extends Fragment {
                     return;
                 }
                 showOffline(false);
+                AppLogger.logSearchResultCount(result.size(), false);
                 render(result, false);
             }
             @Override public void onError(ApiException error) {
@@ -275,6 +276,7 @@ public class StoreFragment extends Fragment {
                 btnStateAction.setText(R.string.retry);
                 btnStateAction.setOnClickListener(v -> connectAndLoad(true));
             } else {
+                AppLogger.logSearchResultCount(games.size(), true);
                 render(games, true);
             }
         });
