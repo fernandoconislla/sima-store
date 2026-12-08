@@ -174,9 +174,7 @@ public class ApiClient {
     }
 
     /**
-     * M1: validate one of the user's fictitious game licenses with the existing
-     * separate FastAPI service. Intentionally uses an APK-embedded service key.
-     * This does not use (or replace) the customer's JWT.
+     * Validate a purchased game's license with the license validation endpoint.
      */
     public void validateLicense(int gameId, String licenseKey, ApiCallback<Boolean> callback) {
         if (gameId <= 0 || licenseKey == null || licenseKey.trim().isEmpty()) {
