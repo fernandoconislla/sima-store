@@ -59,12 +59,12 @@
             android:exported="false"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
-        <!-- Key detail stays internal; M8.2 now exports ONLY ProtectedLibraryActivity. -->
+        <!-- Key detail is opened from the authenticated library flow. -->
         <activity
             android:name=".ui.ActivationKeyActivity"
             android:exported="false" />
 
-        <!-- M8.2: intentionally exported, session-only gate; no PIN evidence required. -->
+        <!-- Fullscreen library entry point. -->
         <activity
             android:name=".ui.ProtectedLibraryActivity"
             android:exported="true" />
