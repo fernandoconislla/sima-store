@@ -20,7 +20,7 @@
 4. Al pulsar, `ApiClient.validateLicense()` envía en segundo plano el `game_id` y la clave del juego al servicio mediante la API Key hardcodeada. Se muestra estado válido/inválido/error bajo el botón.
 5. Validar es opcional: una falla de red no bloquea ver/copiar claves previamente sincronizadas. No se envía JWT de cliente a este servicio.
 
-La clase `security/LabServiceCredential.java` guarda `SIMA_LICENSE_VALIDATOR_KEY` directamente en el APK, **defecto M1 intencional**; NO confundir con `SIMA-Store-Secret-Key` de M10. Mantenerla visible para JADX y no trasladarla a un secreto seguro.
+`ApiClient.validateLicense()` contiene directamente el literal `SIMA_LICENSE_VALIDATOR_KEY` y lo envía en `X-API-Key`, **defecto M1 intencional**. No confundir con la frase AES de M10. La credencial sigue recuperable mediante JADX.
 
 ## Prueba funcional
 
@@ -32,7 +32,7 @@ La clase `security/LabServiceCredential.java` guarda `SIMA_LICENSE_VALIDATOR_KEY
 
 ## Prueba M1 independiente
 
-1. Obtener APK del **laboratorio** e inspeccionarlo con JADX. Buscar `SIMA_LICENSE_VALIDATOR_KEY` o `LabServiceCredential`.
+1. Obtener APK del **laboratorio** e inspeccionarlo con JADX. Buscar el método `ApiClient.validateLicense()` y el literal `SIMA_LICENSE_VALIDATOR_KEY`.
 2. Sin JWT, consultar el endpoint desde Kali utilizando el valor extraído:
 
 ```bash
