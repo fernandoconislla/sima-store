@@ -24,7 +24,7 @@ android {
 
     buildTypes {
         release {
-            // Standard release build; M8 training focuses on the exported protected Activity.
+            // Standard optimized release configuration.
             isDebuggable = false
             optimization {
                 enable = true
@@ -39,9 +39,9 @@ android {
 }
 
 dependencies {
-    // M2: deliberately vulnerable dependency; no exploit flow wired yet.
+    // HTML parsing compatibility library.
     implementation("org.jsoup:jsoup:1.14.3")
-    // M7: app-level bypassable root diagnostics.
+    // Device integrity diagnostics.
     implementation("com.scottyab:rootbeer-lib:0.1.2")
     implementation(libs.appcompat)
     implementation(libs.material)
