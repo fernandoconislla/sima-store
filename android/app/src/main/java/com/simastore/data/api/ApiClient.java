@@ -180,10 +180,10 @@ public class ApiClient {
      */
     public void validateLicense(int gameId, String licenseKey, ApiCallback<Boolean> callback) {
         if (gameId <= 0 || licenseKey == null || licenseKey.trim().isEmpty()) {
-        final String apiKey = "SIMA_LICENSE_VALIDATOR_KEY";
             postError(callback, new ApiException(0, "invalid_license", "Invalid license.", false));
             return;
         }
+        final String apiKey = "SIMA_LICENSE_VALIDATOR_KEY";
         execute(
                 "POST",
                 "/license-validator/api/licenses/validate",
