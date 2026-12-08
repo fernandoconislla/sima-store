@@ -34,6 +34,29 @@ jobs:
       - name: Build Android and execute JVM unit tests
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - name: Verify reset credential is absent from compiled APK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          apk = Path("android/app/build/outputs/apk/debug/app-debug.apk")
+          with ZipFile(apk) as archive:
+              dex = b"".join(
+                  archive.read(name)
+                  for name in archive.namelist()
+                  if name.startswith("classes") and name.endswith(".dex")
+              )
+          assert dex, "No DEX bytecode found in APK"
+          for obsolete in (
+              b"SIMA-LAB-RESET-ONLY-LOCAL-TRAINING",
+              b"LAB_RESET_API_KEY",
+              b"X-Lab-Reset-Code",
+          ):
+              assert obsolete not in dex, f"Obsolete reset credential remains in APK: {obsolete!r}"
+          assert b"SIMA_LICENSE_VALIDATOR_KEY" in dex, "M1 license validator credential missing"
+          print("APK DEX verified: reset key removed, intentional M1 credential preserved")
+          PY
       - name: Publish downloadable debug APK
         if: success()
         uses: actions/upload-artifact@v4
