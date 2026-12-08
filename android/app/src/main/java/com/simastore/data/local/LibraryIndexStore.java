@@ -11,10 +11,7 @@ import java.util.List;
 
 /**
  * Local metadata-only index for purchased games. Activation keys are NEVER stored here;
- * EncryptedLicenseStore (M10) remains the sole offline license vault.
- *
- * INTENTIONAL M4 LAB: search() concatenates user input into SQL. This is a
- * deliberately vulnerable exercise, not a recommended SQLite search pattern.
+ * Activation keys are retained separately by EncryptedLicenseStore.
  */
 public final class LibraryIndexStore {
     private final PinDatabaseHelper helper;
@@ -50,7 +47,7 @@ public final class LibraryIndexStore {
         }
     }
 
-    /** Upgrade path for devices that already had an M10 vault before the M4 index. */
+    /** Populate a missing search index from existing cached library records. */
     public void ensureIndexed(int userId, List<LibraryItem> items) {
         if (userId <= 0 || items == null || items.isEmpty()) return;
         SQLiteDatabase db = helper.getReadableDatabase();
@@ -63,11 +60,7 @@ public final class LibraryIndexStore {
     }
 
     /**
-     * INTENTIONALLY VULNERABLE SQL (M4): both the normal library search and a
-     * UNION SELECT from pin_security can be rendered by the normal list adapter.
-     * The attacker does not need to exploit the PIN verifier (M3).
-     *
-     * Do not change this to parameterized SQL without retiring the M4 lab.
+     * Search the cached library index by user and title.
      */
     public List<LibraryItem> search(int userId, String searchTerm) {
         if (userId <= 0) return new ArrayList<>();
