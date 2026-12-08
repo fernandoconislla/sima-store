@@ -30,8 +30,7 @@ import java.util.List;
 
 /**
  * Online: refresh the purchased-game index and existing encrypted license vault.
- * Offline: display the last synchronized local encrypted vault; keys still come from M10.
- * The independent M4 SQL injection laboratory remains in Store's offline search.
+ * Offline: display the last synchronized local encrypted license records.
  */
 public class LibraryFragment extends Fragment {
     private SwipeRefreshLayout swipeRefresh;
@@ -93,7 +92,7 @@ public class LibraryFragment extends Fragment {
 
     private void handleViewKeyClick(LibraryItem item) {
         // Only ProtectedLibraryActivity hosts this Fragment in normal navigation.
-        // Its entry point requires session but deliberately skips PIN (M8.2).
+        // The library view is bound to the active account session.
         if (!sessionStore.isLoggedIn() || item.getGameId() <= 0) return;
         if (!(requireActivity() instanceof ProtectedLibraryActivity)) return;
         ((ProtectedLibraryActivity) requireActivity()).openPurchasedKey(item);
@@ -151,7 +150,7 @@ public class LibraryFragment extends Fragment {
         if (showSpinner) progressBar.setVisibility(View.VISIBLE);
         stateContainer.setVisibility(View.GONE);
 
-        // M10 encrypted snapshot remains authoritative for offline activation keys.
+        // The encrypted snapshot remains authoritative for offline activation keys.
         // It is only read to bootstrap/repair the separate metadata index on upgrades.
         LicenseSync.load(requireContext(), userId, items -> {
             if (!isCurrent(request, userId)) return;
@@ -178,7 +177,7 @@ public class LibraryFragment extends Fragment {
                     if (!isCurrent(request, userId)) return;
                     progressBar.setVisibility(View.GONE);
                     if (!success) {
-                        if (!hasLocalSnapshot) showNoCacheError(getString(R.string.m10_cache_save_failed));
+                        if (!hasLocalSnapshot) showNoCacheError(getString(R.string.license_cache_save_failed));
                         return;
                     }
                     // Display the exact persisted snapshot, with stable licenseSlot
@@ -187,7 +186,7 @@ public class LibraryFragment extends Fragment {
                     LicenseSync.load(requireContext(), userId, persisted -> {
                         if (!isCurrent(request, userId)) return;
                         if (persisted == null) {
-                            showNoCacheError(getString(R.string.m10_cache_save_failed));
+                            showNoCacheError(getString(R.string.license_cache_save_failed));
                             return;
                         }
                         hasLocalSnapshot = true;
