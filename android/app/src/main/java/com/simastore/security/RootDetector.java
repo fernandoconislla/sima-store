@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.concurrent.TimeUnit;
 
-/** M7 lab: one bypassable client-side decision, used only by ProfileActivity. */
+/** Device integrity checks used before loading the account profile. */
 public final class RootDetector {
     public static final String TAG = "SIMA_M7";
     private RootDetector() {}
