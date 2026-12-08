@@ -33,7 +33,7 @@ jobs:
           "$SDKMANAGER" --list_installed
       - name: Build Android and execute JVM unit tests
         working-directory: android
-        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest
       - name: Verify reset credential is absent from compiled APK
         run: |
           python3 - <<'PY'
