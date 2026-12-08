@@ -23,7 +23,7 @@ Se han definido **11 casos**, pues M8 consta de dos pruebas. Estado de fuente (n
 | M3 brute force PIN local | Existing PIN/ADB IDs retained; previous exploitation is historical and new Protected Library outcome awaits emulator re-test |
 | M4 SQLi local extracción de hash PIN | **Implementado en fuente**: búsqueda local de biblioteca SQLite con UNION SELECT; prueba ADB/UI pendiente |
 | M5 HTTPS sin certificate pinning | Configuración Android parcialmente preparada; TLS/Burp/comparación pendientes |
-| M6 PII demo en Logcat | Backend: perfil JWT ampliado a siete campos con migración SQLite. Android: modelo, parser, pantalla Mi perfil y siete líneas Log.d SIMA_LOGIN implementados en fuente; nuevos campos PII no se persisten en preferencias; validación dinámica de siete campos pendiente (la evidencia histórica cubre tres). |
+| M6 PII demo en Logcat | Backend: perfil JWT ampliado a siete campos con migración SQLite. Android: modelo, parser, pantalla Mi perfil y siete líneas Log.d SIMA_STORE implementados en fuente; nuevos campos PII no se persisten en preferencias; validación dinámica de siete campos pendiente (la evidencia histórica cubre tres). |
 | M7 root detection bypass solo en perfil | RootBeer 0.1.2 + ADB-root signal + single hookable isRooted(Context) implemented; build and emulator/Frida checks pending |
 | M8.1 release-like debuggable | Configurado; inspección APK pendiente |
 | M8.2 Activity exportada sin comprobación de PIN | New full-screen exported ProtectedLibraryActivity checks session only; ADB bypass without parameters implemented; device validation pending |
