@@ -86,7 +86,7 @@ public class EncryptedLicenseStoreTest {
         byte[] oldIv = new byte[12];
         for (int i = 0; i < oldIv.length; i++) oldIv[i] = (byte)(i + 1);
         javax.crypto.Cipher legacy = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
-        legacy.init(javax.crypto.Cipher.ENCRYPT_MODE, LabCryptoKey.aes256Key(),
+        legacy.init(javax.crypto.Cipher.ENCRYPT_MODE, LicenseKeyDerivation.aes256Key(),
                 new javax.crypto.spec.GCMParameterSpec(128, oldIv));
         legacy.updateAAD("101".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         byte[] encrypted = legacy.doFinal("[]".getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -109,7 +109,7 @@ public class EncryptedLicenseStoreTest {
                 + "\"order_id\":5001,\"purchased_at\":\"demo\","
                 + "\"license_key\":\"LEGACY-KEY\"}]";
         javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, LabCryptoKey.aes256Key(),
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, LicenseKeyDerivation.aes256Key(),
                 new javax.crypto.spec.GCMParameterSpec(128, oldIv));
         cipher.updateAAD(Integer.toString(demoUser).getBytes(
                 java.nio.charset.StandardCharsets.UTF_8));
