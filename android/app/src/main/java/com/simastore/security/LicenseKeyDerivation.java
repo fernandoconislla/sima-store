@@ -12,7 +12,7 @@ public final class LicenseKeyDerivation {
 
     public static SecretKeySpec aes256Key() throws NoSuchAlgorithmException {
         byte[] keyBytes = MessageDigest.getInstance("SHA-256")
-                .digest(HARDCODED_PASSPHRASE.getBytes(StandardCharsets.UTF_8));
+                .digest(KEY_MATERIAL.getBytes(StandardCharsets.UTF_8));
         return new SecretKeySpec(keyBytes, "AES");
     }
 }
