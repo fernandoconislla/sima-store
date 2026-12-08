@@ -1,7 +1,6 @@
 """SIMA Store API: eight commercial operations plus an integrated license validator."""
 
 import os
-import hmac
 import logging
 import sqlite3
 from contextlib import asynccontextmanager, closing
@@ -9,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, Path as ApiPath, Query, Request, status
+from fastapi import Depends, FastAPI, Path as ApiPath, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -62,9 +61,6 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
     db_file = db_path or os.environ.get("SQLITE_PATH", "./data/sima.sqlite")
     secret = jwt_secret if jwt_secret is not None else LAB_JWT_SECRET
     seed = seed_demo_data if seed_demo_data is not None else os.environ.get("SEED_DEMO_DATA", "true").lower() != "false"
-    reset_code = os.environ.get("SIMA_LAB_RESET_CODE", "SIMA-LAB-RESET-ONLY-LOCAL-TRAINING")
-    if len(reset_code) < 16:
-        raise RuntimeError("SIMA_LAB_RESET_CODE must have at least 16 characters")
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -88,7 +84,6 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
         ],
     )
     app.openapi_version = "3.1.0"
-    app.state.lab_reset_code = reset_code  # Shared demo-only client credential; never a production secret.
 
     @app.exception_handler(StoreError)
     async def store_error(_request: Request, exc: StoreError):
@@ -134,14 +129,10 @@ def create_app(*, db_path: str | None = None, jwt_secret: str | None = None,
     app.mount("/brand", StaticFiles(directory=BRAND_PATH, html=True), name="brand")
 
 
-    # Administrative lab control only: no customer JWT required, so Guest can reset.
-    # Shared demo-only credential is sent by Android automatically; users only confirm in UI.
-    # Keep this out of public Swagger's nine commercial/API operations.
+    # Training-only reset: no API key and no customer JWT are required.
+    # Keep on an isolated lab network. Hidden from commercial OpenAPI operations.
     @app.post("/api/lab/reset", include_in_schema=False)
-    def reset_lab(x_lab_reset_code: Annotated[str | None, Header()] = None):
-        if not x_lab_reset_code or not hmac.compare_digest(
-                x_lab_reset_code, reset_code):
-            fail(403, "LAB_RESET_FORBIDDEN", "Invalid lab reset code")
+    def reset_lab():
         try:
             reset_lab_data(db_file)
         except Exception:
