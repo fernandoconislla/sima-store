@@ -227,5 +227,5 @@
     <string name="device_root_blocked_back">Back to Account</string>
     <string name="license_cache_missing">Key not synced. Open Library and refresh.</string>
     <string name="license_cache_save_failed">Could not save local licenses.</string>
-    <string name="library_offline_notice">Offline library: showing last synced copy.</string>
+    <string name="license_offline_library">Offline library: showing last synced copy.</string>
 </resources>
